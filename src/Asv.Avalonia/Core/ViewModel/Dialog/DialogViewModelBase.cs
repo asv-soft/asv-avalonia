@@ -44,6 +44,10 @@ public abstract class DialogViewModelBase : ViewModel
 
             IsValid.Value = _validationData.All(prop => !prop.HasErrors);
         }
+        else if (e is UndoEvent<IViewModel>)
+        {
+            e.IsHandled = true;
+        }
 
         return ValueTask.CompletedTask;
     }
