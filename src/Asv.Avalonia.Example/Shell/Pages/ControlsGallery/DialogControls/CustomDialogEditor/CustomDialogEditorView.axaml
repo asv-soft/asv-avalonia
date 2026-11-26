@@ -1,0 +1,138 @@
+<example:BaseExampleBlock
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:example="clr-namespace:Asv.Avalonia.Example"
+    x:Class="Asv.Avalonia.Example.CustomDialogEditorView"
+    x:DataType="example:CustomDialogEditorViewModel"
+>
+    <Design.DataContext>
+        <example:CustomDialogEditorViewModel />
+    </Design.DataContext>
+    <example:BaseExampleBlock.Template>
+        <ControlTemplate>
+            <ContentPresenter Content="{TemplateBinding Content}" />
+        </ControlTemplate>
+    </example:BaseExampleBlock.Template>
+    <example:BaseExampleBlock.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Core/Controls/Blocks/BaseExampleBlock.axaml" />
+                <ResourceInclude Source="/Core/Controls/Blocks/Action/ActionExampleBlock.axaml" />
+                <ResourceInclude Source="/Core/Controls/Blocks/Preview/PreviewExampleBlock.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </example:BaseExampleBlock.Resources>
+    <example:BaseExampleBlock.Styles>
+        <StyleInclude Source="avares://Asv.Avalonia.Example/Core/Controls/ContentDialogMini/ContentDialogMini.axaml" />
+    </example:BaseExampleBlock.Styles>
+    <Grid ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*" MinWidth="200" />
+            <ColumnDefinition Width="*" MinWidth="120" />
+            <ColumnDefinition Width="2*" />
+        </Grid.ColumnDefinitions>
+        <example:BaseExampleBlock
+            Grid.Column="0"
+            Background="{DynamicResource SystemControlFocusVisualSecondaryBrush}"
+        >
+            <StackPanel Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="{x:Static example:RS.DialogControlsPageView_ContentDialog_Title}" />
+                <TextBox Text="{Binding Title.ViewValue.Value, Mode=TwoWay}" />
+                <TextBlock Text="{x:Static example:RS.DialogControlsPageView_ContentDialog_Content}" />
+                <TabControl>
+                    <TabItem
+                        Header="{x:Static example:RS.DialogControlsPageView_ContentDialog_TextContent}"
+                        IsSelected="{Binding !IsImageContent.ViewValue.Value, Mode=TwoWay}"
+                    >
+                        <StackPanel Spacing="8">
+                            <TextBox
+                                Text="{Binding Message.ViewValue.Value, Mode=TwoWay}"
+                                AcceptsReturn="True"
+                                TextWrapping="Wrap"
+                            />
+                            <example:CustomDialogTextEditorView DataContext="{Binding TextEditor}" />
+                        </StackPanel>
+                    </TabItem>
+                    <TabItem
+                        Header="{x:Static example:RS.DialogControlsPageView_ContentDialog_ImageContent}"
+                        IsSelected="{Binding IsImageContent.ViewValue.Value, Mode=TwoWay}"
+                    >
+                        <StackPanel Spacing="4" Orientation="Horizontal">
+                            <Button
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Command="{Binding SelectImageCommand}"
+                                Content="{x:Static example:RS.DialogControlsPageView_OpenFilePrefab_Title}"
+                            />
+                            <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock
+                                    Text="{Binding ImagePath.ViewValue.Value, Converter={x:Static example:PathToFileNameConverter.Instance}}"
+                                    TextWrapping="Wrap"
+                                />
+                                <TextBlock
+                                    Text="{x:Static example:RS.DialogControlsPageView_ContentDialog_ImageContent_Select}"
+                                    IsVisible="{Binding ImagePath.ViewValue.Value, Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                                    TextWrapping="Wrap"
+                                    Classes="unknown"
+                                />
+                            </Grid>
+                        </StackPanel>
+                    </TabItem>
+                </TabControl>
+                <TextBlock Text="{x:Static example:RS.DialogControlsPageView_ContentDialog_Buttons}" />
+                <Grid
+                    ColumnDefinitions="*,*"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Stretch"
+                    ColumnSpacing="4"
+                >
+                    <Grid ColumnDefinitions="Auto,7*" Grid.Column="0" ColumnSpacing="2">
+                        <CheckBox
+                            Grid.Column="0"
+                            HorizontalAlignment="Center"
+                            IsChecked="{Binding IsPrimaryButtonEnabled.ViewValue.Value, Mode=TwoWay}"
+                        />
+                        <TextBox
+                            Grid.Column="1"
+                            IsEnabled="{Binding IsPrimaryButtonEnabled.ViewValue.Value}"
+                            Text="{Binding PrimaryButtonText.ViewValue.Value, Mode=TwoWay}"
+                        />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,7*" Grid.Column="1" ColumnSpacing="2">
+                        <CheckBox
+                            Grid.Column="0"
+                            HorizontalAlignment="Center"
+                            IsChecked="{Binding IsSecondaryButtonEnabled.ViewValue.Value, Mode=TwoWay}"
+                        />
+                        <TextBox
+                            Grid.Column="1"
+                            IsEnabled="{Binding IsSecondaryButtonEnabled.ViewValue.Value}"
+                            Text="{Binding SecondaryButtonText.ViewValue.Value, Mode=TwoWay}"
+                        />
+                    </Grid>
+                </Grid>
+            </StackPanel>
+        </example:BaseExampleBlock>
+        <example:ActionExampleBlock
+            Grid.Column="1"
+            ButtonCommand="{Binding ShowCommand}"
+            ButtonText="{x:Static example:RS.DialogControlsPageView_ContentDialog_Open}"
+        />
+        <example:PreviewExampleBlock
+            Grid.Column="2"
+            VerticalAlignment="Stretch"
+            RestoreCommand="{Binding ResetResultCommand}"
+        >
+            <example:PreviewExampleBlock.PreviewContent>
+                <example:ContentDialogMini
+                    DialogResult="{Binding Result.ViewValue.Value}"
+                    Width="100"
+                    Height="100"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    IsImageContentType="{Binding IsImageContent.ViewValue.Value}"
+                />
+            </example:PreviewExampleBlock.PreviewContent>
+        </example:PreviewExampleBlock>
+    </Grid>
+</example:BaseExampleBlock>

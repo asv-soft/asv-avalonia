@@ -1,0 +1,27 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:example="clr-namespace:Asv.Avalonia.Example"
+    x:Class="Asv.Avalonia.Example.CustomDialogTextContentView"
+    x:DataType="example:CustomDialogTextContentViewModel"
+>
+    <Design.DataContext>
+        <example:CustomDialogTextContentViewModel />
+    </Design.DataContext>
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="{x:Type example:CustomDialogTextFieldViewModel}">
+            <StackPanel Margin="24,0,0,0" Spacing="8">
+                <TextBox
+                    Text="{Binding Value.Value, Mode=TwoWay}"
+                    AcceptsReturn="True"
+                    TextWrapping="Wrap"
+                />
+                <ContentControl Content="{Binding Child}" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    <StackPanel Spacing="8">
+        <TextBlock Text="{Binding Text.Value.Value}" TextWrapping="Wrap" />
+        <ContentControl Content="{Binding Text.Nested}" />
+    </StackPanel>
+</UserControl>
