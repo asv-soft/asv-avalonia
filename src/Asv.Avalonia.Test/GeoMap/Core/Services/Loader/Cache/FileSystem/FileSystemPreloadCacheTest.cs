@@ -1,6 +1,7 @@
 using System.Diagnostics.Metrics;
 using Asv.Avalonia.GeoMap;
 using Asv.Modeling;
+using Avalonia.Headless.XUnit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -8,47 +9,44 @@ using Xunit;
 
 namespace Asv.Avalonia.Test;
 
-[Collection(WorkspaceUiTestCollection.Name)]
-public class FileSystemPreloadCacheTest(WorkspaceUiTestFixture fixture)
+public class FileSystemPreloadCacheTest
 {
-    [Fact]
+    [AvaloniaFact]
     public async Task QueuedWrites_WhenCapacityIsExceeded_PersistEveryTransferredTile()
     {
+        // Arrange
         using var cache = new PreloadCacheFixture();
         var provider = new PreloadTestProvider("queued");
-        var tiles = await fixture.Session.Dispatch(
-            () =>
-                Enumerable
-                    .Range(0, 80)
-                    .Select(x => PreloadTestProvider.CreateTile(new TileKey(x, 1, 8, provider)))
-                    .ToArray(),
-            TestContext.Current.CancellationToken
-        );
+        var tiles = Enumerable
+            .Range(0, 80)
+            .Select(x => PreloadTestProvider.CreateTile(new TileKey(x, 1, 8, provider)))
+            .ToArray();
 
+        // Act
         foreach (var tile in tiles)
         {
             cache.Cache[tile.Key] = tile;
         }
 
         await cache.Cache.DisposeAsync();
+
+        // Assert
         Assert.Equal(
             80,
             Directory.GetFiles(cache.Path, "*.png", SearchOption.AllDirectories).Length
         );
     }
 
-    [Fact]
+    [AvaloniaFact]
     public async Task DurableSave_ReturnsOnlyAfterOriginalBytesAreReadableAndSurvivesReopen()
     {
+        // Arrange
         using var cache = new PreloadCacheFixture();
         var key = new TileKey(2, 3, 4, new PreloadTestProvider("durable"));
-        using var tile = await fixture.Session.Dispatch(
-            () => PreloadTestProvider.CreateTile(key),
-            TestContext.Current.CancellationToken
-        );
+        using var tile = PreloadTestProvider.CreateTile(key);
 
+        // Act & Assert
         await cache.Cache.SaveAsync(tile);
-
         Assert.True(cache.Cache.Contains(key));
         var path = Assert.Single(
             Directory.GetFiles(cache.Path, "*.png", SearchOption.AllDirectories)
@@ -77,23 +75,21 @@ public class FileSystemPreloadCacheTest(WorkspaceUiTestFixture fixture)
         Assert.True(cache.Cache.Contains(key));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public async Task DurableAndQueuedWrites_ToSameKey_LeaveOneCompleteFileAndCorrectStatistics()
     {
+        // Arrange
         using var cache = new PreloadCacheFixture();
         var key = new TileKey(2, 3, 4, new PreloadTestProvider("shared"));
-        var queued = await fixture.Session.Dispatch(
-            () => PreloadTestProvider.CreateTile(key),
-            TestContext.Current.CancellationToken
-        );
-        using var durable = await fixture.Session.Dispatch(
-            () => PreloadTestProvider.CreateTile(key),
-            TestContext.Current.CancellationToken
-        );
+        var queued = PreloadTestProvider.CreateTile(key);
+        using var durable = PreloadTestProvider.CreateTile(key);
+
+        // Act
         cache.Cache[key] = queued;
         await cache.Cache.SaveAsync(durable);
         await cache.Cache.DisposeAsync();
 
+        // Assert
         var path = Assert.Single(
             Directory.GetFiles(cache.Path, "*.png", SearchOption.AllDirectories)
         );

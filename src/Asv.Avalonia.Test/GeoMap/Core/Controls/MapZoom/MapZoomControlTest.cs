@@ -1,5 +1,6 @@
 using Asv.Avalonia.GeoMap;
 using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Xunit;
 
@@ -7,7 +8,7 @@ namespace Asv.Avalonia.Test;
 
 public class MapZoomControlTest
 {
-    [Fact]
+    [AvaloniaFact]
     public void Constructor_UsesMapZoomDefaults()
     {
         // Arrange & Act
@@ -21,7 +22,7 @@ public class MapZoomControlTest
         Assert.True(control.CanZoomOut);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ZoomButtons_WhenEnabled_ChangeZoomAndDisplayedValue()
     {
         // Arrange
@@ -54,7 +55,7 @@ public class MapZoomControlTest
         Assert.Equal("10", zoomText.Text);
     }
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData(3, true, false)]
     [InlineData(4, true, true)]
     [InlineData(5, false, true)]
@@ -83,7 +84,7 @@ public class MapZoomControlTest
         Assert.Equal(expectedCanZoomOut, zoomOutButton.IsEnabled);
     }
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData(2, 3)]
     [InlineData(6, 5)]
     public void Zoom_OutsideRange_IsClamped(int zoom, int expectedZoom)
@@ -100,7 +101,7 @@ public class MapZoomControlTest
         Assert.Equal(expectedZoom, control.Zoom);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void BoundsChange_CurrentZoomOutsideRange_ClampsAndUpdatesAvailability()
     {
         // Arrange

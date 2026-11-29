@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Xunit;
 
@@ -7,7 +8,7 @@ namespace Asv.Avalonia.Test;
 
 public class MarkdownViewerTest
 {
-    [Fact]
+    [AvaloniaFact]
     public void Text_WithBoldSpan_RendersBoldRun()
     {
         // Arrange
@@ -37,7 +38,7 @@ public class MarkdownViewerTest
         );
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Text_WithBoldSpanInsideColorToken_RendersBoldRun()
     {
         // Arrange
@@ -62,7 +63,7 @@ public class MarkdownViewerTest
         );
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Text_WithEscapedBoldMarkers_RendersLiteralMarkers()
     {
         // Arrange

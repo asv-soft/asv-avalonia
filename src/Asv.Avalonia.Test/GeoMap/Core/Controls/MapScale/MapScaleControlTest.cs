@@ -2,13 +2,14 @@ using Asv.Avalonia.GeoMap;
 using Asv.Cfg;
 using Asv.Common;
 using Avalonia;
+using Avalonia.Headless.XUnit;
 using Xunit;
 
 namespace Asv.Avalonia.Test;
 
 public class MapScaleControlTest
 {
-    [Fact]
+    [AvaloniaFact]
     public void Constructor_UsesValidMetricDefaults()
     {
         // Arrange & Act
@@ -23,7 +24,7 @@ public class MapScaleControlTest
         Assert.False(control.IsHitTestVisible);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void MapState_FromReferenceLayout_ProducesExpectedLabels()
     {
         // Arrange & Act
@@ -41,7 +42,7 @@ public class MapScaleControlTest
         Assert.Equal(unit.PrintWithUnits(1000, "0.##"), control.MaximumText);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ZoomIncrease_HalvesSelectedScaleDistance()
     {
         // Arrange
@@ -60,7 +61,7 @@ public class MapScaleControlTest
         Assert.Equal(initialDistance * 0.5, control.ScaleDistanceMeters);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void HigherLatitude_ReducesSelectedScaleDistance()
     {
         // Arrange
@@ -79,7 +80,7 @@ public class MapScaleControlTest
         Assert.True(control.ScaleDistanceMeters < equatorDistance);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ProviderWithLargerTiles_ReducesSelectedScaleDistance()
     {
         // Arrange
@@ -98,7 +99,7 @@ public class MapScaleControlTest
         Assert.Equal(initialDistance * 0.5, control.ScaleDistanceMeters);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void CenterNearAntimeridian_UsesLocalDistance()
     {
         // Arrange
@@ -118,7 +119,7 @@ public class MapScaleControlTest
         Assert.Equal(referenceDistance, control.ScaleDistanceMeters);
     }
 
-    [Theory]
+    [AvaloniaTheory]
     [InlineData(0)]
     [InlineData(0.5)]
     [InlineData(double.NaN)]
@@ -133,7 +134,7 @@ public class MapScaleControlTest
         Assert.InRange(control.ActualBarWidth, 0, control.MaxBarWidth);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void InvalidProvider_ClearsComputedState()
     {
         // Arrange
@@ -149,7 +150,7 @@ public class MapScaleControlTest
         Assert.Equal("0", control.MiddleText);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ThrowingProjection_ClearsComputedState()
     {
         // Arrange
@@ -163,7 +164,7 @@ public class MapScaleControlTest
         Assert.Equal(0, control.ScaleDistanceMeters);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void ZoomOutsideProviderRange_InvalidatesScale()
     {
         // Arrange
@@ -177,7 +178,7 @@ public class MapScaleControlTest
         Assert.Equal(0, control.ScaleDistanceMeters);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void SmallNauticalMileScale_PreservesSignificantDigits()
     {
         // Arrange
