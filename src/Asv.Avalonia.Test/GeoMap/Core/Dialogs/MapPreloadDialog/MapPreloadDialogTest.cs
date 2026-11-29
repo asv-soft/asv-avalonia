@@ -9,7 +9,6 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -346,99 +345,67 @@ public sealed class MapPreloadDialogTest
         }
     }
 
-    private sealed class DialogScene : IDisposable
+    private sealed class DialogScene : UiTestScene
     {
-        private readonly StyleInclude[] _themes;
-        private readonly FuncDataTemplate<MapPreloadDialogViewModel> _template;
-
         public DialogScene()
+            : base(
+                width: 1200,
+                height: 800,
+                content: new Border(),
+                themes: [AvaloniaTheme, GeoMapTheme],
+                show: false
+            )
         {
-            _themes =
-            [
-                new StyleInclude(new Uri("avares://Asv.Avalonia/"))
-                {
-                    Source = new Uri("avares://Asv.Avalonia/Theme.axaml"),
-                },
-                new StyleInclude(new Uri("avares://Asv.Avalonia.GeoMap/"))
-                {
-                    Source = new Uri("avares://Asv.Avalonia.GeoMap/Theme.axaml"),
-                },
-            ];
-            foreach (var theme in _themes)
-            {
-                Application.Current!.Styles.Add(theme);
-            }
-
-            _template = new FuncDataTemplate<MapPreloadDialogViewModel>(
-                (viewModel, _) =>
-                {
-                    View = new MapPreloadDialogView { DataContext = viewModel };
-                    var map = View.FindControl<MapItemsControl>("AreaMap")!;
-                    // Keep the production view, marker, and coordinate canvas without requiring AppHost's tile loader.
-                    map.ItemsPanel = new FuncTemplate<Panel?>(() =>
+            MapService = Track(new DialogMapService());
+            AddDataTemplate(
+                new FuncDataTemplate<MapPreloadDialogViewModel>(
+                    (viewModel, _) =>
                     {
-                        var canvas = new MapCanvas();
-                        canvas.Bind(
-                            MapCanvas.CenterMapProperty,
-                            new Binding(nameof(map.CenterMap)) { Source = map }
-                        );
-                        canvas.Bind(
-                            MapCanvas.ProviderProperty,
-                            new Binding(nameof(map.Provider)) { Source = map }
-                        );
-                        canvas.Bind(
-                            MapCanvas.ZoomProperty,
-                            new Binding(nameof(map.Zoom)) { Source = map }
-                        );
-                        return canvas;
-                    });
-                    map.Template = new FuncControlTemplate<MapItemsControl>(
-                        (_, scope) =>
+                        View = new MapPreloadDialogView { DataContext = viewModel };
+                        var map = View.FindControl<MapItemsControl>("AreaMap")!;
+                        // Keep the production view, marker, and coordinate canvas without requiring AppHost's tile loader.
+                        map.ItemsPanel = new FuncTemplate<Panel?>(() =>
                         {
-                            var presenter = new ItemsPresenter
+                            var canvas = new MapCanvas();
+                            canvas.Bind(
+                                MapCanvas.CenterMapProperty,
+                                new Binding(nameof(map.CenterMap)) { Source = map }
+                            );
+                            canvas.Bind(
+                                MapCanvas.ProviderProperty,
+                                new Binding(nameof(map.Provider)) { Source = map }
+                            );
+                            canvas.Bind(
+                                MapCanvas.ZoomProperty,
+                                new Binding(nameof(map.Zoom)) { Source = map }
+                            );
+                            return canvas;
+                        });
+                        map.Template = new FuncControlTemplate<MapItemsControl>(
+                            (_, scope) =>
                             {
-                                Name = "PART_ItemsPresenter",
-                                ItemsPanel = map.ItemsPanel,
-                            };
-                            scope.Register(presenter.Name, presenter);
-                            return new Border
-                            {
-                                Background = Brushes.Transparent,
-                                Child = presenter,
-                            };
-                        }
-                    );
-                    return View;
-                }
+                                var presenter = new ItemsPresenter
+                                {
+                                    Name = "PART_ItemsPresenter",
+                                    ItemsPanel = map.ItemsPanel,
+                                };
+                                scope.Register(presenter.Name, presenter);
+                                return new Border
+                                {
+                                    Background = Brushes.Transparent,
+                                    Child = presenter,
+                                };
+                            }
+                        );
+                        return View;
+                    }
+                )
             );
-            Application.Current!.DataTemplates.Insert(0, _template);
-            var mainView = new Border();
-            Window = new Window
-            {
-                Width = 1200,
-                Height = 800,
-                Content = mainView,
-            };
-            Window.Show();
-            Dispatcher.UIThread.RunJobs();
-            Window.UpdateLayout();
+            Show();
         }
 
-        public DialogMapService MapService { get; } = new();
+        public DialogMapService MapService { get; }
         public DialogPreloadService PreloadService { get; } = new() { WaitForPersistence = true };
-        public Window Window { get; }
         public MapPreloadDialogView? View { get; private set; }
-
-        public void Dispose()
-        {
-            Window.Close();
-            Application.Current!.DataTemplates.Remove(_template);
-            foreach (var theme in _themes)
-            {
-                Application.Current.Styles.Remove(theme);
-            }
-
-            MapService.Dispose();
-        }
     }
 }

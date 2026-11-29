@@ -6,8 +6,6 @@ using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Markup.Xaml.Styling;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -21,11 +19,6 @@ public class TrafficInspectorDockTest
     public void MessagesRemainSelectableAfterDetachAndReattach()
     {
         // Arrange
-        var theme = new StyleInclude(new Uri("avares://Asv.Avalonia/"))
-        {
-            Source = new Uri("avares://Asv.Avalonia/Theme.axaml"),
-        };
-        Application.Current!.Styles.Add(theme);
         using var capture = new PacketCaptureService(
             NullDeviceManager.Instance,
             TimeProvider.System,
@@ -71,57 +64,45 @@ public class TrafficInspectorDockTest
                 )
             );
         }
-        var template = new FuncDataTemplate<PacketInspectorPageViewModel>((_, _) => CreateGrid());
-        Application.Current.DataTemplates.Add(template);
-        var opened = new List<Window>();
-        using var subscription = Window.WindowOpenedEvent.AddClassHandler<Window>(
-            (window, _) => opened.Add(window)
-        );
-        var dock = new DockControl();
-        var main = new Window
-        {
-            Width = 1400,
-            Height = 800,
-            Content = dock,
-        };
-        try
-        {
-            main.Show();
-            dock.Items.Add(inspector);
-            dock.SelectedItem = inspector;
-            main.UpdateLayout();
-            Select(main, inspector.Messages[0]);
 
-            // Act & Assert
-            for (var cycle = 0; cycle < 2; cycle++)
-            {
-                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-                var header = dock.GetVisualDescendants().OfType<DockTabStripItem>().Single();
-                main.MouseDown(
-                    header.TranslatePoint(new Point(20, 12), main)!.Value,
-                    MouseButton.Left
-                );
-                main.MouseMove(new Point(1480, 80), RawInputModifiers.LeftMouseButton);
-                main.MouseUp(new Point(1480, 80), MouseButton.Left);
-                var detached = opened.OfType<DockWindow>().Single(window => window.IsVisible);
-                detached.UpdateLayout();
-                Select(detached, inspector.Messages[1]);
-                detached.Close();
-                Assert.Null(detached.Page);
-                Assert.Null(detached.Content);
-                Dispatcher.UIThread.RunJobs();
-                main.UpdateLayout();
-                Select(main, inspector.Messages[0]);
-                Select(main, inspector.Messages[1]);
-            }
-        }
-        finally
+        var dock = new DockControl();
+        using var scene = new UiTestScene(
+            width: 1400,
+            height: 800,
+            content: dock,
+            themes: [UiTestScene.AvaloniaTheme],
+            show: false
+        );
+        scene.AddDataTemplate(
+            new FuncDataTemplate<PacketInspectorPageViewModel>((_, _) => CreateGrid()),
+            prepend: false
+        );
+        scene.Window.Show();
+        dock.Items.Add(inspector);
+        dock.SelectedItem = inspector;
+        scene.Window.UpdateLayout();
+        Select(scene.Window, inspector.Messages[0]);
+
+        // Act & Assert
+        for (var cycle = 0; cycle < 2; cycle++)
         {
-            main.Close();
-            foreach (var window in opened.Where(window => window.IsVisible).ToArray())
-                window.Close();
-            Application.Current.DataTemplates.Remove(template);
-            Application.Current.Styles.Remove(theme);
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            var header = dock.GetVisualDescendants().OfType<DockTabStripItem>().Single();
+            scene.Window.MouseDown(
+                header.TranslatePoint(new Point(20, 12), scene.Window)!.Value,
+                MouseButton.Left
+            );
+            scene.Window.MouseMove(new Point(1480, 80), RawInputModifiers.LeftMouseButton);
+            scene.Window.MouseUp(new Point(1480, 80), MouseButton.Left);
+            var detached = scene.VisibleOpenedWindows.OfType<DockWindow>().Single();
+            detached.UpdateLayout();
+            Select(detached, inspector.Messages[1]);
+            detached.Close();
+            Assert.Null(detached.Page);
+            Assert.Null(detached.Content);
+            scene.Flush();
+            Select(scene.Window, inspector.Messages[0]);
+            Select(scene.Window, inspector.Messages[1]);
         }
 
         static DataGrid CreateGrid()

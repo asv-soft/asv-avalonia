@@ -5,7 +5,6 @@ using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
-using Avalonia.Markup.Xaml.Styling;
 using Avalonia.VisualTree;
 using Xunit;
 
@@ -190,19 +189,20 @@ public class WorkspacePanelTest
     public void ThemedWorkspace_ExternalTogglesRemainBoundAfterReattach(bool customPanel)
     {
         // Arrange
-        var theme = new StyleInclude(new Uri("avares://Asv.Avalonia/"))
-        {
-            Source = new Uri("avares://Asv.Avalonia/Theme.axaml"),
-        };
-        Application.Current!.Styles.Add(theme);
+        using var scene = new UiTestScene(
+            width: 1024,
+            height: 640,
+            themes: [UiTestScene.AvaloniaTheme],
+            show: false
+        );
         var widgets = new[]
         {
-            new WorkspaceWidget("left-1") { Position = WorkspaceDock.Left },
-            new WorkspaceWidget("left-2") { Position = WorkspaceDock.Left },
-            new WorkspaceWidget("center") { Position = WorkspaceDock.Center },
-            new WorkspaceWidget("right-1") { Position = WorkspaceDock.Right },
-            new WorkspaceWidget("right-2") { Position = WorkspaceDock.Right },
-            new WorkspaceWidget("bottom") { Position = WorkspaceDock.Bottom },
+            scene.Track(new WorkspaceWidget("left-1") { Position = WorkspaceDock.Left }),
+            scene.Track(new WorkspaceWidget("left-2") { Position = WorkspaceDock.Left }),
+            scene.Track(new WorkspaceWidget("center") { Position = WorkspaceDock.Center }),
+            scene.Track(new WorkspaceWidget("right-1") { Position = WorkspaceDock.Right }),
+            scene.Track(new WorkspaceWidget("right-2") { Position = WorkspaceDock.Right }),
+            scene.Track(new WorkspaceWidget("bottom") { Position = WorkspaceDock.Bottom }),
         };
         var workspace = new Workspace { ItemsSource = widgets };
         if (customPanel)
@@ -227,86 +227,68 @@ public class WorkspacePanelTest
         };
         DockPanel.SetDock(toolbar, Dock.Top);
         var page = new DockPanel { Children = { toolbar, workspace } };
-        var window = new Window
-        {
-            Width = 1024,
-            Height = 640,
-            Content = page,
-        };
-        try
-        {
-            window.Show();
-            window.UpdateLayout();
+        scene.Window.Content = page;
+        scene.Show();
 
-            // Act & Assert
-            var panel = Assert.IsType<WorkspacePanel>(workspace.ItemsPanelRoot);
-            Assert.True(leftToggle.IsChecked);
-            Assert.True(rightToggle.IsChecked);
-            foreach (
-                var (left, open) in new[]
-                {
-                    (true, false),
-                    (false, false),
-                    (true, true),
-                    (false, true),
-                    (true, false),
-                }
-            )
+        // Act & Assert
+        var panel = Assert.IsType<WorkspacePanel>(workspace.ItemsPanelRoot);
+        Assert.True(leftToggle.IsChecked);
+        Assert.True(rightToggle.IsChecked);
+        foreach (
+            var (left, open) in new[]
             {
-                var toggle = left ? leftToggle : rightToggle;
-                toggle.SetCurrentValue(ToggleButton.IsCheckedProperty, open);
-                window.UpdateLayout();
-                Assert.Equal(open, left ? workspace.IsLeftPaneOpen : workspace.IsRightPaneOpen);
-                Assert.Equal(open, GetPaneOpen(panel, left));
-                Assert.Equal(open, GetPaneWidth(panel, left) > 0);
+                (true, false),
+                (false, false),
+                (true, true),
+                (false, true),
+                (true, false),
             }
-
-            window.Content = null;
-            window.Content = page;
-            window.UpdateLayout();
-            panel = Assert.IsType<WorkspacePanel>(workspace.ItemsPanelRoot);
-
-            Assert.False(workspace.IsLeftPaneOpen);
-            Assert.False(panel.IsLeftPaneOpen);
-            Assert.False(leftToggle.IsChecked);
-            Assert.True(rightToggle.IsChecked);
-            Assert.True(panel.IsRightPaneOpen);
-            Assert.Equal(0, GetPaneWidth(panel, true));
-            Assert.Equal(
-                2,
-                panel.Children.Count(x => WorkspacePanel.GetDock(x) == WorkspaceDock.Right)
-            );
-            Assert.All(widgets, widget => Assert.True(widget.IsVisible));
-
-            panel.SetCurrentValue(WorkspacePanel.IsLeftPaneOpenProperty, true);
-            panel.SetCurrentValue(WorkspacePanel.IsRightPaneOpenProperty, false);
-            window.UpdateLayout();
-
-            Assert.True(workspace.IsLeftPaneOpen);
-            Assert.False(workspace.IsRightPaneOpen);
-            Assert.True(leftToggle.IsChecked);
-            Assert.False(rightToggle.IsChecked);
-            Assert.True(GetPaneWidth(panel, true) > 0);
-            Assert.Equal(0, GetPaneWidth(panel, false));
-
-            leftToggle.SetCurrentValue(ToggleButton.IsCheckedProperty, false);
-            rightToggle.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
-            window.UpdateLayout();
-
-            Assert.False(panel.IsLeftPaneOpen);
-            Assert.True(panel.IsRightPaneOpen);
-            Assert.Equal(0, GetPaneWidth(panel, true));
-            Assert.True(GetPaneWidth(panel, false) > 0);
-        }
-        finally
+        )
         {
-            window.Close();
-            Application.Current.Styles.Remove(theme);
-            foreach (var widget in widgets)
-            {
-                widget.Dispose();
-            }
+            var toggle = left ? leftToggle : rightToggle;
+            toggle.SetCurrentValue(ToggleButton.IsCheckedProperty, open);
+            scene.Window.UpdateLayout();
+            Assert.Equal(open, left ? workspace.IsLeftPaneOpen : workspace.IsRightPaneOpen);
+            Assert.Equal(open, GetPaneOpen(panel, left));
+            Assert.Equal(open, GetPaneWidth(panel, left) > 0);
         }
+
+        scene.Window.Content = null;
+        scene.Window.Content = page;
+        scene.Window.UpdateLayout();
+        panel = Assert.IsType<WorkspacePanel>(workspace.ItemsPanelRoot);
+
+        Assert.False(workspace.IsLeftPaneOpen);
+        Assert.False(panel.IsLeftPaneOpen);
+        Assert.False(leftToggle.IsChecked);
+        Assert.True(rightToggle.IsChecked);
+        Assert.True(panel.IsRightPaneOpen);
+        Assert.Equal(0, GetPaneWidth(panel, true));
+        Assert.Equal(
+            2,
+            panel.Children.Count(x => WorkspacePanel.GetDock(x) == WorkspaceDock.Right)
+        );
+        Assert.All(widgets, widget => Assert.True(widget.IsVisible));
+
+        panel.SetCurrentValue(WorkspacePanel.IsLeftPaneOpenProperty, true);
+        panel.SetCurrentValue(WorkspacePanel.IsRightPaneOpenProperty, false);
+        scene.Window.UpdateLayout();
+
+        Assert.True(workspace.IsLeftPaneOpen);
+        Assert.False(workspace.IsRightPaneOpen);
+        Assert.True(leftToggle.IsChecked);
+        Assert.False(rightToggle.IsChecked);
+        Assert.True(GetPaneWidth(panel, true) > 0);
+        Assert.Equal(0, GetPaneWidth(panel, false));
+
+        leftToggle.SetCurrentValue(ToggleButton.IsCheckedProperty, false);
+        rightToggle.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
+        scene.Window.UpdateLayout();
+
+        Assert.False(panel.IsLeftPaneOpen);
+        Assert.True(panel.IsRightPaneOpen);
+        Assert.Equal(0, GetPaneWidth(panel, true));
+        Assert.True(GetPaneWidth(panel, false) > 0);
     }
 
     private static WorkspacePanel CreatePanel()

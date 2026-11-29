@@ -14,32 +14,25 @@ public class MapControlsPageLifecycleTest
         // Arrange
         var view = new MapControlsPageView();
         var ruler = view.FindControl<MapRuler>("PART_Ruler")!;
-        var window = new Window { Width = 800, Height = 450 };
-        try
-        {
-            window.Show();
+        using var scene = new UiTestScene(width: 800, height: 450);
 
-            // Act
-            for (var cycle = 0; cycle < 2; cycle++)
-            {
-                window.Content = view;
-                ruler.StartPoint = new GeoPoint(55, 60 + cycle, 0);
-                ruler.StopPoint = new GeoPoint(56, 61 + cycle, 0);
-                window.Content = null;
-                // Binding teardown can raise changes after visual detachment.
-                ruler.StartPoint = null;
-                ruler.StopPoint = null;
-            }
-            window.Content = view;
-            ruler.StartPoint = new GeoPoint(55, 60, 0);
-            ruler.StopPoint = new GeoPoint(56, 61, 0);
-            window.Close();
+        // Act
+        for (var cycle = 0; cycle < 2; cycle++)
+        {
+            scene.Window.Content = view;
+            ruler.StartPoint = new GeoPoint(55, 60 + cycle, 0);
+            ruler.StopPoint = new GeoPoint(56, 61 + cycle, 0);
+            scene.Window.Content = null;
+            // Binding teardown can raise changes after visual detachment.
             ruler.StartPoint = null;
             ruler.StopPoint = null;
         }
-        finally
-        {
-            window.Close();
-        }
+
+        scene.Window.Content = view;
+        ruler.StartPoint = new GeoPoint(55, 60, 0);
+        ruler.StopPoint = new GeoPoint(56, 61, 0);
+        scene.Window.Close();
+        ruler.StartPoint = null;
+        ruler.StopPoint = null;
     }
 }
