@@ -45,6 +45,12 @@
         <DependentUpon>RS.resx</DependentUpon>
       </Compile>
       <Compile Remove="Controls\Blocks\BaseExampleBlock.axaml.cs" />
+      <Compile Update="Shell\Pages\ControlsGallery\DialogControls\CustomDialogEditor\CustomDialogEditorView.axaml.cs">
+        <DependentUpon>CustomDialogEditorView.axaml</DependentUpon>
+      </Compile>
+      <Compile Update="Shell\Pages\ControlsGallery\DialogControls\CustomDialogEditor\TextEditor\CustomDialogTextEditorView.axaml.cs">
+        <DependentUpon>CustomDialogTextEditorView.axaml</DependentUpon>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>

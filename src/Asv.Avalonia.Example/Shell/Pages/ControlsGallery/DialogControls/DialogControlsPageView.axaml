@@ -15,10 +15,6 @@
         <example:DialogControlsPageViewModel />
     </Design.DataContext>
 
-    <UserControl.Styles>
-        <StyleInclude Source="avares://Asv.Avalonia.Example/Core/Controls/ContentDialogMini/ContentDialogMini.axaml" />
-    </UserControl.Styles>
-
     <DockPanel Margin="12">
         <!-- Main header -->
         <example:HeaderBlock
@@ -78,115 +74,11 @@
                 />
 
                 <!-- Custom dialog block -->
-                <example:BaseExampleBlock
+                <example:CustomDialogEditorView
                     Grid.Row="1"
-                    Grid.Column="0"
-                    Background="{DynamicResource SystemControlFocusVisualSecondaryBrush}"
-                >
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto">
-                        <StackPanel Spacing="8" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static example:RS.DialogControlsPageView_ContentDialog_Title}" />
-                            <TextBox Text="{Binding CustomDialogTitle.ViewValue.Value, Mode=TwoWay}" />
-                            <TextBlock Text="{x:Static example:RS.DialogControlsPageView_ContentDialog_Content}" />
-                            <TabControl>
-                                <TabItem
-                                    Header="{x:Static example:RS.DialogControlsPageView_ContentDialog_TextContent}"
-                                    IsSelected="{Binding !IsCustomDialogImageContent.ViewValue.Value, Mode=TwoWay}"
-                                >
-                                    <TextBox
-                                        Text="{Binding CustomDialogMessage.ViewValue.Value, Mode=TwoWay}"
-                                        AcceptsReturn="True"
-                                        TextWrapping="Wrap"
-                                    />
-                                </TabItem>
-                                <TabItem
-                                    Header="{x:Static example:RS.DialogControlsPageView_ContentDialog_ImageContent}"
-                                    IsSelected="{Binding IsCustomDialogImageContent.ViewValue.Value, Mode=TwoWay}"
-                                >
-                                    <StackPanel Spacing="4" Orientation="Horizontal">
-                                        <Button
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            Command="{Binding OpenImageForCustomDialogAsyncCommand}"
-                                            Content="{x:Static example:RS.DialogControlsPageView_OpenFilePrefab_Title}"
-                                        />
-                                        <Grid
-                                            VerticalAlignment="Center"
-                                            HorizontalAlignment="Center"
-                                        >
-                                            <TextBlock
-                                                Text="{Binding CustomDialogImagePath.ViewValue.Value, Converter={x:Static example:PathToFileNameConverter.Instance}}"
-                                                TextWrapping="Wrap"
-                                            />
-                                            <TextBlock
-                                                Text="{x:Static example:RS.DialogControlsPageView_ContentDialog_ImageContent_Select}"
-                                                IsVisible="{Binding CustomDialogImagePath.ViewValue.Value, Converter={x:Static StringConverters.IsNullOrEmpty}}"
-                                                TextWrapping="Wrap"
-                                                Classes="unknown"
-                                            />
-                                        </Grid>
-                                    </StackPanel>
-                                </TabItem>
-                            </TabControl>
-                            <TextBlock Text="{x:Static example:RS.DialogControlsPageView_ContentDialog_Buttons}" />
-                            <Grid
-                                ColumnDefinitions="*,*"
-                                VerticalAlignment="Center"
-                                HorizontalAlignment="Stretch"
-                                ColumnSpacing="4"
-                            >
-                                <Grid ColumnDefinitions="Auto,7*" Grid.Column="0" ColumnSpacing="2">
-                                    <CheckBox
-                                        Grid.Column="0"
-                                        HorizontalAlignment="Center"
-                                        IsChecked="{Binding IsCustomDialogPrimaryButtonEnabled.ViewValue.Value, Mode=TwoWay}"
-                                    />
-                                    <TextBox
-                                        Grid.Column="1"
-                                        IsEnabled="{Binding IsCustomDialogPrimaryButtonEnabled.ViewValue.Value}"
-                                        Text="{Binding CustomDialogPrimaryButtonText.ViewValue.Value, Mode=TwoWay}"
-                                    />
-                                </Grid>
-
-                                <Grid ColumnDefinitions="Auto,7*" Grid.Column="1" ColumnSpacing="2">
-                                    <CheckBox
-                                        Grid.Column="0"
-                                        HorizontalAlignment="Center"
-                                        IsChecked="{Binding IsCustomDialogSecondaryButtonEnabled.ViewValue.Value, Mode=TwoWay}"
-                                    />
-                                    <TextBox
-                                        Grid.Column="1"
-                                        IsEnabled="{Binding IsCustomDialogSecondaryButtonEnabled.ViewValue.Value}"
-                                        Text="{Binding CustomDialogSecondaryButtonText.ViewValue.Value, Mode=TwoWay}"
-                                    />
-                                </Grid>
-                            </Grid>
-                        </StackPanel>
-                    </ScrollViewer>
-                </example:BaseExampleBlock>
-                <example:ActionExampleBlock
-                    Grid.Row="1"
-                    Grid.Column="1"
-                    ButtonCommand="{Binding ShowCustomDialogCommand}"
-                    ButtonText="{x:Static example:RS.DialogControlsPageView_ContentDialog_Open}"
+                    Grid.ColumnSpan="3"
+                    DataContext="{Binding CustomDialogEditor}"
                 />
-                <example:PreviewExampleBlock
-                    Grid.Row="1"
-                    Grid.Column="2"
-                    VerticalAlignment="Stretch"
-                    RestoreCommand="{Binding ResetCustomResultCommand}"
-                >
-                    <example:PreviewExampleBlock.PreviewContent>
-                        <example:ContentDialogMini
-                            DialogResult="{Binding CustomDialogResult.ViewValue.Value}"
-                            Width="100"
-                            Height="100"
-                            VerticalAlignment="Center"
-                            HorizontalAlignment="Center"
-                            IsImageContentType="{Binding IsCustomDialogImageContent.ViewValue.Value}"
-                        />
-                    </example:PreviewExampleBlock.PreviewContent>
-                </example:PreviewExampleBlock>
 
                 <!-- Ready dialog prefabs header -->
                 <example:HeaderBlock

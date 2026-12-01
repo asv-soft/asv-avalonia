@@ -1,0 +1,37 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:example="clr-namespace:Asv.Avalonia.Example"
+    x:Class="Asv.Avalonia.Example.CustomDialogTextEditorView"
+    x:DataType="example:CustomDialogTextEditorViewModel"
+>
+    <Design.DataContext>
+        <example:CustomDialogTextEditorViewModel />
+    </Design.DataContext>
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="{x:Type example:CustomDialogTextEditorViewModel}">
+            <StackPanel Spacing="8">
+                <ToggleSwitch
+                    Content="{x:Static example:RS.CustomDialog_EnableNestedText}"
+                    OnContent="{x:Static example:RS.CustomDialog_NestedOn}"
+                    OffContent="{x:Static example:RS.CustomDialog_NestedOff}"
+                    IsChecked="{Binding IsEnabled.Value, Mode=TwoWay}"
+                />
+                <StackPanel Margin="24,0,0,0" Spacing="8" IsVisible="{Binding IsEnabled.Value}">
+                    <TextBox
+                        IsUndoEnabled="False"
+                        Text="{Binding Value.Value, Mode=TwoWay}"
+                        AcceptsReturn="True"
+                        TextWrapping="Wrap"
+                    />
+                    <CheckBox
+                        Content="{x:Static example:RS.CustomDialog_Required}"
+                        IsChecked="{Binding IsRequired.Value, Mode=TwoWay}"
+                    />
+                    <ContentControl Content="{Binding Child}" />
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    <ContentControl Content="{Binding}" />
+</UserControl>

@@ -6,18 +6,19 @@ public partial class ContentDialogMini
 {
     private const string PrimaryIndicatorElementName = "PART_PrimaryIndicator";
     private const string SecondaryIndicatorElementName = "PART_SecondaryIndicator";
+    private const string CloseIndicatorElementName = "PART_CloseIndicator";
     private const string TextPlaceHolderElementName = "PART_TextPlaceHolder";
     private const string ImagePlaceHolderElementName = "PART_ImagePlaceHolder";
 
     private const string ActiveStyleClass = "active";
 
-    public static readonly StyledProperty<ContentDialogResult?> DialogResultProperty =
-        AvaloniaProperty.Register<ContentDialogMini, ContentDialogResult?>(
+    public static readonly StyledProperty<ContentDialogMiniResult> DialogResultProperty =
+        AvaloniaProperty.Register<ContentDialogMini, ContentDialogMiniResult>(
             nameof(DialogResult),
-            ContentDialogResult.None
+            ContentDialogMiniResult.Unset
         );
 
-    public ContentDialogResult? DialogResult
+    public ContentDialogMiniResult DialogResult
     {
         get => GetValue(DialogResultProperty);
         set => SetValue(DialogResultProperty, value);

@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Asv.Avalonia.GeoMap;
 using Asv.Common;
 using Asv.Modeling;
-using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Material.Icons;
 using Microsoft.Extensions.Logging;
@@ -16,19 +15,8 @@ namespace Asv.Avalonia.Example;
 
 public class DialogControlsPageViewModelConfig
 {
-    public string CustomDialogTitle { get; set; } = RS.DialogControlsPageView_ContentDialog_Title;
-    public bool CustomDialogIsImageContent { get; set; }
-    public string CustomDialogMessage { get; set; } =
-        RS.DialogControlsPageView_ContentDialog_Content;
-    public string? CustomDialogImagePath { get; set; }
-    public string CustomDialogPrimaryButtonText { get; set; } =
-        RS.DialogControlsPageView_ContentDialog_Content;
-    public bool CustomDialogIsPrimaryButtonEnabled { get; set; } = true;
-    public string CustomDialogSecondaryButtonText { get; set; } =
-        RS.DialogControlsPageView_ContentDialog_Content;
-    public bool CustomDialogIsSecondaryButtonEnabled { get; set; } = true;
+    public CustomDialogEditorConfig? CustomDialogEditor { get; set; }
 
-    public ContentDialogResult CustomDialogResult { get; set; } = ContentDialogResult.None;
     public ConfirmationStatus YesOrNoDialogResult { get; set; } = ConfirmationStatus.Undefined;
     public ConfirmationStatus SaveCancelDialogResult { get; set; } = ConfirmationStatus.Undefined;
     public string? ShowInputDialogResult { get; set; }
@@ -46,17 +34,6 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
     public const MaterialIconKind PageIcon = MaterialIconKind.Dialogue;
 
     private readonly IDialogService _dialogService;
-    private readonly ILoggerFactory _loggerFactory;
-    private readonly ReactiveProperty<string?> _customDialogTitle;
-    private readonly ReactiveProperty<bool> _customDialogIsImageContent;
-    private readonly ReactiveProperty<string?> _customDialogMessage;
-    private readonly ReactiveProperty<string?> _customDialogImagePath;
-    private readonly ReactiveProperty<string?> _customDialogPrimaryButtonText;
-    private readonly ReactiveProperty<bool> _customDialogIsPrimaryButtonEnabled;
-    private readonly ReactiveProperty<string?> _customDialogSecondaryButtonText;
-    private readonly ReactiveProperty<bool> _customDialogIsSecondaryButtonEnabled;
-
-    private readonly ReactiveProperty<ContentDialogResult> _customDialogResult;
     private readonly ReactiveProperty<ConfirmationStatus> _yesOrNoDialogResult;
     private readonly ReactiveProperty<ConfirmationStatus> _saveCancelDialogResult;
     private readonly ReactiveProperty<string?> _showInputDialogResult;
@@ -94,7 +71,6 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
         : base(PageId, context)
     {
         _layoutChanged.DisposeItWith(Disposable);
-        _loggerFactory = loggerFactory;
         _dialogService = dialogService;
         _logger = loggerFactory.CreateLogger<DialogControlsPageViewModel>();
 
@@ -119,84 +95,12 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
 
         #endregion
 
-        #region Fetching prefabs
-
-
-        #endregion
-
         #region Custom dialog properties
 
-        _customDialogTitle = new ReactiveProperty<string?>(
-            RS.DialogControlsPageView_ContentDialog_Title
-        ).DisposeItWith(Disposable);
-        _customDialogIsImageContent = new ReactiveProperty<bool>().DisposeItWith(Disposable);
-        _customDialogMessage = new ReactiveProperty<string?>(
-            RS.DialogControlsPageView_ContentDialog_Content
-        ).DisposeItWith(Disposable);
-        _customDialogImagePath = new ReactiveProperty<string?>().DisposeItWith(Disposable);
-        _customDialogPrimaryButtonText = new ReactiveProperty<string?>(
-            RS.DialogControlsPageView_ContentDialog_Content
-        ).DisposeItWith(Disposable);
-        _customDialogIsPrimaryButtonEnabled = new ReactiveProperty<bool>(true).DisposeItWith(
-            Disposable
-        );
-        _customDialogSecondaryButtonText = new ReactiveProperty<string?>(
-            RS.DialogControlsPageView_ContentDialog_Content
-        ).DisposeItWith(Disposable);
-        _customDialogIsSecondaryButtonEnabled = new ReactiveProperty<bool>(true).DisposeItWith(
-            Disposable
-        );
-
-        CustomDialogTitle = new HistoricalStringProperty(
-            "custom-dialog-title",
-            _customDialogTitle,
-            loggerFactory
-        )
-            .SetRoutableParent(this)
-            .DisposeItWith(Disposable);
-        IsCustomDialogImageContent = new HistoricalBoolProperty(
-            "is-custom-dialog-image-content",
-            _customDialogIsImageContent
-        )
-            .SetRoutableParent(this)
-            .DisposeItWith(Disposable);
-        CustomDialogMessage = new HistoricalStringProperty(
-            "custom-dialog-message",
-            _customDialogMessage,
-            loggerFactory
-        )
-            .SetRoutableParent(this)
-            .DisposeItWith(Disposable);
-        CustomDialogImagePath = new HistoricalStringProperty(
-            "custom-dialog-image-path",
-            _customDialogImagePath,
-            loggerFactory
-        )
-            .SetRoutableParent(this)
-            .DisposeItWith(Disposable);
-        CustomDialogPrimaryButtonText = new HistoricalStringProperty(
-            "custom-dialog-primary-button-text",
-            _customDialogPrimaryButtonText,
-            loggerFactory
-        )
-            .SetRoutableParent(this)
-            .DisposeItWith(Disposable);
-        IsCustomDialogPrimaryButtonEnabled = new HistoricalBoolProperty(
-            "is-custom-dialog-primary-button-enabled",
-            _customDialogIsPrimaryButtonEnabled
-        )
-            .SetRoutableParent(this)
-            .DisposeItWith(Disposable);
-        CustomDialogSecondaryButtonText = new HistoricalStringProperty(
-            "custom-dialog-secondary-button-text",
-            _customDialogSecondaryButtonText,
-            loggerFactory
-        )
-            .SetRoutableParent(this)
-            .DisposeItWith(Disposable);
-        IsCustomDialogSecondaryButtonEnabled = new HistoricalBoolProperty(
-            "is-custom-dialog-secondary-button-enabled",
-            _customDialogIsSecondaryButtonEnabled
+        CustomDialogEditor = new CustomDialogEditorViewModel(
+            dialogService,
+            loggerFactory,
+            SelectedSizeMode
         )
             .SetRoutableParent(this)
             .DisposeItWith(Disposable);
@@ -205,9 +109,6 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
 
         #region Dialog results
 
-        _customDialogResult = new ReactiveProperty<ContentDialogResult>(
-            ContentDialogResult.None
-        ).DisposeItWith(Disposable);
         _yesOrNoDialogResult = new ReactiveProperty<ConfirmationStatus>(
             ConfirmationStatus.Undefined
         ).DisposeItWith(Disposable);
@@ -224,12 +125,6 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
         _selectFolderDialogResult = new ReactiveProperty<string?>().DisposeItWith(Disposable);
         _observeFolderDialogResult = new ReactiveProperty<string?>().DisposeItWith(Disposable);
 
-        CustomDialogResult = new HistoricalEnumProperty<ContentDialogResult>(
-            "custom-dialog-result",
-            _customDialogResult
-        )
-            .SetRoutableParent(this)
-            .DisposeItWith(Disposable);
         YesOrNoDialogResult = new HistoricalEnumProperty<ConfirmationStatus>(
             "yes-or-no-dialog-result",
             _yesOrNoDialogResult
@@ -297,10 +192,6 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
 
         #region Show commands
 
-        ShowCustomDialogCommand = new ReactiveCommand(OpenCustomAsync).DisposeItWith(Disposable);
-        OpenImageForCustomDialogAsyncCommand = new ReactiveCommand(
-            SelectImageForCustomDialogAsync
-        ).DisposeItWith(Disposable);
         OpenFileCommand = new ReactiveCommand(OpenFileAsync).DisposeItWith(Disposable);
         SaveFileCommand = new ReactiveCommand(SaveFileAsync).DisposeItWith(Disposable);
         SelectFolderCommand = new ReactiveCommand(SelectFolderAsync).DisposeItWith(Disposable);
@@ -317,6 +208,9 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
 
         #endregion
 
+        CustomDialogEditor
+            .Changed.Subscribe(_ => _layoutChanged.OnNext(Unit.Default))
+            .DisposeItWith(Disposable);
         SelectedSizeMode.DisposeItWith(Disposable);
         MarkdownDetailsResult.DisposeItWith(Disposable);
         UnsavedChangesResult.DisposeItWith(Disposable);
@@ -364,10 +258,6 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
 
         #region Reset commands
 
-        ResetCustomResultCommand = new ReactiveCommand(_ =>
-        {
-            CustomDialogResult.ViewValue.Value = ContentDialogResult.None;
-        }).DisposeItWith(Disposable);
         ResetOpenFileCommand = new ReactiveCommand(_ =>
         {
             OpenFileDialogResult.ViewValue.Value = null;
@@ -409,15 +299,6 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
 
         GeoPointDialogResult.ForceValidate();
 
-        TrackLayout(_customDialogTitle);
-        TrackLayout(_customDialogIsImageContent);
-        TrackLayout(_customDialogMessage);
-        TrackLayout(_customDialogImagePath);
-        TrackLayout(_customDialogPrimaryButtonText);
-        TrackLayout(_customDialogIsPrimaryButtonEnabled);
-        TrackLayout(_customDialogSecondaryButtonText);
-        TrackLayout(_customDialogIsSecondaryButtonEnabled);
-        TrackLayout(_customDialogResult);
         TrackLayout(_yesOrNoDialogResult);
         TrackLayout(_saveCancelDialogResult);
         TrackLayout(_showInputDialogResult);
@@ -436,8 +317,7 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
     public BindableReactiveProperty<DialogSizeMode> SelectedSizeMode { get; } =
         new(DialogSizeMode.Compact);
 
-    public ReactiveCommand ShowCustomDialogCommand { get; }
-    public ReactiveCommand OpenImageForCustomDialogAsyncCommand { get; }
+    public CustomDialogEditorViewModel CustomDialogEditor { get; }
     public ReactiveCommand YesOrNoCommand { get; }
     public ReactiveCommand SaveCancelCommand { get; }
     public ReactiveCommand ShowInputCommand { get; }
@@ -455,7 +335,6 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
     public BindableReactiveProperty<string?> UnsavedChangesResult { get; } = new();
     public BindableReactiveProperty<string?> EditApiKeyResult { get; } = new();
 
-    public ReactiveCommand ResetCustomResultCommand { get; }
     public ReactiveCommand ResetYesOrNoCommand { get; }
     public ReactiveCommand ResetSaveCancelResultCommand { get; }
     public ReactiveCommand ResetShowInputResultCommand { get; }
@@ -466,7 +345,6 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
     public ReactiveCommand ResetSelectFolderCommand { get; }
     public ReactiveCommand ResetObserveFolderCommand { get; }
 
-    public HistoricalEnumProperty<ContentDialogResult> CustomDialogResult { get; }
     public HistoricalEnumProperty<ConfirmationStatus> YesOrNoDialogResult { get; }
     public HistoricalEnumProperty<ConfirmationStatus> SaveCancelDialogResult { get; }
     public HistoricalStringProperty ShowInputDialogResult { get; }
@@ -477,92 +355,9 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
     public HistoricalStringProperty SelectFolderDialogResult { get; }
     public HistoricalStringProperty ObserveFolderDialogResult { get; }
 
-    public HistoricalStringProperty CustomDialogTitle { get; }
-    public HistoricalBoolProperty IsCustomDialogImageContent { get; }
-    public HistoricalStringProperty CustomDialogMessage { get; }
-    public HistoricalStringProperty CustomDialogImagePath { get; }
-    public HistoricalStringProperty CustomDialogPrimaryButtonText { get; }
-    public HistoricalBoolProperty IsCustomDialogPrimaryButtonEnabled { get; }
-    public HistoricalStringProperty CustomDialogSecondaryButtonText { get; }
-    public HistoricalBoolProperty IsCustomDialogSecondaryButtonEnabled { get; }
-
     public IReadOnlyBindableReactiveProperty<string> LonUnitName { get; }
     public IReadOnlyBindableReactiveProperty<string> LatUnitName { get; }
     public IReadOnlyBindableReactiveProperty<string> AltUnitName { get; }
-
-    private async ValueTask OpenCustomAsync(Unit unit, CancellationToken cancellationToken)
-    {
-        var vmMessage = CustomDialogMessage.ViewValue.Value ?? string.Empty;
-
-        DialogViewModelBase? vm = null;
-        Bitmap? bitmap = null;
-
-        try
-        {
-            if (IsCustomDialogImageContent.ViewValue.Value)
-            {
-                bitmap = new Bitmap(CustomDialogImagePath.ViewValue.Value ?? string.Empty);
-                vm = new DialogItemImageViewModel(_loggerFactory) { Image = bitmap };
-            }
-            else
-            {
-                vm = new DialogItemTextViewModel(_loggerFactory) { Message = vmMessage };
-            }
-
-            var dialogContent = new ContentDialog(vm)
-            {
-                SizeMode = SelectedSizeMode.Value,
-                Title = CustomDialogTitle.ViewValue.Value ?? string.Empty,
-                PrimaryButtonText = CustomDialogPrimaryButtonText.ViewValue.Value ?? string.Empty,
-                SecondaryButtonText =
-                    CustomDialogSecondaryButtonText.ViewValue.Value ?? string.Empty,
-                IsPrimaryButtonEnabled = IsCustomDialogPrimaryButtonEnabled.ViewValue.Value,
-                IsSecondaryButtonEnabled = IsCustomDialogSecondaryButtonEnabled.ViewValue.Value,
-            };
-
-            if (dialogContent is { IsPrimaryButtonEnabled: false, IsSecondaryButtonEnabled: false })
-            {
-                dialogContent.CloseButtonText = RS.DialogControlsPageViewModel_ContentDialog_Close;
-            }
-
-            var result = await dialogContent.ShowAsync();
-
-            CustomDialogResult.ViewValue.Value = result;
-
-            var resultToLog = result switch
-            {
-                ContentDialogResult.None => RS.DialogControlsPageViewModel_CancelResult,
-                ContentDialogResult.Primary => RS.DialogControlsPageViewModel_ContentDialog_Primary,
-                ContentDialogResult.Secondary =>
-                    RS.DialogControlsPageViewModel_ContentDialog_Secondary,
-                _ => string.Empty,
-            };
-            var msg = string.Format(
-                RS.DialogControlsPageViewModel_ContentDialog_Result,
-                resultToLog
-            );
-            _logger.LogInformation("(CustomDialog) {msg}", msg);
-        }
-        finally
-        {
-            vm?.Dispose();
-            bitmap?.Dispose();
-        }
-    }
-
-    private async ValueTask SelectImageForCustomDialogAsync(
-        Unit unit,
-        CancellationToken cancellationToken
-    )
-    {
-        if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
-        {
-            CustomDialogImagePath.ViewValue.Value = await _dialogService.ShowOpenFileDialogAsync(
-                title: RS.DialogControlsPageViewModel_OpenFilePrefab_Title,
-                typeFilter: "jpeg,jpg,png"
-            );
-        }
-    }
 
     private async ValueTask OpenFileAsync(Unit unit, CancellationToken cancellationToken)
     {
@@ -755,19 +550,7 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
     {
         return new DialogControlsPageViewModelConfig
         {
-            CustomDialogTitle = CustomDialogTitle.ViewValue.Value ?? string.Empty,
-            CustomDialogIsImageContent = IsCustomDialogImageContent.ViewValue.Value,
-            CustomDialogMessage = CustomDialogMessage.ViewValue.Value ?? string.Empty,
-            CustomDialogImagePath = CustomDialogImagePath.ViewValue.Value,
-            CustomDialogPrimaryButtonText =
-                CustomDialogPrimaryButtonText.ViewValue.Value ?? string.Empty,
-            CustomDialogIsPrimaryButtonEnabled = IsCustomDialogPrimaryButtonEnabled.ViewValue.Value,
-            CustomDialogSecondaryButtonText =
-                CustomDialogSecondaryButtonText.ViewValue.Value ?? string.Empty,
-            CustomDialogIsSecondaryButtonEnabled = IsCustomDialogSecondaryButtonEnabled
-                .ViewValue
-                .Value,
-            CustomDialogResult = CustomDialogResult.ViewValue.Value,
+            CustomDialogEditor = CustomDialogEditor.Capture(),
             YesOrNoDialogResult = YesOrNoDialogResult.ViewValue.Value,
             SaveCancelDialogResult = SaveCancelDialogResult.ViewValue.Value,
             ShowInputDialogResult = ShowInputDialogResult.ViewValue.Value,
@@ -782,17 +565,7 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
 
     private void LoadLayout(DialogControlsPageViewModelConfig config)
     {
-        CustomDialogTitle.ModelValue.Value = config.CustomDialogTitle;
-        IsCustomDialogImageContent.ModelValue.Value = config.CustomDialogIsImageContent;
-        CustomDialogMessage.ModelValue.Value = config.CustomDialogMessage;
-        CustomDialogImagePath.ModelValue.Value = config.CustomDialogImagePath;
-        CustomDialogPrimaryButtonText.ModelValue.Value = config.CustomDialogPrimaryButtonText;
-        IsCustomDialogPrimaryButtonEnabled.ModelValue.Value =
-            config.CustomDialogIsPrimaryButtonEnabled;
-        CustomDialogSecondaryButtonText.ModelValue.Value = config.CustomDialogSecondaryButtonText;
-        IsCustomDialogSecondaryButtonEnabled.ModelValue.Value =
-            config.CustomDialogIsSecondaryButtonEnabled;
-        CustomDialogResult.ModelValue.Value = config.CustomDialogResult;
+        CustomDialogEditor.Restore(config.CustomDialogEditor ?? new CustomDialogEditorConfig());
         YesOrNoDialogResult.ModelValue.Value = config.YesOrNoDialogResult;
         SaveCancelDialogResult.ModelValue.Value = config.SaveCancelDialogResult;
         ShowInputDialogResult.ModelValue.Value = config.ShowInputDialogResult;
@@ -811,16 +584,7 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
             yield return child;
         }
 
-        yield return CustomDialogTitle;
-        yield return IsCustomDialogImageContent;
-        yield return CustomDialogMessage;
-        yield return CustomDialogImagePath;
-        yield return CustomDialogPrimaryButtonText;
-        yield return IsCustomDialogPrimaryButtonEnabled;
-        yield return CustomDialogSecondaryButtonText;
-        yield return IsCustomDialogSecondaryButtonEnabled;
-
-        yield return CustomDialogResult;
+        yield return CustomDialogEditor;
         yield return YesOrNoDialogResult;
         yield return SaveCancelDialogResult;
         yield return ShowInputDialogResult;

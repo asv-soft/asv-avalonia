@@ -8,6 +8,7 @@ public partial class ContentDialogMini : TemplatedControl
 {
     private Border? _primaryIndicator;
     private Border? _secondaryIndicator;
+    private Border? _closeIndicator;
 
     private StackPanel? _textPlaceHolder;
     private Grid? _imagePlaceHolder;
@@ -18,6 +19,7 @@ public partial class ContentDialogMini : TemplatedControl
 
         _primaryIndicator = e.NameScope.Find<Border>(PrimaryIndicatorElementName);
         _secondaryIndicator = e.NameScope.Find<Border>(SecondaryIndicatorElementName);
+        _closeIndicator = e.NameScope.Find<Border>(CloseIndicatorElementName);
 
         _textPlaceHolder = e.NameScope.Find<StackPanel>(TextPlaceHolderElementName);
         _imagePlaceHolder = e.NameScope.Find<Grid>(ImagePlaceHolderElementName);
@@ -42,15 +44,19 @@ public partial class ContentDialogMini : TemplatedControl
 
     private void UpdateIndicators()
     {
-        if (_primaryIndicator == null || _secondaryIndicator == null)
+        if (_primaryIndicator == null || _secondaryIndicator == null || _closeIndicator == null)
         {
             return;
         }
 
-        var result = DialogResult ?? ContentDialogResult.None;
+        var result = DialogResult;
 
-        _primaryIndicator.Classes.Set(ActiveStyleClass, result == ContentDialogResult.Primary);
-        _secondaryIndicator.Classes.Set(ActiveStyleClass, result == ContentDialogResult.Secondary);
+        _primaryIndicator.Classes.Set(ActiveStyleClass, result == ContentDialogMiniResult.Primary);
+        _secondaryIndicator.Classes.Set(
+            ActiveStyleClass,
+            result == ContentDialogMiniResult.Secondary
+        );
+        _closeIndicator.Classes.Set(ActiveStyleClass, result == ContentDialogMiniResult.Closed);
     }
 
     private void UpdateContentType()

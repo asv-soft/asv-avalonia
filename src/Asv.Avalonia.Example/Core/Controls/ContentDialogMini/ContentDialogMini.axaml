@@ -7,7 +7,8 @@
         <StackPanel Orientation="Horizontal" Spacing="5" Margin="10">
             <example:ContentDialogMini DialogResult="Primary" Width="100" Height="100" />
             <example:ContentDialogMini DialogResult="Secondary" Width="100" Height="100" />
-            <example:ContentDialogMini DialogResult="None" Width="100" Height="100" />
+            <example:ContentDialogMini DialogResult="Unset" Width="100" Height="100" />
+            <example:ContentDialogMini DialogResult="Closed" Width="100" Height="100" />
         </StackPanel>
     </Design.PreviewWith>
 
@@ -70,10 +71,22 @@
                         />
                     </Border.Effect>
 
-                    <Grid RowDefinitions="*,Auto">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <Border
+                            Grid.Row="0"
+                            BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="2,0"
+                        >
+                            <Border
+                                Classes="indicator-dot"
+                                x:Name="PART_CloseIndicator"
+                                HorizontalAlignment="Right"
+                            />
+                        </Border>
                         <StackPanel
                             x:Name="PART_TextPlaceHolder"
-                            Grid.Row="0"
+                            Grid.Row="1"
                             Margin="8,8,8,4"
                             Spacing="6"
                         >
@@ -96,15 +109,15 @@
                             />
                         </StackPanel>
 
-                        <Grid x:Name="PART_ImagePlaceHolder" Grid.Row="0" Margin="12,8,12,8">
+                        <Grid x:Name="PART_ImagePlaceHolder" Grid.Row="1" Margin="12,8,12,8">
                             <Border Classes="image-placeholder" />
                         </Grid>
 
                         <Border
-                            Grid.Row="1"
+                            Grid.Row="2"
                             Background="{DynamicResource AsvBackgroundUnknownBrush}"
                             CornerRadius="0,0,12,12"
-                            Padding="8"
+                            Padding="8,2"
                         >
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                 <Border Classes="indicator-dot" x:Name="PART_PrimaryIndicator" />

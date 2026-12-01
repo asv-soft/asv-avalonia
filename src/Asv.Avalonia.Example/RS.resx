@@ -883,4 +883,14 @@ Used to confirm saving information.
     </data>
   <data name="HeaderExample_DisplayName" xml:space="preserve"><value>Demo User</value></data>
   <data name="HeaderExample_Description" xml:space="preserve"><value>Example profile card. A plugin can provide authentication and account actions here.</value></data>
+    <data name="CustomDialog_Required" xml:space="preserve"><value>Required</value></data>
+    <data name="CustomDialog_EnableNestedText" xml:space="preserve"><value>Add editable nested text</value></data>
+    <data name="CustomDialog_NestedOn" xml:space="preserve"><value>On</value></data>
+    <data name="CustomDialog_NestedOff" xml:space="preserve"><value>Off</value></data>
+    <data name="CustomDialog_ImageLoadError_Title" xml:space="preserve">
+        <value>Unable to open image</value>
+    </data>
+    <data name="CustomDialog_ImageLoadError_Message" xml:space="preserve">
+        <value>Select an available image file and try again. The file may have been moved, deleted, or damaged.</value>
+    </data>
 </root>
