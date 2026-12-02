@@ -2,14 +2,15 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using Asv.Avalonia.GeoMap;
 using Asv.Common;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
 using Xunit;
 
 namespace Asv.Avalonia.Test;
 
-[Collection(WorkspaceUiTestCollection.Name)]
-public class MapPreloadServiceTest(WorkspaceUiTestFixture fixture)
+public class MapPreloadServiceTest
 {
-    [Fact]
+    [AvaloniaFact]
     public async Task Download_SkipsDiskCacheAndCountsOnlyDurablySavedTiles()
     {
         using var cache = new PreloadCacheFixture();
@@ -53,7 +54,7 @@ public class MapPreloadServiceTest(WorkspaceUiTestFixture fixture)
         );
     }
 
-    [Fact]
+    [AvaloniaFact]
     public async Task CancellationAfterDownload_PersistsReturnedTileAndResumeSkipsDiskBytes()
     {
         using var cache = new PreloadCacheFixture();
@@ -121,7 +122,7 @@ public class MapPreloadServiceTest(WorkspaceUiTestFixture fixture)
         Assert.Empty(Directory.GetFiles(cache.Path, "*.png", SearchOption.AllDirectories));
     }
 
-    [Fact]
+    [AvaloniaFact]
     public async Task PersistenceFailure_IsNotReportedAsDownloaded()
     {
         var provider = Provider("disk-failure");
@@ -135,7 +136,7 @@ public class MapPreloadServiceTest(WorkspaceUiTestFixture fixture)
         Assert.Equal(0, result.DownloadedBytes);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public async Task ConcurrencyLimit_IsSharedAcrossAllSelectedProviders()
     {
         using var cache = new PreloadCacheFixture();
@@ -182,7 +183,7 @@ public class MapPreloadServiceTest(WorkspaceUiTestFixture fixture)
         Assert.Equal(0, active);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public async Task RequestDelay_IsSharedByWorkersForEachProvider()
     {
         using var cache = new PreloadCacheFixture();
@@ -216,7 +217,7 @@ public class MapPreloadServiceTest(WorkspaceUiTestFixture fixture)
         }
     }
 
-    [Fact]
+    [AvaloniaFact]
     public async Task CancellationDuringProviderDelay_StartsNoFurtherRequests()
     {
         using var cache = new PreloadCacheFixture();
@@ -262,11 +263,8 @@ public class MapPreloadServiceTest(WorkspaceUiTestFixture fixture)
         return provider;
     }
 
-    private Task<Tile> CreateTile(TileKey key) =>
-        fixture.Session.Dispatch(
-            () => PreloadTestProvider.CreateTile(key),
-            TestContext.Current.CancellationToken
-        );
+    private static Task<Tile> CreateTile(TileKey key) =>
+        Dispatcher.UIThread.InvokeAsync(() => PreloadTestProvider.CreateTile(key)).GetTask();
 
     private static MapPreloadRequest Request(params ITileProvider[] providers) =>
         new()

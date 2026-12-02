@@ -1,3 +1,4 @@
+using Avalonia.Headless.XUnit;
 using Material.Icons;
 using Xunit;
 
@@ -5,7 +6,7 @@ namespace Asv.Avalonia.Test;
 
 public class StateToggleSwitchTest
 {
-    [Fact]
+    [AvaloniaFact]
     public void Constructor_UsesUncheckedStateByDefault()
     {
         // Arrange & Act
@@ -19,7 +20,7 @@ public class StateToggleSwitchTest
         Assert.Equal(1, control.ContentColumn);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void IsChecked_UpdatesState()
     {
         // Arrange

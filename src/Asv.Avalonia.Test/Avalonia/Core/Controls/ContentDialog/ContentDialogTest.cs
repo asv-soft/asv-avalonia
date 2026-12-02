@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Threading;
@@ -10,60 +11,41 @@ using Xunit;
 
 namespace Asv.Avalonia.Test;
 
-[Collection(WorkspaceUiTestCollection.Name)]
-public class ContentDialogTest(WorkspaceUiTestFixture fixture)
+public class ContentDialogTest
 {
-    [Fact]
-    public Task Enter_WithDisabledDefaultButton_KeepsDialogOpen() =>
-        Run(async () =>
-        {
-            // Arrange
-            using var scene = new Scene(isPrimaryButtonEnabled: false);
-            var showing = scene.Show();
-            var primaryClicks = 0;
-            scene.Dialog.PrimaryButtonClick += (_, _) => primaryClicks++;
+    [AvaloniaFact]
+    public async Task Enter_WithDisabledDefaultButton_KeepsDialogOpen()
+    {
+        // Arrange
+        using var scene = new Scene(isPrimaryButtonEnabled: false);
+        var showing = scene.Show();
+        var primaryClicks = 0;
+        scene.Dialog.PrimaryButtonClick += (_, _) => primaryClicks++;
 
-            // Act
-            scene.PressEnter();
+        // Act
+        scene.PressEnter();
 
-            // Assert
-            Assert.Equal(0, primaryClicks);
-            Assert.False(showing.IsCompleted);
-            scene.Dialog.Hide();
-            Assert.Equal(
-                ContentDialogResult.None,
-                await showing.WaitAsync(TimeSpan.FromSeconds(5))
-            );
-        });
+        // Assert
+        Assert.Equal(0, primaryClicks);
+        Assert.False(showing.IsCompleted);
+        scene.Dialog.Hide();
+        Assert.Equal(ContentDialogResult.None, await showing.WaitAsync(TimeSpan.FromSeconds(5)));
+    }
 
-    [Fact]
-    public Task Enter_WithEnabledDefaultButton_ClosesWithPrimaryResult() =>
-        Run(async () =>
-        {
-            // Arrange
-            using var scene = new Scene(isPrimaryButtonEnabled: true);
-            var showing = scene.Show();
+    [AvaloniaFact]
+    public async Task Enter_WithEnabledDefaultButton_ClosesWithPrimaryResult()
+    {
+        // Arrange
+        using var scene = new Scene(isPrimaryButtonEnabled: true);
+        var showing = scene.Show();
 
-            // Act
-            scene.PressEnter();
+        // Act
+        scene.PressEnter();
 
-            // Assert
-            Assert.Equal(
-                ContentDialogResult.Primary,
-                await showing.WaitAsync(TimeSpan.FromSeconds(5))
-            );
-            Assert.Empty(scene.Window.GetVisualDescendants().OfType<ContentDialog>());
-        });
-
-    private Task Run(Func<Task> action) =>
-        fixture.Session.Dispatch(
-            async () =>
-            {
-                await action();
-                return true;
-            },
-            TestContext.Current.CancellationToken
-        );
+        // Assert
+        Assert.Equal(ContentDialogResult.Primary, await showing.WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.Empty(scene.Window.GetVisualDescendants().OfType<ContentDialog>());
+    }
 
     private sealed class Scene : IDisposable
     {

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Xunit;
 
@@ -6,7 +7,7 @@ namespace Asv.Avalonia.Test;
 
 public class MarkdownToolTipConverterTest
 {
-    [Fact]
+    [AvaloniaFact]
     public void Convert_WithoutDescription_ReturnsNull()
     {
         // Arrange
@@ -24,7 +25,7 @@ public class MarkdownToolTipConverterTest
         Assert.Null(result);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Convert_WithDescription_ReturnsMarkdownViewer()
     {
         // Arrange
@@ -44,7 +45,7 @@ public class MarkdownToolTipConverterTest
         Assert.Equal($"### Header{Environment.NewLine}{Environment.NewLine}- Ready", viewer.Text);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Convert_WithSingleValue_ReturnsMarkdownViewerWithoutHeader()
     {
         // Arrange
@@ -63,7 +64,7 @@ public class MarkdownToolTipConverterTest
         Assert.Equal(description, viewer.Text);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Convert_WithSingleValueAndParameter_UsesParameterAsHeader()
     {
         // Arrange
@@ -82,7 +83,7 @@ public class MarkdownToolTipConverterTest
         Assert.Equal($"### Header{Environment.NewLine}{Environment.NewLine}- Ready", viewer.Text);
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Convert_WithMarkdownCharactersInHeader_EscapesHeader()
     {
         // Arrange
@@ -104,7 +105,7 @@ public class MarkdownToolTipConverterTest
         );
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void RttBoxToolTipConverter_Instance_UsesMarkdownToolTipConverter()
     {
         // Arrange

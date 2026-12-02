@@ -3,6 +3,7 @@ using Asv.Cfg;
 using Asv.Common;
 using Asv.Modeling;
 using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -158,8 +159,7 @@ public sealed class CustomDialogTextTest
     }
 }
 
-[Collection(WorkspaceUiTestCollection.Name)]
-public sealed class CustomDialogTextUiTest(WorkspaceUiTestFixture fixture)
+public sealed class CustomDialogTextUiTest
 {
     private sealed class GalleryContext : ITreeSubPageContext<IControlsGalleryPage>
     {
@@ -167,225 +167,206 @@ public sealed class CustomDialogTextUiTest(WorkspaceUiTestFixture fixture)
         public IControlsGalleryPage Context => throw new NotSupportedException();
     }
 
-    [Fact]
-    public Task Gallery_LayoutPreservesDisabledChainAndNotifiesFirstChange() =>
-        fixture.Session.Dispatch(
-            async () =>
-            {
-                var cfg = new InMemoryConfiguration();
-                using var gallery = new DialogControlsPageViewModel(
-                    new GalleryContext(),
-                    NullLoggerFactory.Instance,
-                    NullDialogService.Instance,
-                    new UnitService([
-                        new LatitudeUnit(cfg, [new LatitudeDegreeUnitItem()]),
-                        new LongitudeUnit(cfg, [new LongitudeDegreeUnitItem()]),
-                        new AltitudeUnit(cfg, [new AltitudeMeterUnitItem()]),
-                    ])
-                );
-                const System.Reflection.BindingFlags flags =
-                    System.Reflection.BindingFlags.Instance
-                    | System.Reflection.BindingFlags.NonPublic;
-                var changed =
-                    (Subject<Unit>)
-                        typeof(DialogControlsPageViewModel)
-                            .GetField("_layoutChanged", flags)!
-                            .GetValue(gallery)!;
-                var changes = 0;
-                using var subscription = changed.Subscribe(_ => changes++);
-                gallery.CustomDialogEditor.TextEditor.IsEnabled.Value = true;
-                Assert.Equal(1, changes);
-                gallery.CustomDialogEditor.TextEditor.Child!.Value.Value = "saved child";
-                gallery.CustomDialogEditor.TextEditor.Child.IsRequired.Value = true;
-                gallery.CustomDialogEditor.TextEditor.IsEnabled.Value = false;
-                var saved = (DialogControlsPageViewModelConfig)
-                    typeof(DialogControlsPageViewModel)
-                        .GetMethod("SaveLayout", flags)!
-                        .Invoke(gallery, null)!;
-                gallery.CustomDialogEditor.TextEditor.Restore(null);
-                typeof(DialogControlsPageViewModel)
-                    .GetMethod("LoadLayout", flags)!
-                    .Invoke(gallery, [saved]);
-                Assert.False(gallery.CustomDialogEditor.TextEditor.IsEnabled.Value);
-                Assert.Equal(
-                    "saved child",
-                    gallery.CustomDialogEditor.TextEditor.Child.Value.Value
-                );
-                Assert.True(gallery.CustomDialogEditor.TextEditor.Child.IsRequired.Value);
-                typeof(DialogControlsPageViewModel)
-                    .GetMethod("LoadLayout", flags)!
-                    .Invoke(gallery, [new DialogControlsPageViewModelConfig()]);
-                Assert.False(gallery.CustomDialogEditor.TextEditor.IsEnabled.Value);
-                Assert.Equal("", gallery.CustomDialogEditor.TextEditor.Child.Value.Value);
-                var nested = gallery.CustomDialogEditor.TextEditor.Child;
-                using var history = new UndoHistory<IViewModel>(
-                    gallery,
-                    NullUndoHistoryStore.Instance
-                );
-                nested.Value.Value = "history";
-                await history.UndoAsync(TestContext.Current.CancellationToken);
-                Assert.Equal("", nested.Value.Value);
-                await history.RedoAsync(TestContext.Current.CancellationToken);
-                Assert.Equal("history", nested.Value.Value);
-                nested.IsEnabled.Value = true;
-                await history.UndoAsync(TestContext.Current.CancellationToken);
-                Assert.False(nested.IsEnabled.Value);
-                Assert.Equal("history", nested.Value.Value);
-                await history.RedoAsync(TestContext.Current.CancellationToken);
-                Assert.True(nested.IsEnabled.Value);
-                var legacy =
-                    System.Text.Json.JsonSerializer.Deserialize<DialogControlsPageViewModelConfig>(
-                        """{"CustomDialogTitle":"legacy","CustomDialogIsImageContent":true,"CustomDialogText":{"IsEnabled":true,"Value":"legacy nested"}}"""
-                    )!;
-                typeof(DialogControlsPageViewModel)
-                    .GetMethod("LoadLayout", flags)!
-                    .Invoke(gallery, [legacy]);
-                Assert.Equal(
-                    new CustomDialogEditorConfig().Title,
-                    gallery.CustomDialogEditor.Title.ViewValue.Value
-                );
-                Assert.False(gallery.CustomDialogEditor.IsImageContent.ViewValue.Value);
-                Assert.False(gallery.CustomDialogEditor.TextEditor.IsEnabled.Value);
-                Assert.Equal(string.Empty, gallery.CustomDialogEditor.TextEditor.Value.Value);
-                var galleryTheme = new FluentTheme();
-                global::Avalonia.Application.Current!.Styles.Add(galleryTheme);
-                var galleryView = new DialogControlsPageView { DataContext = gallery };
-                var galleryWindow = new Window
-                {
-                    Content = galleryView,
-                    Width = 1200,
-                    Height = 900,
-                };
-                try
-                {
-                    galleryWindow.Show();
-                    Dispatcher.UIThread.RunJobs();
-                    Assert.Single(
-                        galleryView.GetVisualDescendants().OfType<CustomDialogEditorView>()
-                    );
-                }
-                finally
-                {
-                    galleryWindow.Close();
-                    global::Avalonia.Application.Current!.Styles.Remove(galleryTheme);
-                }
-            },
-            TestContext.Current.CancellationToken
+    [AvaloniaFact]
+    public async Task Gallery_LayoutPreservesDisabledChainAndNotifiesFirstChange()
+    {
+        // Arrange
+        var cfg = new InMemoryConfiguration();
+        using var gallery = new DialogControlsPageViewModel(
+            new GalleryContext(),
+            NullLoggerFactory.Instance,
+            NullDialogService.Instance,
+            new UnitService([
+                new LatitudeUnit(cfg, [new LatitudeDegreeUnitItem()]),
+                new LongitudeUnit(cfg, [new LongitudeDegreeUnitItem()]),
+                new AltitudeUnit(cfg, [new AltitudeMeterUnitItem()]),
+            ])
         );
+        const System.Reflection.BindingFlags flags =
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var changed =
+            (Subject<Unit>)
+                typeof(DialogControlsPageViewModel)
+                    .GetField("_layoutChanged", flags)!
+                    .GetValue(gallery)!;
+        var changes = 0;
+        using var subscription = changed.Subscribe(_ => changes++);
 
-    [Fact]
-    public Task Editor_TogglesRevealOnlyThreeLevelsAndKeepValues() =>
-        fixture.Session.Dispatch(
-            () =>
-            {
-                using var model = new CustomDialogTextEditorViewModel(0);
-                var view = new CustomDialogTextEditorView { DataContext = model };
-                var window = new Window
-                {
-                    Content = view,
-                    Width = 600,
-                    Height = 600,
-                };
-                window.Styles.Add(new FluentTheme());
-                window.Show();
-                try
-                {
-                    Dispatcher.UIThread.RunJobs();
-                    var first = Assert.Single(view.GetVisualDescendants().OfType<ToggleSwitch>());
-                    Assert.Equal(
-                        Example.RS.ResourceManager.GetString("CustomDialog_NestedOn"),
-                        first.OnContent
-                    );
-                    Assert.Equal(
-                        Example.RS.ResourceManager.GetString("CustomDialog_NestedOff"),
-                        first.OffContent
-                    );
-                    for (var depth = 1; depth <= 3; depth++)
-                    {
-                        var visible = view.GetVisualDescendants()
-                            .OfType<ToggleSwitch>()
-                            .Where(x => x.IsEffectivelyVisible)
-                            .ToArray();
-                        Assert.Equal(depth, visible.Length);
-                        visible[^1].IsChecked = true;
-                        Dispatcher.UIThread.RunJobs();
-                    }
-                    Assert.Equal(3, view.GetVisualDescendants().OfType<ToggleSwitch>().Count());
-                    var inputs = view.GetVisualDescendants().OfType<TextBox>().ToArray();
-                    Assert.All(inputs, input => Assert.False(input.IsUndoEnabled));
-                    Assert.Equal(3, inputs.Count(x => x.IsEffectivelyVisible));
-                    inputs[2].Text = "retained";
-                    var required = view.GetVisualDescendants().OfType<CheckBox>().Last();
-                    required.IsChecked = true;
-                    first.IsChecked = false;
-                    Dispatcher.UIThread.RunJobs();
-                    Assert.DoesNotContain(inputs, x => x.IsEffectivelyVisible);
-                    first.IsChecked = true;
-                    Dispatcher.UIThread.RunJobs();
-                    Assert.Equal("retained", model.Child!.Child!.Value.Value);
-                    Assert.True(model.Child.Child.IsRequired.Value);
-                    Assert.Equal(3, inputs.Count(x => x.IsEffectivelyVisible));
-                }
-                finally
-                {
-                    window.Close();
-                }
-            },
-            TestContext.Current.CancellationToken
+        // Act & Assert
+        gallery.CustomDialogEditor.TextEditor.IsEnabled.Value = true;
+        Assert.Equal(1, changes);
+        gallery.CustomDialogEditor.TextEditor.Child!.Value.Value = "saved child";
+        gallery.CustomDialogEditor.TextEditor.Child.IsRequired.Value = true;
+        gallery.CustomDialogEditor.TextEditor.IsEnabled.Value = false;
+        var saved = (DialogControlsPageViewModelConfig)
+            typeof(DialogControlsPageViewModel)
+                .GetMethod("SaveLayout", flags)!
+                .Invoke(gallery, null)!;
+        gallery.CustomDialogEditor.TextEditor.Restore(null);
+        typeof(DialogControlsPageViewModel)
+            .GetMethod("LoadLayout", flags)!
+            .Invoke(gallery, [saved]);
+        Assert.False(gallery.CustomDialogEditor.TextEditor.IsEnabled.Value);
+        Assert.Equal("saved child", gallery.CustomDialogEditor.TextEditor.Child.Value.Value);
+        Assert.True(gallery.CustomDialogEditor.TextEditor.Child.IsRequired.Value);
+        typeof(DialogControlsPageViewModel)
+            .GetMethod("LoadLayout", flags)!
+            .Invoke(gallery, [new DialogControlsPageViewModelConfig()]);
+        Assert.False(gallery.CustomDialogEditor.TextEditor.IsEnabled.Value);
+        Assert.Equal("", gallery.CustomDialogEditor.TextEditor.Child.Value.Value);
+        var nested = gallery.CustomDialogEditor.TextEditor.Child;
+        using var history = new UndoHistory<IViewModel>(gallery, new InMemoryUndoHistoryStore());
+        nested.Value.Value = "history";
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+        Assert.Equal("", nested.Value.Value);
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+        Assert.Equal("history", nested.Value.Value);
+        nested.IsEnabled.Value = true;
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+        Assert.False(nested.IsEnabled.Value);
+        Assert.Equal("history", nested.Value.Value);
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+        Assert.True(nested.IsEnabled.Value);
+        var legacy = System.Text.Json.JsonSerializer.Deserialize<DialogControlsPageViewModelConfig>(
+            """{"CustomDialogTitle":"legacy","CustomDialogIsImageContent":true,"CustomDialogText":{"IsEnabled":true,"Value":"legacy nested"}}"""
+        )!;
+        typeof(DialogControlsPageViewModel)
+            .GetMethod("LoadLayout", flags)!
+            .Invoke(gallery, [legacy]);
+        Assert.Equal(
+            new CustomDialogEditorConfig().Title,
+            gallery.CustomDialogEditor.Title.ViewValue.Value
         );
+        Assert.False(gallery.CustomDialogEditor.IsImageContent.ViewValue.Value);
+        Assert.False(gallery.CustomDialogEditor.TextEditor.IsEnabled.Value);
+        Assert.Equal(string.Empty, gallery.CustomDialogEditor.TextEditor.Value.Value);
+        var galleryTheme = new FluentTheme();
+        global::Avalonia.Application.Current!.Styles.Add(galleryTheme);
+        var galleryView = new DialogControlsPageView { DataContext = gallery };
+        var galleryWindow = new Window
+        {
+            Content = galleryView,
+            Width = 1200,
+            Height = 900,
+        };
+        try
+        {
+            galleryWindow.Show();
+            Dispatcher.UIThread.RunJobs();
+            Assert.Single(galleryView.GetVisualDescendants().OfType<CustomDialogEditorView>());
+        }
+        finally
+        {
+            galleryWindow.Close();
+            global::Avalonia.Application.Current!.Styles.Remove(galleryTheme);
+        }
+    }
 
-    [Theory]
+    [AvaloniaFact]
+    public void Editor_TogglesRevealOnlyThreeLevelsAndKeepValues()
+    {
+        // Arrange
+        using var model = new CustomDialogTextEditorViewModel(0);
+        var view = new CustomDialogTextEditorView { DataContext = model };
+        var window = new Window
+        {
+            Content = view,
+            Width = 600,
+            Height = 600,
+        };
+        window.Styles.Add(new FluentTheme());
+        window.Show();
+        try
+        {
+            // Act & Assert
+            Dispatcher.UIThread.RunJobs();
+            var first = Assert.Single(view.GetVisualDescendants().OfType<ToggleSwitch>());
+            Assert.Equal(
+                Example.RS.ResourceManager.GetString("CustomDialog_NestedOn"),
+                first.OnContent
+            );
+            Assert.Equal(
+                Example.RS.ResourceManager.GetString("CustomDialog_NestedOff"),
+                first.OffContent
+            );
+            for (var depth = 1; depth <= 3; depth++)
+            {
+                var visible = view.GetVisualDescendants()
+                    .OfType<ToggleSwitch>()
+                    .Where(x => x.IsEffectivelyVisible)
+                    .ToArray();
+                Assert.Equal(depth, visible.Length);
+                visible[^1].IsChecked = true;
+                Dispatcher.UIThread.RunJobs();
+            }
+            Assert.Equal(3, view.GetVisualDescendants().OfType<ToggleSwitch>().Count());
+            var inputs = view.GetVisualDescendants().OfType<TextBox>().ToArray();
+            Assert.All(inputs, input => Assert.False(input.IsUndoEnabled));
+            Assert.Equal(3, inputs.Count(x => x.IsEffectivelyVisible));
+            inputs[2].Text = "retained";
+            var required = view.GetVisualDescendants().OfType<CheckBox>().Last();
+            required.IsChecked = true;
+            first.IsChecked = false;
+            Dispatcher.UIThread.RunJobs();
+            Assert.DoesNotContain(inputs, x => x.IsEffectivelyVisible);
+            first.IsChecked = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("retained", model.Child!.Child!.Value.Value);
+            Assert.True(model.Child.Child.IsRequired.Value);
+            Assert.Equal(3, inputs.Count(x => x.IsEffectivelyVisible));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaTheory]
     [InlineData(true)]
     [InlineData(false)]
-    public Task ApplyDialog_PreservesConfiguredState(bool enabled) =>
-        fixture.Session.Dispatch(
-            () =>
-            {
-                using var model = new CustomDialogTextContentViewModel(
-                    "",
-                    new() { IsEnabled = true, IsRequired = true }
-                );
-                var dialog = new ContentDialog(model) { IsPrimaryButtonEnabled = enabled };
-                model.ApplyDialog(dialog);
-                Assert.False(dialog.IsPrimaryButtonEnabled);
-                model.Text.Nested!.Value.Value = "valid";
-                Assert.Equal(enabled, dialog.IsPrimaryButtonEnabled);
-            },
-            TestContext.Current.CancellationToken
+    public void ApplyDialog_PreservesConfiguredState(bool enabled)
+    {
+        // Arrange
+        using var model = new CustomDialogTextContentViewModel(
+            "",
+            new() { IsEnabled = true, IsRequired = true }
         );
+        var dialog = new ContentDialog(model) { IsPrimaryButtonEnabled = enabled };
 
-    [Fact]
-    public Task Modal_MainTextIsReadOnlyAndNestedTextIsEditable() =>
-        fixture.Session.Dispatch(
-            () =>
-            {
-                using var model = new CustomDialogTextContentViewModel(
-                    "main",
-                    new() { IsEnabled = true, IsRequired = true }
-                );
-                var view = new CustomDialogTextContentView { DataContext = model };
-                var window = new Window { Content = view };
-                window.Styles.Add(new FluentTheme());
-                window.Show();
-                try
-                {
-                    Dispatcher.UIThread.RunJobs();
-                    Assert.Contains(
-                        view.GetVisualDescendants().OfType<TextBlock>(),
-                        x => x.Text == "main"
-                    );
-                    Assert.Empty(view.GetVisualDescendants().OfType<CheckBox>());
-                    var input = Assert.Single(view.GetVisualDescendants().OfType<TextBox>());
-                    input.Text = "filled";
-                    Dispatcher.UIThread.RunJobs();
-                    Assert.Equal("filled", model.Text.Nested!.Value.Value);
-                    Assert.True(model.IsValid.Value);
-                }
-                finally
-                {
-                    window.Close();
-                }
-            },
-            TestContext.Current.CancellationToken
+        // Act & Assert
+        model.ApplyDialog(dialog);
+        Assert.False(dialog.IsPrimaryButtonEnabled);
+        model.Text.Nested!.Value.Value = "valid";
+        Assert.Equal(enabled, dialog.IsPrimaryButtonEnabled);
+    }
+
+    [AvaloniaFact]
+    public void Modal_MainTextIsReadOnlyAndNestedTextIsEditable()
+    {
+        // Arrange
+        using var model = new CustomDialogTextContentViewModel(
+            "main",
+            new() { IsEnabled = true, IsRequired = true }
         );
+        var view = new CustomDialogTextContentView { DataContext = model };
+        var window = new Window { Content = view };
+        window.Styles.Add(new FluentTheme());
+        window.Show();
+        try
+        {
+            // Act & Assert
+            Dispatcher.UIThread.RunJobs();
+            Assert.Contains(view.GetVisualDescendants().OfType<TextBlock>(), x => x.Text == "main");
+            Assert.Empty(view.GetVisualDescendants().OfType<CheckBox>());
+            var input = Assert.Single(view.GetVisualDescendants().OfType<TextBox>());
+            input.Text = "filled";
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("filled", model.Text.Nested!.Value.Value);
+            Assert.True(model.IsValid.Value);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
 }

@@ -2,6 +2,7 @@ using Asv.Modeling;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Threading;
@@ -11,136 +12,154 @@ using Xunit;
 
 namespace Asv.Avalonia.Test;
 
-[Collection(WorkspaceUiTestCollection.Name)]
-public class DockDragTest(WorkspaceUiTestFixture fixture)
+public class DockDragTest
 {
-    [Fact]
-    public Task ClickAndSmallMove_DoNotCreatePreviewOrDetach() =>
-        Run(() =>
-        {
-            using var scene = new Scene();
-            var point = scene.Press();
-            scene.Window.MouseMove(point + new Point(3, 2), RawInputModifiers.LeftMouseButton);
-            Assert.Empty(scene.PreviewWindows);
-            scene.Window.MouseUp(point, MouseButton.Left);
-            Assert.Empty(scene.DetachedWindows);
-            Assert.Equal(1, scene.Header.Opacity);
-        });
+    [AvaloniaFact]
+    public void ClickAndSmallMove_DoNotCreatePreviewOrDetach()
+    {
+        // Arrange
+        using var scene = new Scene();
+        var point = scene.Press();
 
-    [Fact]
-    public Task Drag_ShowsNonActivatingPreviewAndTracksPointer() =>
-        Run(() =>
-        {
-            using var scene = new Scene();
-            var point = scene.Press();
-            scene.Window.MouseMove(point + new Point(40, 40), RawInputModifiers.LeftMouseButton);
-            var preview = Assert.Single(scene.PreviewWindows);
-            Assert.False(preview.ShowActivated);
-            Assert.False(preview.ShowInTaskbar);
-            Assert.InRange(scene.Header.Opacity, 0.1, 0.9);
-            var old = preview.Position;
-            scene.Window.MouseMove(point + new Point(80, 60), RawInputModifiers.LeftMouseButton);
-            Assert.NotEqual(old, preview.Position);
-            Assert.Empty(scene.DetachedWindows);
-        });
+        // Act & Assert
+        scene.Window.MouseMove(point + new Point(3, 2), RawInputModifiers.LeftMouseButton);
+        Assert.Empty(scene.PreviewWindows);
+        scene.Window.MouseUp(point, MouseButton.Left);
+        Assert.Empty(scene.DetachedWindows);
+        Assert.Equal(1, scene.Header.Opacity);
+    }
 
-    [Fact]
-    public Task Escape_CancelsPreviewAndKeepsPageAndSelection() =>
-        Run(() =>
-        {
-            using var scene = new Scene();
-            var point = scene.Press();
-            scene.Window.MouseMove(point + new Point(40, 40), RawInputModifiers.LeftMouseButton);
-            Assert.Single(scene.PreviewWindows);
-            scene.Window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
-            scene.Window.KeyRelease(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
-            scene.Window.MouseUp(new Point(680, 40), MouseButton.Left);
-            Assert.Empty(scene.DetachedWindows);
-            Assert.Same(scene.Page, scene.Dock.SelectedItem);
-            Assert.Equal(1, scene.Header.Opacity);
-        });
+    [AvaloniaFact]
+    public void Drag_ShowsNonActivatingPreviewAndTracksPointer()
+    {
+        // Arrange
+        using var scene = new Scene();
+        var point = scene.Press();
 
-    [Fact]
-    public Task ReleaseInsideOffsetHost_UsesWindowClientCoordinates() =>
-        Run(() =>
-        {
-            using var scene = new Scene(new Thickness(60, 60, 80, 80));
-            var point = scene.Press();
-            scene.Window.MouseMove(new Point(570, 350), RawInputModifiers.LeftMouseButton);
-            scene.Window.MouseUp(new Point(570, 350), MouseButton.Left);
-            Assert.Empty(scene.DetachedWindows);
-            Assert.Same(scene.Page, scene.Dock.SelectedItem);
-            Assert.Equal(1, scene.Header.Opacity);
-        });
+        // Act & Assert
+        scene.Window.MouseMove(point + new Point(40, 40), RawInputModifiers.LeftMouseButton);
+        var preview = Assert.Single(scene.PreviewWindows);
+        Assert.False(preview.ShowActivated);
+        Assert.False(preview.ShowInTaskbar);
+        Assert.InRange(scene.Header.Opacity, 0.1, 0.9);
+        var old = preview.Position;
+        scene.Window.MouseMove(point + new Point(80, 60), RawInputModifiers.LeftMouseButton);
+        Assert.NotEqual(old, preview.Position);
+        Assert.Empty(scene.DetachedWindows);
+    }
 
-    [Fact]
-    public Task ReleaseOutside_OpensPageNearDropAndClosingWindowReattachesIt() =>
-        Run(() =>
-        {
-            using var scene = new Scene();
-            scene.Press();
-            scene.Window.MouseMove(new Point(680, 80), RawInputModifiers.LeftMouseButton);
-            scene.Window.MouseUp(new Point(680, 80), MouseButton.Left);
-            var detached = Assert.Single(scene.DetachedWindows);
-            Assert.Same(scene.Page, detached.Page);
-            Assert.True(detached.Position.X > scene.Window.Position.X);
-            detached.Close();
-            Dispatcher.UIThread.RunJobs();
-            Assert.Same(scene.Page, scene.Dock.SelectedItem);
-            Assert.Single(scene.Dock.GetVisualDescendants().OfType<DockTabStripItem>());
-        });
+    [AvaloniaFact]
+    public void Escape_CancelsPreviewAndKeepsPageAndSelection()
+    {
+        // Arrange
+        using var scene = new Scene();
+        var point = scene.Press();
+        scene.Window.MouseMove(point + new Point(40, 40), RawInputModifiers.LeftMouseButton);
+        Assert.Single(scene.PreviewWindows);
 
-    [Fact]
-    public Task RemovingDraggedPage_ClosesPreviewAndClearsCapture() =>
-        Run(() =>
-        {
-            using var scene = new Scene();
-            var point = scene.Press();
-            scene.Window.MouseMove(point + new Point(40, 40), RawInputModifiers.LeftMouseButton);
-            scene.Dock.Items.Remove(scene.Page);
-            Assert.Empty(scene.PreviewWindows);
-            scene.Window.MouseUp(new Point(680, 40), MouseButton.Left);
-            Assert.Empty(scene.DetachedWindows);
-        });
+        // Act
+        scene.Window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+        scene.Window.KeyRelease(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+        scene.Window.MouseUp(new Point(680, 40), MouseButton.Left);
 
-    [Fact]
-    public Task CaptureLoss_CancelsPreviewWithoutStealingNewCapture() =>
-        Run(() =>
-        {
-            using var scene = new Scene();
-            var point = scene.Press();
-            scene.Window.MouseMove(point + new Point(40, 40), RawInputModifiers.LeftMouseButton);
-            scene.Pointer!.Capture(scene.Dock);
-            Assert.Empty(scene.PreviewWindows);
-            Assert.Same(scene.Dock, scene.Pointer.Captured);
-            Assert.Equal(1, scene.Header.Opacity);
-            scene.Window.MouseUp(new Point(680, 40), MouseButton.Left);
-            Assert.Empty(scene.DetachedWindows);
-            scene.Pointer.Capture(null);
-        });
+        // Assert
+        Assert.Empty(scene.DetachedWindows);
+        Assert.Same(scene.Page, scene.Dock.SelectedItem);
+        Assert.Equal(1, scene.Header.Opacity);
+    }
 
-    [Fact]
-    public Task ReopeningDetachedPage_RestoresAndActivatesExistingWindow() =>
-        Run(() =>
-        {
-            using var scene = new Scene();
-            scene.Press();
-            scene.Window.MouseMove(new Point(680, 80), RawInputModifiers.LeftMouseButton);
-            scene.Window.MouseUp(new Point(680, 80), MouseButton.Left);
-            var detached = Assert.Single(scene.DetachedWindows);
-            detached.WindowState = WindowState.Minimized;
-            scene.Window.Activate();
-            scene.Dock.SelectedItem = null;
-            scene.Dock.SelectedItem = scene.Page;
-            Dispatcher.UIThread.RunJobs();
-            Assert.Equal(WindowState.Normal, detached.WindowState);
-            Assert.True(detached.IsActive);
-            Assert.Same(detached, Assert.Single(scene.DetachedWindows));
-            Assert.Same(scene.Page, detached.Page);
-        });
+    [AvaloniaFact]
+    public void ReleaseInsideOffsetHost_UsesWindowClientCoordinates()
+    {
+        // Arrange
+        using var scene = new Scene(new Thickness(60, 60, 80, 80));
+        var point = scene.Press();
 
-    private Task Run(Action action) =>
-        fixture.Session.Dispatch(action, TestContext.Current.CancellationToken);
+        // Act
+        scene.Window.MouseMove(new Point(570, 350), RawInputModifiers.LeftMouseButton);
+        scene.Window.MouseUp(new Point(570, 350), MouseButton.Left);
+
+        // Assert
+        Assert.Empty(scene.DetachedWindows);
+        Assert.Same(scene.Page, scene.Dock.SelectedItem);
+        Assert.Equal(1, scene.Header.Opacity);
+    }
+
+    [AvaloniaFact]
+    public void ReleaseOutside_OpensPageNearDropAndClosingWindowReattachesIt()
+    {
+        // Arrange
+        using var scene = new Scene();
+        scene.Press();
+
+        // Act & Assert
+        scene.Window.MouseMove(new Point(680, 80), RawInputModifiers.LeftMouseButton);
+        scene.Window.MouseUp(new Point(680, 80), MouseButton.Left);
+        var detached = Assert.Single(scene.DetachedWindows);
+        Assert.Same(scene.Page, detached.Page);
+        Assert.True(detached.Position.X > scene.Window.Position.X);
+        detached.Close();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Same(scene.Page, scene.Dock.SelectedItem);
+        Assert.Single(scene.Dock.GetVisualDescendants().OfType<DockTabStripItem>());
+    }
+
+    [AvaloniaFact]
+    public void RemovingDraggedPage_ClosesPreviewAndClearsCapture()
+    {
+        // Arrange
+        using var scene = new Scene();
+        var point = scene.Press();
+        scene.Window.MouseMove(point + new Point(40, 40), RawInputModifiers.LeftMouseButton);
+
+        // Act & Assert
+        scene.Dock.Items.Remove(scene.Page);
+        Assert.Empty(scene.PreviewWindows);
+        scene.Window.MouseUp(new Point(680, 40), MouseButton.Left);
+        Assert.Empty(scene.DetachedWindows);
+    }
+
+    [AvaloniaFact]
+    public void CaptureLoss_CancelsPreviewWithoutStealingNewCapture()
+    {
+        // Arrange
+        using var scene = new Scene();
+        var point = scene.Press();
+        scene.Window.MouseMove(point + new Point(40, 40), RawInputModifiers.LeftMouseButton);
+
+        // Act & Assert
+        scene.Pointer!.Capture(scene.Dock);
+        Assert.Empty(scene.PreviewWindows);
+        Assert.Same(scene.Dock, scene.Pointer.Captured);
+        Assert.Equal(1, scene.Header.Opacity);
+        scene.Window.MouseUp(new Point(680, 40), MouseButton.Left);
+        Assert.Empty(scene.DetachedWindows);
+        scene.Pointer.Capture(null);
+    }
+
+    [AvaloniaFact]
+    public void ReopeningDetachedPage_RestoresAndActivatesExistingWindow()
+    {
+        // Arrange
+        using var scene = new Scene();
+        scene.Press();
+        scene.Window.MouseMove(new Point(680, 80), RawInputModifiers.LeftMouseButton);
+        scene.Window.MouseUp(new Point(680, 80), MouseButton.Left);
+        var detached = Assert.Single(scene.DetachedWindows);
+        detached.WindowState = WindowState.Minimized;
+        scene.Window.Activate();
+
+        // Act
+        scene.Dock.SelectedItem = null;
+        scene.Dock.SelectedItem = scene.Page;
+        Dispatcher.UIThread.RunJobs();
+
+        // Assert
+        Assert.Equal(WindowState.Normal, detached.WindowState);
+        Assert.True(detached.IsActive);
+        Assert.Same(detached, Assert.Single(scene.DetachedWindows));
+        Assert.Same(scene.Page, detached.Page);
+    }
 
     private sealed class Scene : IDisposable
     {
