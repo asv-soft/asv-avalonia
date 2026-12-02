@@ -349,9 +349,10 @@ public class MapInputControlTest
         Assert.Equal(10, scene.Map.Zoom);
     }
 
-    private sealed class Scene : IDisposable
+    private sealed class Scene : UiTestScene
     {
         public Scene()
+            : base(width: 400, height: 300, show: false)
         {
             Marker = new MapItem
             {
@@ -374,7 +375,7 @@ public class MapInputControlTest
                         var presenter = new ItemsPresenter
                         {
                             Name = "PART_ItemsPresenter",
-                            ItemsPanel = new FuncTemplate<Panel>(() => new Canvas()),
+                            ItemsPanel = new FuncTemplate<Panel?>(() => new Canvas()),
                         };
                         scope.Register(presenter.Name, presenter);
                         return new Border { Background = Brushes.Transparent, Child = presenter };
@@ -382,21 +383,11 @@ public class MapInputControlTest
                 ),
             };
             Map.Items.Add(Marker);
-            Window = new Window
-            {
-                Width = 400,
-                Height = 300,
-                Content = Map,
-            };
-            Window.Show();
-            Dispatcher.UIThread.RunJobs();
-            Window.UpdateLayout();
+            Window.Content = Map;
+            Show();
         }
 
-        public Window Window { get; }
         public MapItemsControl Map { get; }
         public MapItem Marker { get; }
-
-        public void Dispose() => Window.Close();
     }
 }

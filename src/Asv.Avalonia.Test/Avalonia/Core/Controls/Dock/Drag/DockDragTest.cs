@@ -4,7 +4,6 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -161,48 +160,23 @@ public class DockDragTest
         Assert.Same(scene.Page, detached.Page);
     }
 
-    private sealed class Scene : IDisposable
+    private sealed class Scene : UiTestScene
     {
-        private readonly List<Window> _opened = [];
-        private readonly IDisposable _openedSubscription;
-        private readonly StyleInclude? _theme;
         public IPointer? Pointer { get; private set; }
-        public Window Window { get; }
         public DockControl Dock { get; }
-        public TestPage Page { get; } = new();
+        public TestPage Page { get; }
         public DockTabStripItem Header =>
             Dock.GetVisualDescendants().OfType<DockTabStripItem>().Single();
         public IEnumerable<Window> PreviewWindows =>
-            _opened.Where(window =>
-                window.IsVisible && window.Classes.Contains("dock-drag-preview")
-            );
-        public IEnumerable<DockWindow> DetachedWindows =>
-            _opened.OfType<DockWindow>().Where(window => window.IsVisible);
+            VisibleOpenedWindows.Where(window => window.Classes.Contains("dock-drag-preview"));
+        public IEnumerable<DockWindow> DetachedWindows => VisibleOpenedWindows.OfType<DockWindow>();
 
         public Scene(Thickness margin = default)
+            : base(width: 600, height: 400, themes: [AvaloniaTheme], show: false)
         {
-            if (
-                !Application
-                    .Current!.Styles.OfType<StyleInclude>()
-                    .Any(style => style.Source?.AbsoluteUri == "avares://Asv.Avalonia/Theme.axaml")
-            )
-            {
-                _theme = new StyleInclude(new Uri("avares://Asv.Avalonia/"))
-                {
-                    Source = new Uri("avares://Asv.Avalonia/Theme.axaml"),
-                };
-                Application.Current.Styles.Add(_theme);
-            }
-            _openedSubscription = Window.WindowOpenedEvent.AddClassHandler<Window>(
-                (window, _) => _opened.Add(window)
-            );
+            Page = Track(new TestPage());
             Dock = new DockControl { Margin = margin };
-            Window = new Window
-            {
-                Width = 600,
-                Height = 400,
-                Content = Dock,
-            };
+            Window.Content = Dock;
             Window.AddHandler(
                 InputElement.PointerPressedEvent,
                 (_, e) => Pointer = e.Pointer,
@@ -220,18 +194,6 @@ public class DockDragTest
             var point = Header.TranslatePoint(new Point(20, 12), Window)!.Value;
             Window.MouseDown(point, MouseButton.Left);
             return point;
-        }
-
-        public void Dispose()
-        {
-            // Closing the main view first cancels any preview before releasing page resources.
-            Window.Close();
-            foreach (var window in _opened.Where(window => window.IsVisible).ToArray())
-                window.Close();
-            _openedSubscription.Dispose();
-            Page.Dispose();
-            if (_theme != null)
-                Application.Current!.Styles.Remove(_theme);
         }
     }
 

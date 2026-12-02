@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Threading;
 using R3;
 using Xunit;
@@ -176,16 +175,10 @@ public class PropertyUnitViewTest
         Assert.Equal("2.35", scene.Display.Text);
     }
 
-    private sealed class Scene : IDisposable
+    private sealed class Scene : UiTestScene
     {
-        private readonly Application _application = Assert.IsAssignableFrom<Application>(
-            Application.Current
-        );
-        private readonly DistanceUnit _unit = DistanceUnitTestSetup.CreateUnit();
-        private readonly StyleInclude _theme;
-        public ReactiveProperty<double> Model { get; } = new(1234.567);
+        public ReactiveProperty<double> Model { get; }
         public PropertyUnitReactive Property { get; }
-        public Window Window { get; }
         public TextBox Editor { get; }
         public TextBlock Display =>
             Assert.IsType<TextBlock>(View.FindControl<TextBlock>("PART_DisplayText"));
@@ -193,41 +186,20 @@ public class PropertyUnitViewTest
         private PropertyUnitView View { get; }
 
         public Scene()
+            : base(width: 500, height: 200, themes: [AvaloniaTheme], show: false)
         {
-            _theme = new StyleInclude(new Uri("avares://Asv.Avalonia/"))
-            {
-                Source = new Uri("avares://Asv.Avalonia/Theme.axaml"),
-            };
-            _application.Styles.Add(_theme);
-            Property = new PropertyUnitReactive("distance", _unit, Model, format: "F2");
+            var unit = Track(DistanceUnitTestSetup.CreateUnit());
+            Model = Track(new ReactiveProperty<double>(1234.567));
+            Property = Track(new PropertyUnitReactive("distance", unit, Model, format: "F2"));
             View = new PropertyUnitView { DataContext = Property };
             var before = new Button { Content = "Before" };
-            Window = new Window
-            {
-                Width = 500,
-                Height = 200,
-                Content = new StackPanel { Children = { before, View, After } },
-            };
-            Window.Show();
+            Window.Content = new StackPanel { Children = { before, View, After } };
+            Show();
             before.Focus();
             Dispatcher.UIThread.RunJobs();
             Editor = Assert.IsType<TextBox>(View.FindControl<TextBox>("PART_TextBox"));
         }
 
-        public void Press(Key key, PhysicalKey physicalKey)
-        {
-            Window.KeyPress(key, RawInputModifiers.None, physicalKey, null);
-            Window.KeyRelease(key, RawInputModifiers.None, physicalKey, null);
-            Dispatcher.UIThread.RunJobs();
-        }
-
-        public void Dispose()
-        {
-            Window.Close();
-            Property.Dispose();
-            Model.Dispose();
-            _unit.Dispose();
-            _application.Styles.Remove(_theme);
-        }
+        public void Press(Key key, PhysicalKey physicalKey) => PressKey(key, physicalKey);
     }
 }
