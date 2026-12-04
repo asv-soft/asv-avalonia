@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 using Asv.Avalonia.GeoMap;
 using Asv.Common;
 using Asv.Modeling;
@@ -43,6 +39,9 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
     private readonly ReactiveProperty<string?> _saveFileDialogResult;
     private readonly ReactiveProperty<string?> _selectFolderDialogResult;
     private readonly ReactiveProperty<string?> _observeFolderDialogResult;
+    private readonly IUndoChangeSink<
+        ValueUndoChange<(double Latitude, double Longitude, double Altitude)>
+    > _geoPointDialogResultUndoSink;
     private readonly Subject<Unit> _layoutChanged = new();
 
     #region Prefabs
@@ -292,10 +291,21 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
         }).DisposeItWith(Disposable);
         ResetOpenGeoPointResultCommand = new ReactiveCommand(_ =>
         {
-            GeoPointDialogResult.ModelValue.Value = GeoPoint.Zero;
+            ApplyGeoPointDialogResult(GeoPoint.Zero);
         }).DisposeItWith(Disposable);
 
         #endregion
+
+        _geoPointDialogResultUndoSink = Undo.RegisterValue<(
+            double Latitude,
+            double Longitude,
+            double Altitude
+        )>(
+                nameof(GeoPointDialogResult),
+                ApplyGeoPointDialogResultFromHistory,
+                ApplyGeoPointDialogResultFromHistory
+            )
+            .DisposeItWith(Disposable);
 
         GeoPointDialogResult.ForceValidate();
 
@@ -514,13 +524,39 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
 
         if (rawResult is not null)
         {
-            GeoPointDialogResult.ModelValue.Value = rawResult.Value;
+            ApplyGeoPointDialogResult(rawResult.Value);
         }
 
         var result = rawResult?.ToString() ?? $"({RS.DialogControlsPageViewModel_CancelResult})";
         var msg = string.Format(RS.DialogControlsPageViewModel_GeoPointPrefab_Result, result);
         const string dialogName = nameof(GeoPointDialogPrefab);
         _logger.LogInformation("({dialogName}) {msg}", dialogName, msg);
+    }
+
+    private void ApplyGeoPointDialogResult(GeoPoint value)
+    {
+        var oldValue = GeoPointDialogResult.ModelValue.CurrentValue;
+        if (oldValue.Equals(value))
+        {
+            return;
+        }
+
+        GeoPointDialogResult.ModelValue.Value = value;
+        _geoPointDialogResultUndoSink.PublishUpdate(
+            (oldValue.Latitude, oldValue.Longitude, oldValue.Altitude),
+            (value.Latitude, value.Longitude, value.Altitude)
+        );
+    }
+
+    private void ApplyGeoPointDialogResultFromHistory(
+        (double Latitude, double Longitude, double Altitude) value
+    )
+    {
+        GeoPointDialogResult.ModelValue.Value = new GeoPoint(
+            value.Latitude,
+            value.Longitude,
+            value.Altitude
+        );
     }
 
     private static string LoadMarkdownExample()
