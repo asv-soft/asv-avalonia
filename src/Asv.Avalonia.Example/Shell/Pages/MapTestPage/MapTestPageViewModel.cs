@@ -1,6 +1,5 @@
 using Asv.Avalonia.GeoMap;
 using Asv.Common;
-using Asv.Modeling;
 using Avalonia.Media;
 using Material.Icons;
 using Microsoft.Extensions.Logging;
@@ -49,7 +48,7 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
 
         IsHeavyPolygonVisible = new BindableReactiveProperty<bool>().DisposeItWith(Disposable);
 
-        TileProviderSelectorViewModel = new TileProviderSelectorViewModel(mapService, loggerFactory)
+        TileProviderSelectorViewModel = new TileProviderSelectorViewModel(mapService)
             .SetRoutableParent(this)
             .DisposeItWith(Disposable);
 

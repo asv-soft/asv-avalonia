@@ -1,8 +1,6 @@
-using Asv.Avalonia;
 using Asv.Common;
 using Asv.Modeling;
 using Material.Icons;
-using Microsoft.Extensions.Logging;
 using R3;
 
 namespace Asv.Avalonia.GeoMap;
@@ -14,12 +12,12 @@ public class MapModeProperty : PropertyComboBoxViewModel
     private readonly IMapService _mapService;
 
     public MapModeProperty()
-        : this(NullMapService.Instance, DesignTime.LoggerFactory)
+        : this(NullMapService.Instance)
     {
         DesignTime.ThrowIfNotDesignMode();
     }
 
-    public MapModeProperty(IMapService mapService, ILoggerFactory loggerFactory)
+    public MapModeProperty(IMapService mapService)
         : base(ViewModelId)
     {
         _mapService = mapService;
@@ -27,6 +25,8 @@ public class MapModeProperty : PropertyComboBoxViewModel
         Description = RS.SettingsGeoMapView_ModeProperty_Description;
         Icon = MaterialIconKind.LetterMBoxOutline;
         IconColor = AsvColorKind.Info3;
+
+        ItemsSource.DisposeRemovedItems().DisposeItWith(Disposable);
 
         ItemsSource.Add(
             new MapModeItem(
@@ -59,9 +59,10 @@ public class MapModeProperty : PropertyComboBoxViewModel
         _mapService
             .Mode.Skip(1)
             .ObserveOnUIThreadDispatcher()
-            .Subscribe(value => OnChangeByModel(value))
+            .Subscribe(OnChangeByModel)
             .DisposeItWith(Disposable);
         OnChangeByModel(_mapService.Mode.Value);
+        Disposable.AddAction(() => ItemsSource.ClearWithItemsDispose());
     }
 
     protected override ValueTask ApplyFromUser(IHeadlinedViewModel item, CancellationToken cancel)

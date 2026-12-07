@@ -10,4 +10,4 @@ public class SettingsGeoMapTreePageMenu()
         MaterialIconKind.Map,
         new NavId(SettingsGeoMapViewModel.PageId),
         NavId.Empty
-    );
+    ) { }

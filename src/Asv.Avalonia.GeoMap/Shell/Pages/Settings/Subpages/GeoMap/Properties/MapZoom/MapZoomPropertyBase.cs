@@ -1,7 +1,5 @@
-using Asv.Avalonia;
 using Asv.Common;
 using Asv.Modeling;
-using Microsoft.Extensions.Logging;
 using R3;
 
 namespace Asv.Avalonia.GeoMap;
@@ -10,25 +8,27 @@ public abstract class MapZoomPropertyBase : PropertyComboBoxViewModel
 {
     private readonly SynchronizedReactiveProperty<int> _modelProperty;
 
-    protected MapZoomPropertyBase(
-        string id,
-        SynchronizedReactiveProperty<int> modelProperty,
-        ILoggerFactory loggerFactory
-    )
+    protected MapZoomPropertyBase(string id, SynchronizedReactiveProperty<int> modelProperty)
         : base(id)
     {
         _modelProperty = modelProperty;
+        ItemsSource.DisposeRemovedItems().DisposeItWith(Disposable);
         modelProperty
             .Skip(1)
             .ObserveOnUIThreadDispatcher()
-            .Subscribe(value => ApplyModelValue(value))
+            .Subscribe(ApplyModelValue)
             .DisposeItWith(Disposable);
+    }
+
+    protected void RegisterItemsCleanup()
+    {
+        Disposable.AddAction(() => ItemsSource.ClearWithItemsDispose());
     }
 
     protected void SetAvailableValues(IEnumerable<int> values)
     {
         var currentValue = _modelProperty.Value;
-        ItemsSource.Clear();
+        ItemsSource.ClearWithItemsDispose();
 
         foreach (var value in values.Distinct().Order())
         {
@@ -52,10 +52,7 @@ public abstract class MapZoomPropertyBase : PropertyComboBoxViewModel
     private void ApplyModelValue(int value)
     {
         var item = ItemsSource.OfType<ZoomLevelItem>().FirstOrDefault(x => x.Value == value);
-        if (item is not null)
-        {
-            ApplyValueFromModel(item);
-        }
+        ApplyValueFromModel(item);
     }
 
     private sealed class ZoomLevelItem : HeadlinedViewModel

@@ -1,8 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using Asv.Avalonia.GeoMap;
+﻿using Asv.Avalonia.GeoMap;
 using Asv.Common;
-using Asv.IO;
 using Asv.Modeling;
 using Avalonia.Media;
 using Material.Icons;
@@ -38,7 +35,7 @@ public class MapControlsPageViewModel : ControlsGallerySubPage
     )
         : base(PageId, context)
     {
-        TileProviderSelectorViewModel = new TileProviderSelectorViewModel(mapService, loggerFactory)
+        TileProviderSelectorViewModel = new TileProviderSelectorViewModel(mapService)
             .SetRoutableParent(this)
             .DisposeItWith(Disposable);
 

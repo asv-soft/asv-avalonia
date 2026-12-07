@@ -1,7 +1,5 @@
 using Asv.Common;
-using Asv.IO;
 using Asv.Modeling;
-using Microsoft.Extensions.Logging;
 using ObservableCollections;
 using R3;
 
@@ -17,18 +15,21 @@ public class TileProviderSelectorViewModel : ViewModel
     private readonly IUndoChangeSink<ValueUndoChange<string>> _undoSink;
 
     public TileProviderSelectorViewModel()
-        : this(NullMapService.Instance, DesignTime.LoggerFactory)
+        : this(NullMapService.Instance)
     {
         DesignTime.ThrowIfNotDesignMode();
     }
 
-    public TileProviderSelectorViewModel(IMapService mapService, ILoggerFactory loggerFactory)
+    public TileProviderSelectorViewModel(IMapService mapService)
         : base(ViewModelId)
     {
         _mapService = mapService;
 
         var itemsSource = new ObservableList<ITileProvider>(
-            mapService.AvailableProviders.OrderBy(p => p.Info.Group.Id)
+            mapService.AvailableProviders.OrderBy(
+                p => p.Info.Group.Id,
+                StringComparer.InvariantCultureIgnoreCase
+            )
         );
         _view = itemsSource
             .CreateView(p =>

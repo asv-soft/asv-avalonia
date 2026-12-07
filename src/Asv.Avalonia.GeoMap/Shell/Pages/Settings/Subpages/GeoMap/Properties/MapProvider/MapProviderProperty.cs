@@ -1,8 +1,6 @@
-using Asv.Avalonia;
 using Asv.Common;
-using Asv.IO;
+using Asv.Modeling;
 using Material.Icons;
-using Microsoft.Extensions.Logging;
 using R3;
 
 namespace Asv.Avalonia.GeoMap;
@@ -15,16 +13,12 @@ public class MapProviderProperty : PropertyComboBoxViewModel
     private readonly IDialogService _dialogService;
 
     public MapProviderProperty()
-        : this(NullMapService.Instance, DesignTime.DialogService, DesignTime.LoggerFactory)
+        : this(NullMapService.Instance, DesignTime.DialogService)
     {
         DesignTime.ThrowIfNotDesignMode();
     }
 
-    public MapProviderProperty(
-        IMapService mapService,
-        IDialogService dialogService,
-        ILoggerFactory loggerFactory
-    )
+    public MapProviderProperty(IMapService mapService, IDialogService dialogService)
         : base(ViewModelId)
     {
         _mapService = mapService;
@@ -35,7 +29,14 @@ public class MapProviderProperty : PropertyComboBoxViewModel
         Icon = MaterialIconKind.MapOutline;
         IconColor = AsvColorKind.Info7;
 
-        foreach (var provider in mapService.AvailableProviders.OrderBy(p => p.Info.Group.Id))
+        ItemsSource.DisposeRemovedItems().DisposeItWith(Disposable);
+
+        foreach (
+            var provider in mapService.AvailableProviders.OrderBy(
+                p => p.Info.Group.Id,
+                StringComparer.InvariantCultureIgnoreCase
+            )
+        )
         {
             ItemsSource.Add(
                 provider is IProtectedTileProvider protectedProvider
@@ -54,7 +55,8 @@ public class MapProviderProperty : PropertyComboBoxViewModel
         IsApiKeyMissing = new BindableReactiveProperty<bool>(false).DisposeItWith(Disposable);
 
         _mapService
-            .CurrentProvider.ObserveOnUIThreadDispatcher()
+            .CurrentProvider.Skip(1)
+            .ObserveOnUIThreadDispatcher()
             .Subscribe(provider =>
             {
                 SetCurrentProvider(FindProvider(provider));
@@ -62,6 +64,7 @@ public class MapProviderProperty : PropertyComboBoxViewModel
             .DisposeItWith(Disposable);
 
         SetCurrentProvider(FindProvider(mapService.CurrentProvider.Value));
+        Disposable.AddAction(() => ItemsSource.ClearWithItemsDispose());
     }
 
     public BindableReactiveProperty<TileProviderViewModel?> CurrentProvider { get; }
