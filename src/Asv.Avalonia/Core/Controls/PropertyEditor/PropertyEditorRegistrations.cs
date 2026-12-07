@@ -19,6 +19,10 @@ public static class PropertyEditorRegistrations
                     PropertyToggleButtonGroupView
                 >()
                 .RegisterViewFor<PropertyUnitViewModel, PropertyUnitView>()
+                .RegisterViewFor<
+                    PropertyUnitWithLooseValueViewModel,
+                    PropertyUnitWithLooseValueView
+                >()
                 .RegisterViewFor<PropertySliderViewModel, PropertySliderView>()
                 .RegisterViewFor<PropertyToggleSwitchViewModel, PropertyToggleSwitchView>()
                 .RegisterViewFor<PropertyButtonViewModel, PropertyButtonView>();
