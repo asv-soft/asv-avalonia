@@ -1,11 +1,9 @@
-﻿using Avalonia;
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.Metrics;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using ZLogger;
 
 namespace Asv.Avalonia;
 
@@ -93,26 +91,6 @@ public static class AppHost
 
     #endregion
 
-    public static void HandleApplicationCrash(Exception e)
-    {
-        TryLogApplicationCrash(e);
-
-        ExceptionReport.WriteToFile(AppContext.BaseDirectory, e, out var content);
-        Console.WriteLine(content);
-    }
-
-    private static void TryLogApplicationCrash(Exception e)
-    {
-        try
-        {
-            _instance
-                ?.Services.GetService<ILoggerFactory>()
-                ?.CreateLogger(nameof(AppHost))
-                .ZLogCritical(e, $"Application crashed: {e.Message}");
-        }
-        catch (ObjectDisposedException)
-        {
-            // Crash reporting must still write the original exception when logging is unavailable.
-        }
-    }
+    public static void HandleApplicationCrash(Exception e) =>
+        ApplicationCrashHandler.Handle(e, _instance);
 }

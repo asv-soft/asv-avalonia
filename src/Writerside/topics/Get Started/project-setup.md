@@ -118,7 +118,8 @@ class Program
 ```
 
 The `Main` method builds and starts the Avalonia application. After the window closes,
-it gracefully stops and disposes the `AppHost`. If anything goes wrong, `HandleApplicationCrash` logs the error.
+it gracefully stops and disposes the `AppHost`. If anything goes wrong, `HandleApplicationCrash`
+writes a crash report and logs the error (see [FAQ: Where are crash reports saved?](faq.md#crash-reports)).
 
 In `BuildAvaloniaApp`, we configure Avalonia and initialize the framework via `.UseAsv(...)`.
 This call sets up the application host with its DI container and internally integrates the R3 reactive framework.

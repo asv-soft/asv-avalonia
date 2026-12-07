@@ -120,7 +120,11 @@ public class PluginBootloader : AsyncDisposableOnceBag, IPluginBootloader
         }
         catch (Exception e)
         {
-            ExceptionReport.WriteToFile(folder, e, out _);
+            ExceptionReport.TryWrite(
+                folder,
+                new InvalidOperationException($"Failed to load plugin from '{folder}'.", e),
+                out _
+            );
         }
     }
 
@@ -182,9 +186,12 @@ public class PluginBootloader : AsyncDisposableOnceBag, IPluginBootloader
             }
             catch (Exception e)
             {
-                ExceptionReport.WriteToFile(
-                    Path.GetDirectoryName(assembly.Location) ?? AppContext.BaseDirectory,
-                    e,
+                ExceptionReport.TryWrite(
+                    Path.GetDirectoryName(assembly.Location),
+                    new InvalidOperationException(
+                        $"Failed to initialize plugin assembly '{assembly.FullName}'.",
+                        e
+                    ),
                     out _
                 );
             }
