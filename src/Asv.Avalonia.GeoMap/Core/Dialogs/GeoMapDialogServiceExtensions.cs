@@ -43,7 +43,8 @@ public static class GeoMapDialogServiceExtensions
         MaterialIconKind? icon = MaterialIconKind.Key,
         ShellErrorState status = ShellErrorState.Normal,
         AsvColorKind iconColor = AsvColorKind.None,
-        DialogSizeMode sizeMode = DialogSizeMode.Compact
+        DialogSizeMode sizeMode = DialogSizeMode.Compact,
+        string? providerName = null
     )
     {
         ArgumentNullException.ThrowIfNull(service);
@@ -54,6 +55,7 @@ public static class GeoMapDialogServiceExtensions
                 new EditApiKeyDialogPayload
                 {
                     CurrentApiKey = currentApiKey,
+                    ProviderName = providerName,
                     SizeMode = sizeMode,
                     Icon = icon,
                     IconColor = iconColor,

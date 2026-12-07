@@ -516,4 +516,19 @@
   <data name="MapPreloadDialog_CenterFormat" xml:space="preserve">
     <value>Center: {0:F6}, {1:F6}</value>
   </data>
+  <data name="SettingsGeoMapView_ApiKeyRequired_Message" xml:space="preserve">
+    <value>API key required</value>
+  </data>
+  <data name="EditApiKeyDialogPrefab_Content_ProviderTitle" xml:space="preserve">
+    <value>Access to {0}</value>
+  </data>
+  <data name="EditApiKeyDialogView_Description" xml:space="preserve">
+    <value>An API key is required to load this map.</value>
+  </data>
+  <data name="EditApiKeyDialogView_ApiKeyProperty_Label" xml:space="preserve">
+    <value>API key</value>
+  </data>
+  <data name="EditApiKeyDialogView_ApiKeyProperty_Watermark" xml:space="preserve">
+    <value>Enter API key</value>
+  </data>
 </root>

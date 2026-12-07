@@ -30,7 +30,13 @@ public class TileProviderSelectorViewModel : ViewModel
         var itemsSource = new ObservableList<ITileProvider>(
             mapService.AvailableProviders.OrderBy(p => p.Info.Group.Id)
         );
-        _view = itemsSource.CreateView(p => new TileProviderViewModel(p)).DisposeItWith(Disposable);
+        _view = itemsSource
+            .CreateView(p =>
+                p is IProtectedTileProvider protectedProvider
+                    ? new ProtectedTileProviderViewModel(protectedProvider)
+                    : new TileProviderViewModel(p)
+            )
+            .DisposeItWith(Disposable);
         _view.DisposeMany().DisposeItWith(Disposable);
         _view.SetParent(this).DisposeItWith(Disposable);
         Items = _view

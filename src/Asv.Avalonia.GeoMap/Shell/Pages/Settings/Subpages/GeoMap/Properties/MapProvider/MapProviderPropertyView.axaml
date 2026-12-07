@@ -1,0 +1,62 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:avalonia="clr-namespace:Asv.Avalonia;assembly=Asv.Avalonia"
+    xmlns:avalonia1="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:geoMap="clr-namespace:Asv.Avalonia.GeoMap"
+    mc:Ignorable="d"
+    d:DesignWidth="320"
+    d:DesignHeight="40"
+    x:Class="Asv.Avalonia.GeoMap.MapProviderPropertyView"
+    x:DataType="geoMap:MapProviderProperty"
+>
+    <Design.DataContext>
+        <geoMap:MapProviderProperty />
+    </Design.DataContext>
+
+    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+        <avalonia:PropertyComboBoxView Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" />
+
+        <Button
+            Grid.Row="0"
+            Grid.Column="1"
+            Margin="6,0,0,0"
+            VerticalAlignment="Center"
+            Padding="6"
+            MinWidth="28"
+            MinHeight="28"
+            IsVisible="{Binding IsEditApiKeyEnabled.Value}"
+            Command="{Binding EditApiKeyCommand}"
+            ToolTip.Tip="{x:Static geoMap:RS.SettingsGeoMapView_EditProviderApiKey_Tooltip}"
+        >
+            <avalonia1:MaterialIcon Width="16" Height="16" Kind="KeyVariant" />
+        </Button>
+
+        <StackPanel
+            Grid.Row="1"
+            Grid.Column="0"
+            Grid.ColumnSpan="2"
+            Margin="6,4,0,0"
+            Orientation="Horizontal"
+            Spacing="4"
+            IsVisible="{Binding IsApiKeyMissing.Value}"
+        >
+            <avalonia1:MaterialIcon
+                Width="14"
+                Height="14"
+                VerticalAlignment="Center"
+                Kind="AlertOutline"
+                Classes="warning"
+            />
+            <TextBlock
+                Classes="warning"
+                FontSize="{DynamicResource AsvFontSizeSmall}"
+                VerticalAlignment="Center"
+                Text="{x:Static geoMap:RS.SettingsGeoMapView_ApiKeyRequired_Message}"
+                TextWrapping="Wrap"
+            />
+        </StackPanel>
+    </Grid>
+</UserControl>
