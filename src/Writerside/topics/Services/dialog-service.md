@@ -2,7 +2,7 @@
 
 <img src="guide-dialog-expanded.png" dark-src="guide-dialog-expanded.png" alt="Expanded Markdown details dialog in the running example application" thumbnail="true"/>
 
-Open Home → Controls gallery → Dialogs, select Expanded, then open MarkdownDetailsDialog. The title and action buttons remain outside the scrolling body.
+Markdown details dialog opened with `DialogSizeMode.Expanded`. The title and action buttons remain outside the scrolling body. To try `Compact`, `Wide`, and `Expanded` interactively, open Home → Controls gallery → Dialogs and use the Size mode selector in Custom dialog.
 
 `IDialogService` provides access to registered dialog prefabs. Use the extension methods in
 `Asv.Avalonia` to open standard dialogs with ordinary arguments instead of constructing a payload.
@@ -181,6 +181,6 @@ use `ShowDialogResultAsync(payload)` or the service extension to distinguish dis
 
 See [Dialogs and Notifications](recipe-book-app-dialogs-and-notifications.md) for a custom
 `DialogViewModelBase` and prefab implementation. The example application's dialog gallery demonstrates
-all ten standard dialogs and both GeoMap dialogs. Its SizeMode selector applies `Compact`, `Wide`, or
-`Expanded` to the custom dialog and all ContentDialog prefab examples, including Markdown details.
-The gallery initially selects `Compact`; system file and folder dialogs keep their native sizing.
+a configurable custom dialog, all ten standard dialogs, and both GeoMap dialogs. The custom dialog's
+Size mode selector applies `Compact`, `Wide`, or `Expanded` (defaulting to `Compact`), while prefab
+examples use their default `Compact` sizing and system file and folder dialogs keep their native sizing.

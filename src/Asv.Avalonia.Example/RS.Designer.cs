@@ -132,6 +132,15 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Size mode.
+        /// </summary>
+        public static string CustomDialog_SizeMode {
+            get {
+                return ResourceManager.GetString("CustomDialog_SizeMode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///     Looks up a localized string similar to Primary / Secondary:.
         /// </summary>
         public static string DialogControlsPageView_ContentDialog_Buttons {

@@ -3,6 +3,7 @@ namespace Asv.Avalonia.Example;
 public sealed class CustomDialogEditorConfig
 {
     public string Title { get; set; } = RS.DialogControlsPageView_ContentDialog_Title;
+    public DialogSizeMode SizeMode { get; set; } = DialogSizeMode.Compact;
     public bool IsImageContent { get; set; }
     public string Message { get; set; } = RS.DialogControlsPageView_ContentDialog_Content;
     public string? ImagePath { get; set; }

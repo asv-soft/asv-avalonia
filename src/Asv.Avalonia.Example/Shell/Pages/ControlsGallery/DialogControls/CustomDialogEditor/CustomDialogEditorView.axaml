@@ -38,6 +38,35 @@
             <StackPanel Spacing="8" VerticalAlignment="Center">
                 <TextBlock Text="{x:Static example:RS.DialogControlsPageView_ContentDialog_Title}" />
                 <TextBox Text="{Binding Title.ViewValue.Value, Mode=TwoWay}" />
+                <TextBlock Text="{x:Static example:RS.CustomDialog_SizeMode}" />
+                <Border
+                    HorizontalAlignment="Stretch"
+                    Padding="2"
+                    CornerRadius="6"
+                    Background="{DynamicResource TextControlBackground}"
+                    BorderBrush="{DynamicResource TextControlBorderBrush}"
+                    BorderThickness="1"
+                >
+                    <ListBox
+                        Background="Transparent"
+                        SelectionMode="Single,AlwaysSelected"
+                        ItemsSource="{Binding SizeMode.EnumItems}"
+                        SelectedItem="{Binding SizeMode.ViewValue.Value, Mode=TwoWay}"
+                    >
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.Styles>
+                            <Style Selector="ListBoxItem">
+                                <Setter Property="CornerRadius" Value="4" />
+                                <Setter Property="Padding" Value="12,5" />
+                                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                            </Style>
+                        </ListBox.Styles>
+                    </ListBox>
+                </Border>
                 <TextBlock Text="{x:Static example:RS.DialogControlsPageView_ContentDialog_Content}" />
                 <TabControl>
                     <TabItem

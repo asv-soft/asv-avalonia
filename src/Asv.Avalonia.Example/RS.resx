@@ -884,6 +884,7 @@ Used to confirm saving information.
   <data name="HeaderExample_DisplayName" xml:space="preserve"><value>Demo User</value></data>
   <data name="HeaderExample_Description" xml:space="preserve"><value>Example profile card. A plugin can provide authentication and account actions here.</value></data>
     <data name="CustomDialog_Required" xml:space="preserve"><value>Required</value></data>
+    <data name="CustomDialog_SizeMode" xml:space="preserve"><value>Size mode</value></data>
     <data name="CustomDialog_EnableNestedText" xml:space="preserve"><value>Add editable nested text</value></data>
     <data name="CustomDialog_NestedOn" xml:space="preserve"><value>On</value></data>
     <data name="CustomDialog_NestedOff" xml:space="preserve"><value>Off</value></data>
