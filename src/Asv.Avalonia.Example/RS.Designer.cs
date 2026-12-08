@@ -1141,7 +1141,133 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Show 100K points polygon.
+        ///     Looks up a localized string similar to 3D altitudes across ±180°.
+        /// </summary>
+        public static string MapTestPageViewModel_Case_AltitudeAntimeridian {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Case_AltitudeAntimeridian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Animated plane (figure-8 + trail).
+        /// </summary>
+        public static string MapTestPageViewModel_Case_AnimatedPlane {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Case_AnimatedPlane", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Closed polygons across ±180°.
+        /// </summary>
+        public static string MapTestPageViewModel_Case_AntimeridianClosed {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Case_AntimeridianClosed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Open route across ±180°.
+        /// </summary>
+        public static string MapTestPageViewModel_Case_AntimeridianOpenRoute {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Case_AntimeridianOpenRoute", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Editable circle (36 anchors + altitudes).
+        /// </summary>
+        public static string MapTestPageViewModel_Case_EditableCircle {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Case_EditableCircle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Large circle over pole (55°N, 11500 km).
+        /// </summary>
+        public static string MapTestPageViewModel_Case_LargeCircleOverPole {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Case_LargeCircleOverPole", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Large circle over pole — reversed (CCW).
+        /// </summary>
+        public static string MapTestPageViewModel_Case_LargeCircleOverPoleReversed {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Case_LargeCircleOverPoleReversed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to North Pole cap (82°N, 1000 km).
+        /// </summary>
+        public static string MapTestPageViewModel_Case_NorthPoleCap {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Case_NorthPoleCap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Circle — reversed (CCW, 2 km).
+        /// </summary>
+        public static string MapTestPageViewModel_Case_ReversedCircle {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Case_ReversedCircle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Rotation &amp; annotation anchors.
+        /// </summary>
+        public static string MapTestPageViewModel_Case_RotationAnchors {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Case_RotationAnchors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to South Pole cap (82°S, 1000 km).
+        /// </summary>
+        public static string MapTestPageViewModel_Case_SouthPoleCap {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Case_SouthPoleCap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Polygons ±180° &amp; Poles.
+        /// </summary>
+        public static string MapTestPageViewModel_Cases_Group_Global {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Cases_Group_Global", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Local (53°, 53°).
+        /// </summary>
+        public static string MapTestPageViewModel_Cases_Group_Local {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Cases_Group_Local", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Test cases.
+        /// </summary>
+        public static string MapTestPageViewModel_Cases_Title {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Cases_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to 100K points polygon.
         /// </summary>
         public static string MapTestPageViewModel_HeavyPolygon {
             get {

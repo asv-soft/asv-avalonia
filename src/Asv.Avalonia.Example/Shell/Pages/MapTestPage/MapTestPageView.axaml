@@ -3,68 +3,170 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:map="clr-namespace:Asv.Avalonia.GeoMap;assembly=Asv.Avalonia.GeoMap"
     xmlns:example="clr-namespace:Asv.Avalonia.Example"
     mc:Ignorable="d"
-    d:DesignWidth="800"
-    d:DesignHeight="450"
+    d:DesignWidth="1000"
+    d:DesignHeight="600"
     x:DataType="example:MapTestPageViewModel"
     x:Class="Asv.Avalonia.Example.MapTestPageView"
 >
     <Design.DataContext>
         <example:MapTestPageViewModel />
     </Design.DataContext>
-    <Panel>
-        <map:MapView x:Name="PART_Map" DataContext="{Binding MapViewModel}" />
-        <map:MapZoomControl
-            HorizontalAlignment="Left"
-            VerticalAlignment="Top"
-            Margin="8"
-            Zoom="{Binding MapViewModel.Zoom.Value, Mode=TwoWay}"
-            MinZoom="{Binding MapViewModel.MinZoom.Value}"
-            MaxZoom="{Binding MapViewModel.MaxZoom.Value}"
-        />
-        <map:MapCompass
-            Rotation="{Binding MapViewModel.Rotation.Value}"
-            HorizontalAlignment="Right"
-            VerticalAlignment="Bottom"
-            GestureSurface="{Binding #PART_Map}"
-            Margin="8"
-        />
-        <map:TileProviderSelectorView
-            HorizontalAlignment="Right"
-            VerticalAlignment="Top"
-            Margin="8"
-            DataContext="{Binding TileProviderSelectorViewModel}"
-        />
-        <StackPanel HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8" Spacing="8">
-            <map:MapAltitudeToggle
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="MapTestCaseItemTemplate" x:DataType="example:MapTestCaseItem">
+            <CheckBox IsChecked="{Binding IsEnabled.Value, Mode=TwoWay}">
+                <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+            </CheckBox>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid ColumnDefinitions="*,Auto">
+        <Panel Grid.Column="0" ClipToBounds="True">
+            <map:MapView x:Name="PART_Map" DataContext="{Binding MapViewModel}" />
+            <map:MapZoomControl
                 HorizontalAlignment="Left"
-                IsChecked="{Binding MapViewModel.ShowAltitudes.Value, Mode=TwoWay}"
+                VerticalAlignment="Top"
+                Margin="8"
+                Zoom="{Binding MapViewModel.Zoom.Value, Mode=TwoWay}"
+                MinZoom="{Binding MapViewModel.MinZoom.Value}"
+                MaxZoom="{Binding MapViewModel.MaxZoom.Value}"
             />
-            <map:MapScaleControl
-                HorizontalAlignment="Left"
-                CenterMap="{Binding MapViewModel.CenterMap.Value}"
-                Zoom="{Binding MapViewModel.Zoom.Value}"
-                Provider="{Binding MapViewModel.CurrentProvider.Value}"
-                UnitService="{Binding UnitService}"
+            <map:MapCompass
+                Rotation="{Binding MapViewModel.Rotation.Value}"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                GestureSurface="{Binding #PART_Map}"
+                Margin="8"
             />
-            <map:MapRuler
-                HorizontalAlignment="Left"
-                Map="{Binding MapViewModel}"
-                UnitService="{Binding UnitService}"
-            />
-            <Border
-                HorizontalAlignment="Left"
-                Padding="8,4"
-                CornerRadius="4"
-                Background="{DynamicResource AsvSmokeFillColorDefaultBrush}"
+            <StackPanel
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Margin="8"
+                Spacing="8"
             >
-                <CheckBox
-                    Content="{x:Static example:RS.MapTestPageViewModel_HeavyPolygon}"
-                    IsChecked="{Binding IsHeavyPolygonVisible.Value}"
+                <Border
+                    Height="38"
+                    CornerRadius="19"
+                    ClipToBounds="True"
+                    Background="#E02D3943"
+                    BorderBrush="#3DF3F7FA"
+                    BorderThickness="1"
+                    BoxShadow="0 2 6 0 #40000000"
+                >
+                    <ToggleButton
+                        Height="36"
+                        Padding="12,0"
+                        CornerRadius="18"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="#F8FBFF"
+                        IsChecked="{Binding IsCasesPanelOpen.Value, Mode=TwoWay}"
+                    >
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <icons:MaterialIcon
+                                Width="16"
+                                Height="16"
+                                Kind="FormatListChecks"
+                                Foreground="#F8FBFF"
+                                VerticalAlignment="Center"
+                            />
+                            <TextBlock
+                                Text="{x:Static example:RS.MapTestPageViewModel_Cases_Title}"
+                                Foreground="#F8FBFF"
+                                VerticalAlignment="Center"
+                            />
+                        </StackPanel>
+                    </ToggleButton>
+                </Border>
+                <map:TileProviderSelectorView DataContext="{Binding TileProviderSelectorViewModel}" />
+            </StackPanel>
+            <StackPanel
+                HorizontalAlignment="Left"
+                VerticalAlignment="Bottom"
+                Margin="8"
+                Spacing="8"
+            >
+                <map:MapAltitudeToggle
+                    HorizontalAlignment="Left"
+                    IsChecked="{Binding MapViewModel.ShowAltitudes.Value, Mode=TwoWay}"
                 />
-            </Border>
-        </StackPanel>
-    </Panel>
+                <map:MapScaleControl
+                    HorizontalAlignment="Left"
+                    CenterMap="{Binding MapViewModel.CenterMap.Value}"
+                    Zoom="{Binding MapViewModel.Zoom.Value}"
+                    Provider="{Binding MapViewModel.CurrentProvider.Value}"
+                    UnitService="{Binding UnitService}"
+                />
+                <map:MapRuler
+                    HorizontalAlignment="Left"
+                    Map="{Binding MapViewModel}"
+                    UnitService="{Binding UnitService}"
+                />
+            </StackPanel>
+        </Panel>
+
+        <Border
+            Grid.Column="1"
+            Width="280"
+            IsVisible="{Binding IsCasesPanelOpen.Value}"
+            BorderBrush="{DynamicResource AsvForegroundUnknownBrush}"
+            BorderThickness="1,0,0,0"
+            Padding="12"
+        >
+            <ScrollViewer
+                VerticalScrollBarVisibility="Auto"
+                HorizontalScrollBarVisibility="Disabled"
+            >
+                <StackPanel Spacing="12">
+                    <TextBlock
+                        Text="{x:Static example:RS.MapTestPageViewModel_Cases_Title}"
+                        FontSize="15"
+                        FontWeight="SemiBold"
+                    />
+                    <StackPanel Spacing="6">
+                        <TextBlock
+                            Text="{x:Static example:RS.MapTestPageViewModel_Cases_Group_Local}"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Opacity="0.75"
+                        />
+                        <ItemsControl
+                            ItemsSource="{Binding LocalCases}"
+                            ItemTemplate="{StaticResource MapTestCaseItemTemplate}"
+                        >
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+                    <Separator />
+                    <StackPanel Spacing="6">
+                        <TextBlock
+                            Text="{x:Static example:RS.MapTestPageViewModel_Cases_Group_Global}"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Opacity="0.75"
+                        />
+                        <ItemsControl
+                            ItemsSource="{Binding GlobalCases}"
+                            ItemTemplate="{StaticResource MapTestCaseItemTemplate}"
+                        >
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
 </UserControl>

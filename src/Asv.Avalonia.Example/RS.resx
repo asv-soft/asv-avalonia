@@ -420,7 +420,49 @@ Used to confirm saving information.
         <value>Plane {0}°</value>
     </data>
     <data name="MapTestPageViewModel_HeavyPolygon" xml:space="preserve">
-        <value>Show 100K points polygon</value>
+        <value>100K points polygon</value>
+    </data>
+    <data name="MapTestPageViewModel_Cases_Title" xml:space="preserve">
+        <value>Test cases</value>
+    </data>
+    <data name="MapTestPageViewModel_Cases_Group_Local" xml:space="preserve">
+        <value>Local (53°, 53°)</value>
+    </data>
+    <data name="MapTestPageViewModel_Cases_Group_Global" xml:space="preserve">
+        <value>Polygons ±180° &amp; Poles</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_EditableCircle" xml:space="preserve">
+        <value>Editable circle (36 anchors + altitudes)</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_ReversedCircle" xml:space="preserve">
+        <value>Circle — reversed (CCW, 2 km)</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_RotationAnchors" xml:space="preserve">
+        <value>Rotation &amp; annotation anchors</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_AnimatedPlane" xml:space="preserve">
+        <value>Animated plane (figure-8 + trail)</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_AntimeridianClosed" xml:space="preserve">
+        <value>Closed polygons across ±180°</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_AntimeridianOpenRoute" xml:space="preserve">
+        <value>Open route across ±180°</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_NorthPoleCap" xml:space="preserve">
+        <value>North Pole cap (82°N, 1000 km)</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_LargeCircleOverPole" xml:space="preserve">
+        <value>Large circle over pole (55°N, 11500 km)</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_LargeCircleOverPoleReversed" xml:space="preserve">
+        <value>Large circle over pole — reversed (CCW)</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_SouthPoleCap" xml:space="preserve">
+        <value>South Pole cap (82°S, 1000 km)</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_AltitudeAntimeridian" xml:space="preserve">
+        <value>3D altitudes across ±180°</value>
     </data>
     <data name="MapTestPageViewModel_Menu_Info" xml:space="preserve">
         <value>Anchor info</value>
