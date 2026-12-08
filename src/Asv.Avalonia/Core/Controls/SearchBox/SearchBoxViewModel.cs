@@ -52,7 +52,7 @@ public class SearchBoxViewModel
     }
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="SearchBoxViewModel"/> class.
+    /// Initializes a new instance of the <see cref="SearchBoxViewModel"/> class with the clear button shown.
     /// </summary>
     /// <param name="typeId">The type identifier used to build the navigation id.</param>
     /// <param name="loggerFactory">The logger factory used to report callback failures.</param>
@@ -66,8 +66,30 @@ public class SearchBoxViewModel
         SearchDelegate searchCallback,
         TimeSpan? throttleTime = null
     )
+        : this(typeId, loggerFactory, searchCallback, true, throttleTime) { }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SearchBoxViewModel"/> class with optional clear-button visibility.
+    /// </summary>
+    /// <param name="typeId">The type identifier used to build the navigation id.</param>
+    /// <param name="loggerFactory">The logger factory used to report callback failures.</param>
+    /// <param name="searchCallback">The callback that applies each search query.</param>
+    /// <param name="showClearButton">
+    /// Whether the view shows a clear button. The button is disabled when the query is empty.
+    /// </param>
+    /// <param name="throttleTime">
+    /// The optional debounce interval for text changes, including clearing the query.
+    /// </param>
+    public SearchBoxViewModel(
+        string typeId,
+        ILoggerFactory loggerFactory,
+        SearchDelegate searchCallback,
+        bool showClearButton,
+        TimeSpan? throttleTime = null
+    )
         : base(typeId)
     {
+        ShowClearButton = showClearButton;
         _searchCallback = searchCallback;
         _logger = loggerFactory.CreateLogger<SearchBoxViewModel>();
         var text = new ReactiveProperty<string?>(string.Empty).DisposeItWith(Disposable);
@@ -105,6 +127,11 @@ public class SearchBoxViewModel
     /// Gets the historical property that stores the current query text.
     /// </summary>
     public HistoricalStringProperty Text { get; }
+
+    /// <summary>
+    /// Gets whether the view shows the optional clear button. The button is shown by default.
+    /// </summary>
+    public bool ShowClearButton { get; }
 
     /// <summary>
     /// Gets the idle-state flag, which is <c>false</c> while the callback is running.
