@@ -12,6 +12,7 @@ The component provides:
 - cancellation of a running search when a new query starts;
 - determinate and indeterminate progress indication;
 - explicit refresh and clear operations.
+- an optional clear button, shown by default.
 
 `SearchBoxViewModel` does not search a collection by itself. The callback supplied by the application decides how the
 query is applied, how progress is reported, and how cancellation is handled.
@@ -97,6 +98,40 @@ the target view must be loaded through the same callback:
 Search.Refresh();
 ```
 
+## Optional Clear Button
+
+The compact clear button is shown by default. To hide it, pass `showClearButton: false` when creating the view model:
+
+```C#
+Search = new SearchBoxViewModel(
+    nameof(Search),
+    loggerFactory,
+    ApplySearch,
+    showClearButton: false,
+    throttleTime: TimeSpan.FromMilliseconds(300)
+)
+    .SetRoutableParent(this)
+    .DisposeItWith(Disposable);
+```
+
+Existing constructor calls show the button. When enabled, it appears inside the field before the
+refresh/cancel button. It remains visible but is disabled for `null` or empty text; whitespace can be cleared.
+Clicking it sets the query to an empty string and returns keyboard focus to the input.
+
+Clearing follows the same debounce interval as typing and invokes the search callback through the existing
+text-change path. The callback decides how to handle an empty query, for example by resetting a collection filter.
+During a running search, the clear action remains available; cancellation follows the existing query replacement
+behavior when the empty query starts. Refresh and cancel remain separate actions. Escape clears the input even
+when the clear button is hidden.
+
+On focus, the input selects its text on the next frame. Pending selection is canceled when focus is lost or the
+view is detached, so a stale callback cannot change the selection after the user leaves the field.
+
+The clear icon uses the shared `smallest` style and `AsvIconSmallestSize` resource; the other icons use `medium`
+and `AsvIconMediumSize`. When disabled, the clear icon uses the theme's `ButtonForegroundDisabled` to visibly
+distinguish it from an active action in both light and dark themes. The input height follows its content and theme
+instead of imposing a separate fixed icon or input height.
+
 ## Search Behavior
 
 When `throttleTime` is set, the component waits for that interval of inactivity before invoking the callback. Without
@@ -140,6 +175,7 @@ Provides search input state and invokes an application-provided `SearchDelegate`
 |---------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
 | `SearchBoxViewModel()`                                                                                                          | Initializes a new instance of the `SearchBoxViewModel` class for design-time use. Throws outside Avalonia design mode. |
 | `SearchBoxViewModel(string typeId, ILoggerFactory loggerFactory, SearchDelegate searchCallback, TimeSpan? throttleTime = null)` | Initializes a new instance of the `SearchBoxViewModel` class.                                                          |
+| `SearchBoxViewModel(string typeId, ILoggerFactory loggerFactory, SearchDelegate searchCallback, bool showClearButton, TimeSpan? throttleTime = null)` | Initializes a search box with explicit clear-button visibility. |
 
 #### `SearchBoxViewModel(string typeId, ILoggerFactory loggerFactory, SearchDelegate searchCallback, TimeSpan? throttleTime = null)`
 
@@ -150,9 +186,13 @@ Provides search input state and invokes an application-provided `SearchDelegate`
 | `searchCallback` | `SearchDelegate` | The callback that applies each search query.                                                     |
 | `throttleTime`   | `TimeSpan?`      | The optional debounce interval for text changes. When `null`, changes are processed immediately. |
 
+The overload with `showClearButton` accepts the same parameters plus a `bool` that controls clear-button visibility
+for the lifetime of the view model. Pass `false` to hide it; the original overload behaves as `true`.
+
 | Property         | Type                                        | Description                                                                      |
 |------------------|---------------------------------------------|----------------------------------------------------------------------------------|
 | `Text`           | `HistoricalStringProperty`                  | Gets the historical property that stores the current query text.                 |
+| `ShowClearButton` | `bool` | Gets whether the optional clear button is shown. |
 | `CanExecute`     | `IReadOnlyBindableReactiveProperty<bool>`   | Gets the idle-state flag, which is `false` while the callback is running.        |
 | `IsExecuting`    | `IReadOnlyBindableReactiveProperty<bool>`   | Gets a value indicating whether the search callback is currently running.        |
 | `Progress`       | `IReadOnlyBindableReactiveProperty<double>` | Gets the current progress value. `double.NaN` represents indeterminate progress. |

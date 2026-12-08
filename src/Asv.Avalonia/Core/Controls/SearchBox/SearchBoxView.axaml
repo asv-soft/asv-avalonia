@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -12,57 +12,82 @@
     <Design.DataContext>
         <avalonia1:SearchBoxViewModel />
     </Design.DataContext>
-    <Panel>
+    <UserControl.Styles>
+        <Style Selector="avalonia|MaterialIcon">
+            <Setter Property="Margin" Value="4,0" />
+        </Style>
+        <Style Selector="Button#PART_ClearButton:disabled avalonia|MaterialIcon">
+            <Setter Property="Foreground" Value="{DynamicResource ButtonForegroundDisabled}" />
+        </Style>
+    </UserControl.Styles>
+    <Grid ColumnDefinitions="*,Auto">
         <TextBox
+            x:Name="PART_SearchTextBox"
+            Grid.ColumnSpan="2"
             MinWidth="200"
             Padding="0"
             VerticalContentAlignment="Center"
             avalonia1:NavigationHelper.IsFocused="{Binding Text.IsFocused, Mode=OneWay}"
             GotFocus="InputElement_OnGotFocus"
+            LostFocus="InputElement_OnLostFocus"
             Text="{Binding Text.ViewValue.Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
             Watermark="{x:Static avalonia1:RS.SearchBoxView_MainTextBox_Watermark}"
             MinHeight="0"
-            Height="25"
         >
             <TextBox.KeyBindings>
-                <KeyBinding Gesture="Escape" Command="{Binding ClearCommandCall}" />
-                <!-- TODO: Remove when clear hotkey fixed  -->
+                <KeyBinding Gesture="Escape" Command="{Binding Clear}" />
             </TextBox.KeyBindings>
             <TextBox.InnerLeftContent>
-                <avalonia:MaterialIcon Kind="Magnify" Width="20" Height="20" Margin="4,0" />
+                <avalonia:MaterialIcon Kind="Magnify" Classes="medium" />
             </TextBox.InnerLeftContent>
             <TextBox.InnerRightContent>
-                <Panel>
+                <StackPanel x:Name="PART_Actions" Orientation="Horizontal">
                     <Button
+                        x:Name="PART_ClearButton"
+                        IsVisible="{Binding ShowClearButton}"
+                        IsEnabled="{Binding Text.ViewValue.Value, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                        Command="{Binding Clear}"
+                        Click="ClearButton_OnClick"
+                        ToolTip.Tip="{x:Static avalonia1:RS.ClearCommand_CommandInfo_Name}"
+                        AutomationProperties.Name="{x:Static avalonia1:RS.ClearCommand_CommandInfo_Name}"
+                        Padding="0"
+                        Theme="{StaticResource TransparentButton}"
+                    >
+                        <avalonia:MaterialIcon Kind="Close" Classes="smallest" />
+                    </Button>
+                    <Button
+                        x:Name="PART_CancelButton"
                         IsVisible="{Binding IsExecuting.Value}"
                         Command="{Binding Cancel}"
                         Padding="0"
                         Theme="{StaticResource TransparentButton}"
                     >
-                        <avalonia:MaterialIcon Kind="Cancel" Width="20" Height="20" Margin="4,0" />
+                        <avalonia:MaterialIcon Kind="Cancel" Classes="medium" />
                     </Button>
                     <Button
+                        x:Name="PART_RefreshButton"
                         IsVisible="{Binding !IsExecuting.Value}"
                         Command="{Binding RefreshCommand}"
                         Padding="0"
                         Theme="{StaticResource TransparentButton}"
                     >
-                        <avalonia:MaterialIcon
-                            Kind="CircleArrows"
-                            Width="20"
-                            Height="20"
-                            Margin="4,0"
-                        />
+                        <avalonia:MaterialIcon Kind="CircleArrows" Classes="medium" />
                     </Button>
-                </Panel>
+                </StackPanel>
             </TextBox.InnerRightContent>
         </TextBox>
+        <Border
+            Grid.Column="1"
+            Width="{Binding #PART_Actions.Bounds.Width}"
+            IsHitTestVisible="False"
+        />
         <ProgressBar
             MinWidth="0"
             IsVisible="{Binding IsExecuting.Value}"
             Background="Transparent"
-            Margin="0,0,30,0"
-            Height="20"
+            IsHitTestVisible="False"
+            Margin="{Binding #PART_SearchTextBox.BorderThickness}"
+            Height="{DynamicResource AsvIconMediumSize}"
             Opacity="0.5"
             VerticalAlignment="Center"
             HorizontalAlignment="Stretch"
@@ -72,5 +97,5 @@
                      Converter={x:Static avalonia1:DoubleTrueIfNanConverter.Instance}}"
             Value="{Binding Progress.Value}"
         />
-    </Panel>
+    </Grid>
 </UserControl>
