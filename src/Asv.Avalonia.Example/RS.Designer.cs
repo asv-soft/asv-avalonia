@@ -1213,6 +1213,42 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Polar ring at 80°N.
+        /// </summary>
+        public static string MapTestPageViewModel_Case_PolarRing {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Case_PolarRing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to East → fill south.
+        /// </summary>
+        public static string MapTestPageViewModel_Case_PolarRingEast {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Case_PolarRingEast", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Click the map to check FillContains.
+        /// </summary>
+        public static string MapTestPageViewModel_Case_PolarRingHint {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Case_PolarRingHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to West → fill north.
+        /// </summary>
+        public static string MapTestPageViewModel_Case_PolarRingWest {
+            get {
+                return ResourceManager.GetString("MapTestPageViewModel_Case_PolarRingWest", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///     Looks up a localized string similar to Circle — reversed (CCW, 2 km).
         /// </summary>
         public static string MapTestPageViewModel_Case_ReversedCircle {

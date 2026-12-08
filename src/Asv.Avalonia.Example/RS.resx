@@ -452,6 +452,18 @@ Used to confirm saving information.
     <data name="MapTestPageViewModel_Case_NorthPoleCap" xml:space="preserve">
         <value>North Pole cap (82°N, 1000 km)</value>
     </data>
+    <data name="MapTestPageViewModel_Case_PolarRing" xml:space="preserve">
+        <value>Polar ring at 80°N</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_PolarRingEast" xml:space="preserve">
+        <value>East → fill south</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_PolarRingHint" xml:space="preserve">
+        <value>Click the map to check FillContains.</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_PolarRingWest" xml:space="preserve">
+        <value>West → fill north</value>
+    </data>
     <data name="MapTestPageViewModel_Case_LargeCircleOverPole" xml:space="preserve">
         <value>Large circle over pole (55°N, 11500 km)</value>
     </data>

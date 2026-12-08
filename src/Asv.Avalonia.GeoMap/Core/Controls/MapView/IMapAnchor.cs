@@ -94,6 +94,18 @@ public interface IMapAnchor : IHasIcon, IHasHeader
     /// <summary>
     /// Gets the geographic points used to render a polyline or polygon for this anchor.
     /// </summary>
+    /// <remarks>
+    /// Consecutive vertices are connected by straight segments in map projection coordinates
+    /// (not great-circle geodesics) along the shortest horizontal path across ±180°.
+    /// At exactly 180° of longitude, edges go west even when reversed. This can make a contour
+    /// wrap around a pole. Insert intermediate vertices less than 180° apart to specify the path.
+    /// Closed non-polar polygons fill their bounded interior in either winding order.
+    /// Closed polar polygons enclosing a single pole (wrapping 360° in longitude) use clockwise (CW)
+    /// winding — interior to the right, matching <see cref="MapPreloadTilePlanner.CreateBoundary"/>:
+    /// westward traversal fills toward the North Pole and eastward traversal fills toward the South Pole,
+    /// which also supports single-pole regions larger than a hemisphere.
+    /// Regions enclosing both poles are not supported.
+    /// </remarks>
     ObservableList<GeoPoint> Polygon { get; }
 
     /// <summary>

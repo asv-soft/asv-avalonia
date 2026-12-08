@@ -188,6 +188,19 @@ public partial class MapItem
             (o, v) => o.Polygon = v
         );
 
+    /// <summary>
+    /// Gets or sets the geographic points used to render a polyline or polygon for this item.
+    /// </summary>
+    /// <remarks>
+    /// Consecutive vertices are connected by straight segments in projection coordinates along the
+    /// shortest horizontal path across ±180° (not great-circle geodesics).
+    /// At exactly 180° of longitude, edges go west even when reversed. This can make a contour
+    /// wrap around a pole. Insert intermediate vertices less than 180° apart to specify the path.
+    /// Closed non-polar polygons fill their bounded interior in either winding order. Single-pole closed polygons use
+    /// clockwise (CW) winding (interior to the right: westward fills North, eastward fills South),
+    /// supporting single-pole regions larger than a hemisphere. To include both poles, use
+    /// <see cref="IsPolygonFillInverted"/> with a boundary around the excluded area.
+    /// </remarks>
     public IList<GeoPoint>? Polygon
     {
         get => _polygon;
@@ -207,6 +220,23 @@ public partial class MapItem
     {
         get => GetValue(IsPolygonClosedProperty);
         set => SetValue(IsPolygonClosedProperty, value);
+    }
+
+    #endregion
+
+    #region IsPolygonFillInverted
+
+    public static readonly StyledProperty<bool> IsPolygonFillInvertedProperty =
+        AvaloniaProperty.Register<MapItem, bool>(nameof(IsPolygonFillInverted));
+
+    /// <summary>
+    /// Fills the complement of a simple closed polygon within the map. An empty list fills the whole map
+    /// without an outline. A null polygon or an open path has no fill.
+    /// </summary>
+    public bool IsPolygonFillInverted
+    {
+        get => GetValue(IsPolygonFillInvertedProperty);
+        set => SetValue(IsPolygonFillInvertedProperty, value);
     }
 
     #endregion

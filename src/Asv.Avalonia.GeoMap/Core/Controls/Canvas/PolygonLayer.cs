@@ -1,5 +1,6 @@
 using System.Collections.Specialized;
 using System.Diagnostics;
+using Asv.Common;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -10,8 +11,8 @@ namespace Asv.Avalonia.GeoMap;
 
 public partial class PolygonLayer : Control
 {
-    private readonly Dictionary<MapItem, StreamGeometry> _geometryCache = new();
-    private readonly Dictionary<MapItem, INotifyCollectionChanged> _trackedPolygons = new();
+    private readonly Dictionary<MapItem, CachedPolygonGeometry> _geometryCache = new();
+    private readonly Dictionary<MapItem, Action> _unsubscribePolygon = new();
     private readonly HashSet<MapItem> _trackedContainers = new();
     private readonly Subject<Unit> _renderRequestSubject = new();
     private MapItemsControl? _attachedSource;
@@ -31,6 +32,7 @@ public partial class PolygonLayer : Control
 
     public PolygonLayer()
     {
+        ClipToBounds = true;
         _renderRequestSubject.ThrottleLastFrame(1).Subscribe(_ => InvalidateVisual());
     }
 
@@ -160,18 +162,19 @@ public partial class PolygonLayer : Control
             return;
         }
 
-        collection.CollectionChanged += PolygonCollectionChanged;
-        _trackedPolygons[container] = collection;
+        // Several containers can share a collection, but each has its own cached geometry.
+        void Changed(object? sender, NotifyCollectionChangedEventArgs e) =>
+            InvalidateGeometry(container);
+        collection.CollectionChanged += Changed;
+        _unsubscribePolygon[container] = () => collection.CollectionChanged -= Changed;
     }
 
     private void UntrackPolygon(MapItem container)
     {
-        if (!_trackedPolygons.Remove(container, out var collection))
+        if (_unsubscribePolygon.Remove(container, out var unsubscribe))
         {
-            return;
+            unsubscribe();
         }
-
-        collection.CollectionChanged -= PolygonCollectionChanged;
     }
 
     private void SourcePropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
@@ -203,7 +206,10 @@ public partial class PolygonLayer : Control
             return;
         }
 
-        if (e.Property == MapItem.IsPolygonClosedProperty)
+        if (
+            e.Property == MapItem.IsPolygonClosedProperty
+            || e.Property == MapItem.IsPolygonFillInvertedProperty
+        )
         {
             InvalidateGeometry(container);
             return;
@@ -213,23 +219,6 @@ public partial class PolygonLayer : Control
         {
             _renderRequestSubject.OnNext(Unit.Default);
         }
-    }
-
-    private void PolygonCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (sender is INotifyCollectionChanged collection)
-        {
-            foreach (var pair in _trackedPolygons)
-            {
-                if (ReferenceEquals(pair.Value, collection))
-                {
-                    InvalidateGeometry(pair.Key);
-                    return;
-                }
-            }
-        }
-
-        InvalidateGeometryCache();
     }
 
     private void InvalidateGeometry(MapItem container)
@@ -261,28 +250,84 @@ public partial class PolygonLayer : Control
         var halfHeight = Source.Bounds.Height * 0.5;
         var projection = Source.Provider.Projection;
         var zoom = Source.Zoom;
-        var centerPixel = projection.Wgs84ToPixels(Source.CenterMap, zoom, tileSize);
-        var offset = new Point(halfWidth - centerPixel.X, halfHeight - centerPixel.Y);
-        var state = new GeometryBuildState(projection, zoom, tileSize, offset, Source.Rotation);
-
-        foreach (var sourceItem in Source.GetRealizedContainers())
+        var worldSize = tileSize * Math.Pow(2, zoom);
+        if (!double.IsFinite(worldSize) || worldSize <= 0.0)
         {
-            if (sourceItem is not MapItem child)
-            {
-                continue;
-            }
+            return;
+        }
 
-            if (child.Polygon is not { Count: > 1 })
-            {
-                continue;
-            }
+        var centerPixel = projection.Wgs84ToPixels(Source.CenterMap, zoom, tileSize);
+        if (!double.IsFinite(centerPixel.X) || !double.IsFinite(centerPixel.Y))
+        {
+            return;
+        }
 
-            var geometry = GetOrCreateGeometry(child, state);
-            context.DrawGeometry(child.Fill, child.Pen, geometry);
+        var offset = new Point(halfWidth - centerPixel.X, halfHeight - centerPixel.Y);
+        var margin = Math.Sqrt((Bounds.Width * Bounds.Width) + (Bounds.Height * Bounds.Height));
+        var clipLeft = Math.Max(offset.X, -margin);
+        var clipRight = Math.Min(offset.X + worldSize, Bounds.Width + margin);
+        var clipTop = Math.Max(offset.Y, -margin);
+        var clipBottom = Math.Min(offset.Y + worldSize, Bounds.Height + margin);
+        if (clipRight <= clipLeft || clipBottom <= clipTop)
+        {
+            return;
+        }
+
+        var rotation = Source.Rotation;
+        var matrix =
+            double.IsFinite(rotation) && !rotation.EqualsWithTolerance(0)
+                ? Matrix.CreateTranslation(-halfWidth, -halfHeight)
+                    * Matrix.CreateRotation(rotation * Math.PI / 180.0)
+                    * Matrix.CreateTranslation(halfWidth, halfHeight)
+                : Matrix.Identity;
+        var state = new GeometryBuildState(projection, zoom, tileSize, offset);
+        var clip = new Rect(clipLeft, clipTop, clipRight - clipLeft, clipBottom - clipTop);
+
+        using (context.PushTransform(matrix))
+        using (context.PushClip(clip))
+        {
+            foreach (var sourceItem in Source.GetRealizedContainers())
+            {
+                if (sourceItem is not MapItem child)
+                {
+                    continue;
+                }
+
+                if (child.Polygon is not { Count: > 1 })
+                {
+                    if (
+                        child.IsPolygonClosed
+                        && child.IsPolygonFillInverted
+                        && child.Polygon is { Count: 0 }
+                    )
+                    {
+                        context.DrawRectangle(child.Fill, null, clip);
+                    }
+
+                    continue;
+                }
+
+                var cached = GetOrCreateGeometry(child, state);
+                if (cached.Combined is not null)
+                {
+                    context.DrawGeometry(child.Fill, child.Pen, cached.Combined);
+                    continue;
+                }
+
+                if (cached.Fill is not null && child.Fill is not null)
+                {
+                    context.DrawGeometry(child.Fill, null, cached.Fill);
+                }
+
+                if (cached.Stroke is not null && child.Pen is not null)
+                {
+                    context.DrawGeometry(null, child.Pen, cached.Stroke);
+                }
+            }
         }
     }
 
-    private StreamGeometry GetOrCreateGeometry(MapItem item, GeometryBuildState state)
+    private CachedPolygonGeometry GetOrCreateGeometry(MapItem item, GeometryBuildState state)
     {
         if (_geometryCache.TryGetValue(item, out var geometry))
         {
@@ -294,76 +339,172 @@ public partial class PolygonLayer : Control
         return geometry;
     }
 
-    private StreamGeometry CreateGeometry(MapItem item, GeometryBuildState state)
+    private static CachedPolygonGeometry CreateGeometry(MapItem item, GeometryBuildState state)
     {
-        var geometry = new StreamGeometry();
         var polygon = item.Polygon;
         Debug.Assert(polygon is { Count: > 1 }, "Polygon geometry requires at least two points.");
 
-        using (var ctx = geometry.Open())
+        var path = new WorldPath(
+            polygon,
+            item.IsPolygonClosed,
+            state.Projection,
+            state.Zoom,
+            state.TileSize
+        );
+        if (path.Count < 2)
         {
-            var start = RotatePoint(
-                state.Projection.Wgs84ToPixels(polygon[0], state.Zoom, state.TileSize)
-                    + state.Offset,
-                state.Rotation
-            );
-            ctx.BeginFigure(start, item.IsPolygonClosed);
+            return default;
+        }
 
-            foreach (var point in polygon)
+        StreamGeometry? fill = null;
+        if (path.IsClosed)
+        {
+            fill =
+                path.WrapCount == 0
+                    ? BuildClosedCopies(path, state.Offset, item.IsPolygonFillInverted)
+                    : BuildPolarCapFill(path, state.Offset, item.IsPolygonFillInverted);
+
+            // Without a cut or latitude clipping, the fill boundary is also the outline.
+            if (
+                !item.IsPolygonFillInverted
+                && path.WrapCount == 0
+                && path.MinCopy == path.MaxCopy
+                && !path.HasClampedVertices
+                && !path.HasSeamVertices
+            )
             {
-                var nextPoint = RotatePoint(
-                    state.Projection.Wgs84ToPixels(point, state.Zoom, state.TileSize)
-                        + state.Offset,
-                    state.Rotation
-                );
-                ctx.LineTo(nextPoint);
+                return new CachedPolygonGeometry(fill, null, null);
+            }
+        }
+
+        return new CachedPolygonGeometry(null, fill, BuildStroke(path, state.Offset));
+    }
+
+    private static StreamGeometry BuildClosedCopies(WorldPath path, Point offset, bool invert)
+    {
+        var geometry = new StreamGeometry();
+        using var ctx = geometry.Open();
+        if (invert)
+        {
+            // Even-odd fill cuts the visible copies of the contour out of the world rectangle.
+            ctx.SetFillRule(FillRule.EvenOdd);
+            ctx.BeginFigure(offset, true);
+            ctx.LineTo(new Point(offset.X + path.WorldSize, offset.Y));
+            ctx.LineTo(new Point(offset.X + path.WorldSize, offset.Y + path.WorldSize));
+            ctx.LineTo(new Point(offset.X, offset.Y + path.WorldSize));
+            ctx.EndFigure(true);
+        }
+        else if (path.MinCopy != path.MaxCopy)
+        {
+            ctx.SetFillRule(FillRule.NonZero);
+        }
+
+        for (var k = path.MinCopy; k <= path.MaxCopy; k++)
+        {
+            var dx = offset.X - (k * path.WorldSize);
+            ctx.BeginFigure(new Point(path[0].X + dx, path[0].Y + offset.Y), true);
+            for (var i = 1; i < path.Count; i++)
+            {
+                ctx.LineTo(new Point(path[i].X + dx, path[i].Y + offset.Y));
             }
 
-            if (item.IsPolygonClosed)
-            {
-                ctx.LineTo(start);
-            }
+            ctx.EndFigure(true);
         }
 
         return geometry;
     }
 
-    private Point RotatePoint(Point point, double angle)
+    private static StreamGeometry BuildPolarCapFill(WorldPath path, Point offset, bool invert)
     {
-        var radians = angle * Math.PI / 180.0;
-        var cosTheta = Math.Cos(radians);
-        var sinTheta = Math.Sin(radians);
+        var geometry = new StreamGeometry();
+        using var ctx = geometry.Open();
+        ctx.SetFillRule(FillRule.NonZero);
 
-        var dx = point.X - (Bounds.Width / 2.0);
-        var dy = point.Y - (Bounds.Height / 2.0);
+        var westward = path.WrapCount < 0;
+        var poleY = (westward != invert ? 0.0 : path.WorldSize) + offset.Y;
+        var wraps = Math.Abs(path.WrapCount);
+        var step = -path.WrapCount;
 
-        return new Point(
-            (dx * cosTheta) - (dy * sinTheta) + (Bounds.Width / 2.0),
-            (dx * sinTheta) + (dy * cosTheta) + (Bounds.Height / 2.0)
-        );
+        for (var r = 0; r < wraps; r++)
+        {
+            var kStart = westward ? path.MinCopy + r : path.MaxCopy - r;
+            var firstX = path[0].X + offset.X - (kStart * path.WorldSize);
+            var lastX = firstX;
+
+            ctx.BeginFigure(new Point(firstX, path[0].Y + offset.Y), true);
+            for (var k = kStart; westward ? k <= path.MaxCopy : k >= path.MinCopy; k += step)
+            {
+                var dx = offset.X - (k * path.WorldSize);
+                for (var i = 1; i < path.Count; i++)
+                {
+                    ctx.LineTo(new Point(path[i].X + dx, path[i].Y + offset.Y));
+                }
+
+                lastX = path[path.Count].X + dx;
+                ctx.LineTo(new Point(lastX, path[0].Y + offset.Y));
+            }
+
+            ctx.LineTo(new Point(lastX, poleY));
+            ctx.LineTo(new Point(firstX, poleY));
+            ctx.EndFigure(true);
+        }
+
+        return geometry;
+    }
+
+    private static StreamGeometry BuildStroke(WorldPath path, Point offset)
+    {
+        var geometry = new StreamGeometry();
+        using var ctx = geometry.Open();
+        Point? previous = null;
+        foreach (var segment in path.Segments())
+        {
+            if (previous is null || !previous.Value.NearlyEquals(segment.Start))
+            {
+                if (previous.HasValue)
+                {
+                    ctx.EndFigure(false);
+                }
+
+                ctx.BeginFigure(segment.Start + offset, false);
+            }
+
+            ctx.LineTo(segment.End + offset);
+            previous = segment.End;
+        }
+
+        if (previous.HasValue)
+        {
+            ctx.EndFigure(false);
+        }
+
+        return geometry;
+    }
+
+    private readonly struct CachedPolygonGeometry(
+        StreamGeometry? combined,
+        StreamGeometry? fill,
+        StreamGeometry? stroke
+    )
+    {
+        public StreamGeometry? Combined { get; } = combined;
+        public StreamGeometry? Fill { get; } = fill;
+        public StreamGeometry? Stroke { get; } = stroke;
     }
 
     private readonly struct GeometryBuildState
     {
-        public GeometryBuildState(
-            IMapProjection projection,
-            int zoom,
-            int tileSize,
-            Point offset,
-            double rotation
-        )
+        public GeometryBuildState(IMapProjection projection, int zoom, int tileSize, Point offset)
         {
             Projection = projection;
             Zoom = zoom;
             TileSize = tileSize;
             Offset = offset;
-            Rotation = rotation;
         }
 
         public IMapProjection Projection { get; }
         public int Zoom { get; }
         public int TileSize { get; }
         public Point Offset { get; }
-        public double Rotation { get; }
     }
 }

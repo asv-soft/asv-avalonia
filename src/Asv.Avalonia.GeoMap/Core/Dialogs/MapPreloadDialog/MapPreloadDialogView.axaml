@@ -32,6 +32,7 @@
                             Location="{Binding Center.Value, Mode=TwoWay}"
                             Polygon="{Binding RadiusPolygon.Value}"
                             IsPolygonClosed="True"
+                            IsPolygonFillInverted="{Binding IsRadiusFillInverted.Value}"
                             CanDragWithoutModifier="True"
                             IsReadOnly="{Binding IsRunning.Value}"
                             CenterX="{map:HorizontalOffset Center}"
@@ -81,9 +82,10 @@
                 <StackPanel Spacing="8" IsEnabled="{Binding ParametersEnabled.Value}">
                     <TextBlock Text="{x:Static map:MapPreloadStrings.Radius}" />
                     <NumericUpDown
+                        x:Name="RadiusInput"
                         Value="{Binding RadiusKm.Value, Mode=TwoWay}"
                         Minimum="0.1"
-                        Maximum="20000"
+                        Maximum="{x:Static map:MapPreloadDialogViewModel.MaximumRadiusKm}"
                         Increment="0.5"
                         FormatString="0.0"
                     />

@@ -444,6 +444,18 @@
     <data name="MapTestPageViewModel_Case_NorthPoleCap" xml:space="preserve">
         <value>Северный полюс (82°N, 1000 км)</value>
     </data>
+    <data name="MapTestPageViewModel_Case_PolarRing" xml:space="preserve">
+        <value>Кольцо на 80° с. ш.</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_PolarRingEast" xml:space="preserve">
+        <value>На восток → юг</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_PolarRingHint" xml:space="preserve">
+        <value>Нажмите на карту для проверки FillContains.</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_PolarRingWest" xml:space="preserve">
+        <value>На запад → север</value>
+    </data>
     <data name="MapTestPageViewModel_Case_LargeCircleOverPole" xml:space="preserve">
         <value>Большой круг через полюс (55°N, 11500 км)</value>
     </data>

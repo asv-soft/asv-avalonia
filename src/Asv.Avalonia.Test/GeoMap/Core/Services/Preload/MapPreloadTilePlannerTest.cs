@@ -6,6 +6,75 @@ namespace Asv.Avalonia.Test;
 
 public class MapPreloadTilePlannerTest
 {
+    private const double EarthRadiusKm = 6371.0088;
+
+    [Theory]
+    [InlineData(41, 0, 5100)]
+    [InlineData(-25, -178, 7000)]
+    [InlineData(41, 179, 15000)]
+    public void Preview_CrossingLatitudeLimit_EndsStrokeAtSphericalIntersection(
+        double latitude,
+        double longitude,
+        double radiusKm
+    )
+    {
+        // Arrange
+        var center = new GeoPoint(latitude, longitude, 0);
+        var projection = WebMercatorProjection.Instance;
+        var preview = MapPreloadTilePlanner.CreatePreview(center, radiusKm, projection.MaxLatitude);
+        var path = new WorldPath(preview.Boundary, true, projection, 4, 256);
+
+        // Act
+        var intersections = path.Segments()
+            .SelectMany(s => new[] { s.Start, s.End })
+            .Select(p => projection.PixelsToWgs84(p, 4, 256))
+            .Where(p => Math.Abs(p.Latitude).EqualsWithTolerance(projection.MaxLatitude))
+            .ToArray();
+
+        // Assert
+        Assert.Equal(2, intersections.Length);
+        Assert.All(intersections, point => Assert.Equal(radiusKm, DistanceKm(center, point), 5));
+    }
+
+    [Fact]
+    public void Preview_HemisphereNearLatitudeLimit_FollowsSphericalBoundary()
+    {
+        // Arrange
+        var center = new GeoPoint(5, 0, 0);
+        const double radiusKm = Math.PI * EarthRadiusKm / 2;
+        var projection = WebMercatorProjection.Instance;
+
+        // Act
+        var preview = MapPreloadTilePlanner.CreatePreview(center, radiusKm, projection.MaxLatitude);
+        var a = projection.Wgs84ToPixels(preview.Boundary[0], 4, 256);
+        var b = projection.Wgs84ToPixels(preview.Boundary[1], 4, 256);
+        var midpoint = projection.PixelsToWgs84((a + b) / 2, 4, 256);
+
+        // Assert
+        Assert.InRange(Math.Abs(DistanceKm(center, midpoint) - radiusKm), 0, 1);
+    }
+
+    [Theory]
+    [InlineData(0, 90)]
+    [InlineData(45, 45)]
+    [InlineData(-45, 45)]
+    public void Boundary_TouchesPole_ClosesOnCenterMeridian(double latitude, double angle)
+    {
+        // Arrange
+        var center = new GeoPoint(latitude, 123, 0);
+        var radiusKm = angle * Math.PI / 180 * EarthRadiusKm;
+
+        // Act
+        var boundary = MapPreloadTilePlanner.CreateBoundary(center, radiusKm);
+
+        // Assert
+        var poles = boundary.Where(point => Math.Abs(point.Latitude) > 89.999999);
+        Assert.NotEmpty(poles);
+        Assert.All(poles, point => Assert.Equal(center.Longitude, point.Longitude, 8));
+        var path = new WorldPath(boundary.ToArray(), true, WebMercatorProjection.Instance, 3, 256);
+        Assert.Equal(0, path.WrapCount);
+    }
+
     [Fact]
     public void Circle_ExcludesBoundingBoxCornersAndIncludesEdgeIntersections()
     {
@@ -243,5 +312,18 @@ public class MapPreloadTilePlannerTest
                 .EnumerateTiles(request, TestContext.Current.CancellationToken)
                 .ToArray()
         );
+    }
+
+    private static double DistanceKm(GeoPoint a, GeoPoint b)
+    {
+        const double radians = Math.PI / 180;
+        var dot =
+            (Math.Sin(a.Latitude * radians) * Math.Sin(b.Latitude * radians))
+            + (
+                Math.Cos(a.Latitude * radians)
+                * Math.Cos(b.Latitude * radians)
+                * Math.Cos((b.Longitude - a.Longitude) * radians)
+            );
+        return Math.Acos(Math.Clamp(dot, -1, 1)) * EarthRadiusKm;
     }
 }

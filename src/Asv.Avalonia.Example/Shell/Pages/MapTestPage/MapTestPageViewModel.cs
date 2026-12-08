@@ -108,6 +108,17 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
             ),
         ];
 
+        PolarRingEastward = new BindableReactiveProperty<bool>(false).DisposeItWith(Disposable);
+        PolarRingResult = new BindableReactiveProperty<string>(string.Empty).DisposeItWith(
+            Disposable
+        );
+        PolarRingCase = CreateCase(
+            "polar-ring",
+            RS.MapTestPageViewModel_Case_PolarRing,
+            isEnabledByDefault: false,
+            CreatePolarRing
+        );
+
         GlobalCases =
         [
             CreateCase(
@@ -205,6 +216,10 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
     public MapViewModel MapViewModel { get; }
     public BindableReactiveProperty<bool> IsCasesPanelOpen { get; }
     public IReadOnlyList<MapTestCaseItem> LocalCases { get; }
+    public MapTestCaseItem PolarRingCase { get; }
+    public BindableReactiveProperty<bool> PolarRingEastward { get; }
+    public BindableReactiveProperty<string> PolarRingResult { get; }
+    public IBrush PolarRingFill { get; } = SolidColorBrush.Parse("#704F46E5");
     public IReadOnlyList<MapTestCaseItem> GlobalCases { get; }
     public IUnitService UnitService { get; }
 
@@ -439,6 +454,46 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
     #endregion
 
     #region Global polygon cases
+
+    private void CreatePolarRing(Action<IMapAnchor> addAnchor, CompositeDisposable scope)
+    {
+        var center = MapViewModel.CenterMap.Value;
+        var zoom = MapViewModel.Zoom.Value;
+        MapViewModel.CenterMap.Value = GeoPoint.Zero;
+        MapViewModel.Zoom.Value = MapViewModel.MinZoom.Value;
+        R3.Disposable.Create(() =>
+            {
+                MapViewModel.CenterMap.Value = center;
+                MapViewModel.Zoom.Value = zoom;
+            })
+            .AddTo(scope);
+
+        const double latitude = 80;
+        GeoPoint[] ring =
+        [
+            new(latitude, -135, 0),
+            new(latitude, -45, 0),
+            new(latitude, 45, 0),
+            new(latitude, 135, 0),
+        ];
+        var anchor = new MapAnchor("polar-ring-path")
+        {
+            Icon = null,
+            IsReadOnly = true,
+            IsPolygonClosed = true,
+            PolygonPen = new Pen(SolidColorBrush.Parse("#4F46E5"), 3),
+            PolygonFill = PolarRingFill,
+        };
+        PolarRingEastward
+            .Subscribe(eastward =>
+            {
+                anchor.Polygon.Clear();
+                anchor.Polygon.AddRange(eastward ? ring : ring.Reverse().ToArray());
+                PolarRingResult.Value = RS.MapTestPageViewModel_Case_PolarRingHint;
+            })
+            .AddTo(scope);
+        addAnchor(anchor);
+    }
 
     private static void CreateAntimeridianClosedPolygons(Action<IMapAnchor> addAnchor)
     {
@@ -691,6 +746,7 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
             yield return item;
         }
 
+        yield return PolarRingCase;
         foreach (var item in GlobalCases)
         {
             yield return item;

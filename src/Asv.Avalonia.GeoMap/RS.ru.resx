@@ -450,7 +450,7 @@
     <value>Предзагрузка карты</value>
   </data>
   <data name="MapPreloadDialog_Instructions" xml:space="preserve">
-    <value>Нажмите на карту или переместите маркер, чтобы выбрать центр. Круг показывает область загрузки.</value>
+    <value>Нажмите на карту или переместите маркер, чтобы выбрать центр. Заливка показывает область загрузки.</value>
   </data>
   <data name="MapPreloadDialog_Radius" xml:space="preserve">
     <value>Радиус загрузки, км</value>

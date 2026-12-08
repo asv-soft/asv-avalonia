@@ -95,6 +95,84 @@ The nullable result represents cancellation. For a credential editor, use `ShowE
 
 See `GeoMapDialogServiceExtensions.cs` for optional icon, status, color, and dialog-size arguments.
 
+## Polygons and polylines
+
+Assign geographic vertices to `IMapAnchor.Polygon` (or `MapItem.Polygon` when using `MapItemsControl`) and set
+`IsPolygonClosed` to `true` for a closed polygon or `false` for an open polyline. Use `PolygonPen` and `PolygonFill`
+on the anchor or `Pen` and `Fill` on the map item.
+
+**Vertex connection and antimeridian crossing.** Consecutive vertices are connected by straight segments in map
+projection coordinates (not great-circle geodesics), always taking the shortest horizontal path across `±180°` (at most
+half the world width). If you need a geodesic arc or spherical circle, discretize it into vertices first (as
+`MapPreloadTilePlanner.CreateBoundary` does).
+
+**Edges spanning exactly 180° of longitude.** When both horizontal paths are equally short, the polygon and
+altitude layers choose the westward path, including for the closing edge. Reversing the vertices can therefore
+change the path and the filled region. A closed contour with two such edges can wrap around a pole.
+
+To specify the intended path, insert intermediate vertices so that each step spans less than 180° of longitude.
+For example, to draw a rectangle from 90°W to 90°E across Greenwich, add a vertex at 0° longitude on both
+the northern and southern edges. To cross the antimeridian instead, use 180° longitude on both edges.
+
+**Vertices on the antimeridian.** For a closed contour, changing the starting vertex while keeping the same
+traversal direction preserves the filled region. An edge along the antimeridian follows the neighboring segments.
+For example, a rectangle between 170°E and 180° has its boundary on the right, even if the vertices use −180°.
+If the path enters and leaves the antimeridian on opposite sides, the shared edge appears on both map edges.
+The outline, altitude faces and stems use the same placement.
+
+Both layers skip vertices whose projected coordinates are non-finite and connect the remaining vertices in order.
+A non-finite altitude leaves the geographic contour intact.
+
+**Closing a polygon.** You can repeat the first position at the end of the list or let the renderer close the
+contour. The repeated position does not add a vertex to the footprint, even if its altitude differs. At least
+three projected vertices must remain for the polygon to have a fill. For example, `A → B → A` produces a line
+even when A and B are 180° apart and the final A has a different altitude.
+
+**Default winding order and fill side.**
+- **Non-polar closed polygons** (contours that do not enclose a pole, including shapes crossing `±180°`) fill
+  their bounded interior. Reversing the vertex order preserves the filled region when no edge spans exactly 180°.
+- **Polar closed polygons** (contours enclosing a single pole, which wrap `360°` in longitude and split the flat map
+  horizontally) use **clockwise (CW) winding** — the interior lies to the right of the directed boundary, matching
+  `MapPreloadTilePlanner.CreateBoundary` and clockwise navigation bearings. Traversing westward fills toward the North
+  Pole (`+MaxLatitude`); traversing eastward fills toward the South Pole (`-MaxLatitude`).
+
+**Inverted fill.** With `MapItemsControl`, set `MapItem.IsPolygonFillInverted` to `true` to shade the rest of the
+map outside a simple closed polygon. For a loop around one pole, this switches the filled side to the opposite pole.
+For a bounded loop, the shaded region includes both poles. The outline stays on the original boundary, including
+where it crosses the antimeridian. The default `IMapAnchor` template uses the standard fill.
+
+To shade the whole map without an outline, use a closed, inverted `MapItem` with a `Fill` brush and an empty
+`Polygon` list. A null polygon or an open path has no fill. The map clips the shading to its projected extent.
+
+**Projection latitude limits.** In projections with a finite latitude bound (`IMapProjection.MaxLatitude`, `±85.0511°`
+in `WebMercatorProjection`), vertices outside `±MaxLatitude` are clamped to the projection edge. Outline segments whose
+endpoints both exceed the same latitude bound are omitted, while polar fill continues to the projection edge.
+
+### How WorldPath represents a contour
+
+`WorldPath` is an internal geometry helper shared by `PolygonLayer` and `AltitudeLayer`. Each layer builds a
+path from the ordered vertices, projection, zoom and tile size. The path projects latitude and longitude at
+zero altitude. All positions are in world pixels before screen translation and rotation.
+
+The rounding tolerance scales with `WorldSize`. `WorldPath` snaps projected X coordinates within that
+tolerance of the antimeridian to the exact map edge. It uses the same tolerance to resolve half-world
+ties westward. A crossing outside that tolerance keeps both pieces, even when one is very short.
+
+- **Fill.** The indexer follows the continuous contour across map copies. At zoom 2 with 256-pixel tiles,
+  `WorldSize` is 1024 pixels. A position just east of the right edge can therefore have an unwrapped X greater
+  than 1024. `MinCopy` and `MaxCopy` give the inclusive range of copies used for the fill. For a closed ring,
+  `path[path.Count]` is the closing point and its X differs from the first X by `WrapCount * WorldSize`.
+  `PolygonLayer` uses that signed turn count to choose the fill side and decides when it can reuse the fill
+  geometry for the outline.
+- **Edges.** `Segments()` returns pieces within one map width, in traversal order. Each piece retains
+  `StartIndex` and `EndIndex` into the original input list, plus `StartFraction` and `EndFraction` along the
+  projected source edge. A crossing from 170°E to 170°W produces two pieces with fractions 0 to 0.5 and
+  0.5 to 1. Both keep the same source indices. The outline and altitude faces use the same split.
+- **Vertices.** `VisibleVertices()` emits each original position within the latitude limit on the applicable
+  map edge or edges. A split inside an edge creates no extra vertex. At an explicit closure, `IncomingIndex`
+  refers to the repeated endpoint and `OutgoingIndex` to the first point. Consumers must read these indices
+  against the original list in the same order, including any skipped input positions.
+
 ## Altitude display layer
 
 `MapView` provides an optional polygon altitude layer, disabled by default.
@@ -117,7 +195,14 @@ Map rotation changes base positions but stems always point upwards on screen.
 Stem length is `abs(GeoPoint.Altitude) * AltitudePixelsPerMeter`, in
 device-independent pixels. This is a visual scale independent of map zoom,
 not terrain clearance or a conversion between altitude datums. Non-finite
-heights and their adjacent faces are omitted. Map dragging preserves altitude.
+heights and their adjacent faces are omitted. When a segment crosses the antimeridian, its height is
+interpolated at the crossing. Stems outside the projection latitude limits are omitted. Faces follow the same
+latitude clipping rules as the outline. Map dragging preserves altitude.
+
+`AltitudeLayer` converts source altitudes to stem lengths and interpolates those lengths using the segment
+fractions. For example, a midpoint crossing between −10 m and 20 m at 2 pixels per meter has a height of
+30 pixels. At an explicitly repeated position, the incoming face ends at the closing height and the outgoing
+face starts at the initial height. The layer draws their overlapping stems once, up to the greater finite height.
 
 Turning the layer off disconnects map, marker and polygon subscriptions and clears
 tracked containers. `ShowPolygonAltitudes` remains an optional programmatic filter
@@ -180,6 +265,17 @@ standalone `MapItemsControl`, assign its `InputBindings` property directly.
 Open **Settings → Map → Preload map** in the subpage action bar. The Expanded
 dialog starts at the map preview center. Click the map or drag the center marker
 to position the circular download area, then set its radius in kilometers.
+
+The preview shows the geographic region. A radius larger than half the distance to the antipode shades
+the world except for a smaller circle around that opposite point. For example, a 15,000 km radius centered
+at 0° latitude, 90°E leaves a region of about 5,015 km around 0° latitude, 90°W unshaded. The preview
+samples the spherical boundary more densely for large circles and computes its intersections with the
+projection's latitude limits. Tile selection uses the original center and
+radius, so a tile that only partly intersects the shaded region is included.
+
+Enter the maximum radius of **20,015.2 km** to cover the whole map. The outline disappears.
+Enter a smaller radius to return to a circular selection. Check the tile count before starting a
+download. Each additional zoom level for the whole world contains four times as many tiles as the previous one.
 
 Choose an inclusive minimum/maximum zoom range and select one or more providers.
 The estimate counts unique tiles intersecting the circle, using each provider's

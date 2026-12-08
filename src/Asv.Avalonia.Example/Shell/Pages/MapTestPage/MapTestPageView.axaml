@@ -26,7 +26,11 @@
 
     <Grid ColumnDefinitions="*,Auto">
         <Panel Grid.Column="0" ClipToBounds="True">
-            <map:MapView x:Name="PART_Map" DataContext="{Binding MapViewModel}" />
+            <map:MapView
+                x:Name="PART_Map"
+                DataContext="{Binding MapViewModel}"
+                Tapped="OnMapTapped"
+            />
             <map:MapZoomControl
                 HorizontalAlignment="Left"
                 VerticalAlignment="Top"
@@ -154,6 +158,22 @@
                             FontWeight="SemiBold"
                             Opacity="0.75"
                         />
+                        <ContentControl
+                            Content="{Binding PolarRingCase}"
+                            ContentTemplate="{StaticResource MapTestCaseItemTemplate}"
+                        />
+                        <StackPanel
+                            IsVisible="{Binding PolarRingCase.IsEnabled.Value}"
+                            Margin="24,0,0,4"
+                            Spacing="4"
+                        >
+                            <ToggleSwitch
+                                IsChecked="{Binding PolarRingEastward.Value, Mode=TwoWay}"
+                                OffContent="{x:Static example:RS.MapTestPageViewModel_Case_PolarRingWest}"
+                                OnContent="{x:Static example:RS.MapTestPageViewModel_Case_PolarRingEast}"
+                            />
+                            <TextBlock Text="{Binding PolarRingResult.Value}" TextWrapping="Wrap" />
+                        </StackPanel>
                         <ItemsControl
                             ItemsSource="{Binding GlobalCases}"
                             ItemTemplate="{StaticResource MapTestCaseItemTemplate}"
