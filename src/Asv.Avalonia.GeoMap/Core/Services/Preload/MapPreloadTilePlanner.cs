@@ -35,6 +35,14 @@ public static class MapPreloadTilePlanner
         }
     }
 
+    /// <summary>
+    /// Creates a closed spherical circle boundary around <paramref name="center"/> in clockwise (CW)
+    /// bearing order, matching the polar winding convention of <see cref="PolygonLayer"/>.
+    /// </summary>
+    /// <param name="center">The center of the circle.</param>
+    /// <param name="radiusKm">The circle radius in kilometers.</param>
+    /// <param name="segments">The number of boundary segments.</param>
+    /// <returns>The closed sequence of boundary points with the first point repeated at the end.</returns>
     public static IReadOnlyList<GeoPoint> CreateBoundary(
         GeoPoint center,
         double radiusKm,
