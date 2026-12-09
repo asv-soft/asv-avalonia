@@ -1,9 +1,11 @@
-using System.Diagnostics;
-
 namespace Asv.Avalonia.GeoMap;
 
-public sealed class MapPreloadService(IPersistentTileCache cache) : IMapPreloadService
+public sealed class MapPreloadService(IPersistentTileCache cache, TimeProvider timeProvider)
+    : IMapPreloadService
 {
+    public MapPreloadService(IPersistentTileCache cache)
+        : this(cache, TimeProvider.System) { }
+
     public long CountTiles(MapPreloadRequest request, CancellationToken cancellationToken = default)
     {
         long count = 0;
@@ -40,7 +42,7 @@ public sealed class MapPreloadService(IPersistentTileCache cache) : IMapPreloadS
             )
             .ToDictionary(
                 provider => provider.Info.Id,
-                _ => new ProviderPacer(),
+                _ => new ProviderPacer(timeProvider),
                 StringComparer.InvariantCultureIgnoreCase
             );
         progress?.Report(state);
@@ -131,7 +133,7 @@ public sealed class MapPreloadService(IPersistentTileCache cache) : IMapPreloadS
         }
     }
 
-    private sealed class ProviderPacer : IDisposable
+    private sealed class ProviderPacer(TimeProvider timeProvider) : IDisposable
     {
         private readonly SemaphoreSlim _gate = new(1, 1);
         private long? _lastStart;
@@ -148,16 +150,17 @@ public sealed class MapPreloadService(IPersistentTileCache cache) : IMapPreloadS
             {
                 if (_lastStart.HasValue)
                 {
-                    var remaining = delay - Stopwatch.GetElapsedTime(_lastStart.Value);
+                    var remaining = delay - timeProvider.GetElapsedTime(_lastStart.Value);
                     while (remaining > TimeSpan.Zero)
                     {
-                        await Task.Delay(remaining, cancellationToken).ConfigureAwait(false);
-                        remaining = delay - Stopwatch.GetElapsedTime(_lastStart.Value);
+                        await Task.Delay(remaining, timeProvider, cancellationToken)
+                            .ConfigureAwait(false);
+                        remaining = delay - timeProvider.GetElapsedTime(_lastStart.Value);
                     }
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
-                _lastStart = Stopwatch.GetTimestamp();
+                _lastStart = timeProvider.GetTimestamp();
                 download = key.Provider.DownloadAsync(key, cancellationToken);
             }
             finally

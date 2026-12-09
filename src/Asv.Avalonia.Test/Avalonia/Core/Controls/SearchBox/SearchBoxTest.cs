@@ -8,6 +8,7 @@ using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Material.Icons.Avalonia;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
 using R3;
 using Xunit;
 
@@ -342,45 +343,59 @@ public class SearchBoxTest
     }
 
     [AvaloniaFact]
-    public async Task ClearButton_WithDebounce_DefersAndCoalescesEmptyQuery()
+    public void ClearButton_WithDebounce_DefersAndCoalescesEmptyQuery()
     {
         // Arrange
-        var received = new TaskCompletionSource<string?>();
+        var previousProvider = ObservableSystem.DefaultTimeProvider;
+        var time = new FakeTimeProvider();
         var queries = new List<string?>();
-        using var scene = new UiTestScene(themes: [UiTestScene.AvaloniaTheme]);
-        using var model = new SearchBoxViewModel(
-            "search",
-            NullLoggerFactory.Instance,
-            (text, _, _) =>
-            {
-                queries.Add(text);
-                received.TrySetResult(text);
-                return Task.CompletedTask;
-            },
-            showClearButton: true,
-            throttleTime: TimeSpan.FromMilliseconds(250)
-        );
-        var view = new SearchBoxView { DataContext = model };
-        scene.Window.Content = view;
-        scene.Flush();
-        var input = view.FindControl<TextBox>("PART_SearchTextBox")!;
-        var clear = view.FindControl<Button>("PART_ClearButton")!;
-        input.Text = "MAVLink";
+        ObservableSystem.DefaultTimeProvider = time;
+        try
+        {
+            using var scene = new UiTestScene(themes: [UiTestScene.AvaloniaTheme]);
+            using var model = new SearchBoxViewModel(
+                "search",
+                NullLoggerFactory.Instance,
+                (text, _, _) =>
+                {
+                    queries.Add(text);
+                    return Task.CompletedTask;
+                },
+                showClearButton: true,
+                throttleTime: TimeSpan.FromMilliseconds(250)
+            );
+            var view = new SearchBoxView { DataContext = model };
+            scene.Window.Content = view;
+            scene.Flush();
+            var input = view.FindControl<TextBox>("PART_SearchTextBox")!;
+            var clear = view.FindControl<Button>("PART_ClearButton")!;
 
-        // Act
-        clear.Command!.Execute(null);
+            // Act
+            input.Text = "MAVLink";
+            clear.Command!.Execute(null);
+            scene.Flush();
+            var immediateText = input.Text;
+            var immediateQueries = queries.ToArray();
+            time.Advance(TimeSpan.FromMilliseconds(249));
+            scene.Flush();
+            var queriesBeforeDeadline = queries.ToArray();
+            time.Advance(TimeSpan.FromMilliseconds(1));
+            scene.Flush();
+            var queriesAtDeadline = queries.ToArray();
+            time.Advance(TimeSpan.FromMilliseconds(250));
+            scene.Flush();
 
-        var immediateText = input.Text;
-        var immediateQueries = queries.ToArray();
-        var query = await received.Task.WaitAsync(
-            TimeSpan.FromSeconds(5),
-            TestContext.Current.CancellationToken
-        );
-        // Assert
-        Assert.Equal(string.Empty, immediateText);
-        Assert.Empty(immediateQueries);
-        Assert.Equal(string.Empty, query);
-        Assert.Equal([string.Empty], queries);
+            // Assert
+            Assert.Equal(string.Empty, immediateText);
+            Assert.Empty(immediateQueries);
+            Assert.Empty(queriesBeforeDeadline);
+            Assert.Equal([string.Empty], queriesAtDeadline);
+            Assert.Equal([string.Empty], queries);
+        }
+        finally
+        {
+            ObservableSystem.DefaultTimeProvider = previousProvider;
+        }
     }
 
     [AvaloniaTheory]

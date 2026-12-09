@@ -1,9 +1,11 @@
 using System.Collections.Concurrent;
-using System.Diagnostics;
+using System.Threading.Channels;
 using Asv.Avalonia.GeoMap;
 using Asv.Common;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using Xunit;
 
 namespace Asv.Avalonia.Test;
@@ -11,8 +13,9 @@ namespace Asv.Avalonia.Test;
 public class MapPreloadServiceTest
 {
     [AvaloniaFact]
-    public async Task Download_SkipsDiskCacheAndCountsOnlyDurablySavedTiles()
+    public async Task Download_TilesAlreadyCached_SkipsCachedTilesAndCountsDurableWrites()
     {
+        // Arrange
         using var cache = new PreloadCacheFixture();
         var first = Provider("first");
         var second = Provider("second");
@@ -25,13 +28,16 @@ public class MapPreloadServiceTest
         var service = new MapPreloadService(cache.Cache);
         var reports = new List<MapPreloadProgress>();
 
+        // Act
         var result = await service.DownloadAsync(
             request,
             new InlineProgress(reports.Add),
             TestContext.Current.CancellationToken
         );
+        var totalTiles = service.CountTiles(request, TestContext.Current.CancellationToken);
 
-        Assert.Equal(4, service.CountTiles(request, TestContext.Current.CancellationToken));
+        // Assert
+        Assert.Equal(4, totalTiles);
         Assert.Equal(4, result.TotalTiles);
         Assert.Equal(4, result.ProcessedTiles);
         Assert.Equal(1, result.CachedTiles);
@@ -55,8 +61,9 @@ public class MapPreloadServiceTest
     }
 
     [AvaloniaFact]
-    public async Task CancellationAfterDownload_PersistsReturnedTileAndResumeSkipsDiskBytes()
+    public async Task Download_CancelledAfterTileReturned_PersistsTileAndSkipsItOnResume()
     {
+        // Arrange
         using var cache = new PreloadCacheFixture();
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(
             TestContext.Current.CancellationToken
@@ -72,24 +79,30 @@ public class MapPreloadServiceTest
         var reports = new List<MapPreloadProgress>();
         var service = new MapPreloadService(cache.Cache);
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+        // Act
+        var error = await Record.ExceptionAsync(() =>
             service.DownloadAsync(request, new InlineProgress(reports.Add), cancel.Token)
         );
-
-        var path = Assert.Single(
-            Directory.GetFiles(cache.Path, "*.png", SearchOption.AllDirectories)
+        var savedTiles = await Task.WhenAll(
+            Directory
+                .GetFiles(cache.Path, "*.png", SearchOption.AllDirectories)
+                .Select(path => File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken))
         );
-        Assert.Equal(
-            PreloadTestProvider.TileBytes,
-            await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken)
-        );
-        Assert.Equal(1, reports[^1].DownloadedTiles);
-        Assert.Equal(PreloadTestProvider.TileBytes.Length, reports[^1].DownloadedBytes);
+        var progressAfterCancellation = reports[^1];
         await cache.Cache.DisposeAsync();
         using var reopened = cache.CreateCache();
         var resumed = await new MapPreloadService(reopened).DownloadAsync(
             request,
             cancellationToken: TestContext.Current.CancellationToken
+        );
+
+        // Assert
+        Assert.IsAssignableFrom<OperationCanceledException>(error);
+        Assert.Equal(PreloadTestProvider.TileBytes, Assert.Single(savedTiles));
+        Assert.Equal(1, progressAfterCancellation.DownloadedTiles);
+        Assert.Equal(
+            PreloadTestProvider.TileBytes.Length,
+            progressAfterCancellation.DownloadedBytes
         );
         Assert.Equal(1, resumed.CachedTiles);
         Assert.Equal(0, resumed.DownloadedTiles);
@@ -97,8 +110,9 @@ public class MapPreloadServiceTest
     }
 
     [Fact]
-    public async Task ProviderNullAndFailure_AreProcessedAsFailures()
+    public async Task Download_ProviderReturnsNullOrThrows_CountsFailedTiles()
     {
+        // Arrange
         using var cache = new PreloadCacheFixture();
         var provider = Provider("failure");
         provider.Download = (key, _) =>
@@ -106,15 +120,16 @@ public class MapPreloadServiceTest
                 ? Task.FromResult<Tile?>(null)
                 : Task.FromException<Tile?>(new IOException("Download failed."));
 
-        var result = await new MapPreloadService(cache.Cache).DownloadAsync(
-            Request(provider) with
-            {
-                MinZoom = 2,
-                MaxZoom = 3,
-            },
+        var service = new MapPreloadService(cache.Cache);
+        var request = Request(provider) with { MinZoom = 2, MaxZoom = 3 };
+
+        // Act
+        var result = await service.DownloadAsync(
+            request,
             cancellationToken: TestContext.Current.CancellationToken
         );
 
+        // Assert
         Assert.Equal(2, result.ProcessedTiles);
         Assert.Equal(2, result.FailedTiles);
         Assert.Equal(0, result.DownloadedTiles);
@@ -123,27 +138,36 @@ public class MapPreloadServiceTest
     }
 
     [AvaloniaFact]
-    public async Task PersistenceFailure_IsNotReportedAsDownloaded()
+    public async Task Download_PersistenceFails_DoesNotCountTileAsDownloaded()
     {
+        // Arrange
         var provider = Provider("disk-failure");
-        var result = await new MapPreloadService(new FailingCache()).DownloadAsync(
-            Request(provider),
+        var service = new MapPreloadService(new FailingCache());
+        var request = Request(provider);
+
+        // Act
+        var result = await service.DownloadAsync(
+            request,
             cancellationToken: TestContext.Current.CancellationToken
         );
 
+        // Assert
         Assert.Equal(1, result.FailedTiles);
         Assert.Equal(0, result.DownloadedTiles);
         Assert.Equal(0, result.DownloadedBytes);
     }
 
     [AvaloniaFact]
-    public async Task ConcurrencyLimit_IsSharedAcrossAllSelectedProviders()
+    public async Task Download_MultipleProviders_SharesConcurrencyLimitAcrossProviders()
     {
+        // Arrange
         using var cache = new PreloadCacheFixture();
         var first = Provider("one");
         var second = Provider("two");
         var active = 0;
         var maximum = 0;
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         async Task<Tile?> Download(TileKey key, CancellationToken ct)
         {
             var current = Interlocked.Increment(ref active);
@@ -157,7 +181,11 @@ public class MapPreloadServiceTest
             );
             try
             {
-                await Task.Delay(40, ct);
+                if (current == 2)
+                {
+                    entered.TrySetResult();
+                }
+                await release.Task.WaitAsync(ct);
                 return await CreateTile(key);
             }
             finally
@@ -168,58 +196,150 @@ public class MapPreloadServiceTest
         first.Download = Download;
         second.Download = Download;
 
-        var result = await new MapPreloadService(cache.Cache).DownloadAsync(
-            Request(first, second) with
-            {
-                MinZoom = 1,
-                MaxZoom = 3,
-                Concurrency = 2,
-            },
+        var service = new MapPreloadService(cache.Cache);
+        var request = Request(first, second) with { MinZoom = 1, MaxZoom = 3, Concurrency = 2 };
+
+        // Act
+        var download = service.DownloadAsync(
+            request,
             cancellationToken: TestContext.Current.CancellationToken
         );
+        int activeBeforeRelease;
+        MapPreloadProgress result;
+        try
+        {
+            await Task.WhenAny(entered.Task, download)
+                .WaitAsync(TestContext.Current.CancellationToken);
+            activeBeforeRelease = Volatile.Read(ref active);
+        }
+        finally
+        {
+            release.TrySetResult();
+            result = await download;
+        }
 
+        // Assert
+        Assert.Equal(2, activeBeforeRelease);
         Assert.Equal(6, result.DownloadedTiles);
         Assert.Equal(2, maximum);
         Assert.Equal(0, active);
     }
 
     [AvaloniaFact]
-    public async Task RequestDelay_IsSharedByWorkersForEachProvider()
+    public async Task Download_MultipleWorkers_SharesRequestDelayForEachProvider()
     {
+        // Arrange
         using var cache = new PreloadCacheFixture();
         var provider = Provider("paced");
-        var starts = new ConcurrentQueue<long>();
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(
+            TestContext.Current.CancellationToken
+        );
+        var time = new TimerTrackingTimeProvider();
+        var starts = Channel.CreateUnbounded<long>();
+        var requestCount = 0;
         provider.Download = async (key, _) =>
         {
-            starts.Enqueue(Stopwatch.GetTimestamp());
+            Interlocked.Increment(ref requestCount);
+            starts.Writer.TryWrite(time.GetTimestamp());
             return await CreateTile(key);
         };
 
-        var result = await new MapPreloadService(cache.Cache).DownloadAsync(
-            Request(provider) with
-            {
-                MinZoom = 1,
-                MaxZoom = 5,
-                Concurrency = 3,
-                RequestDelay = TimeSpan.FromMilliseconds(45),
-            },
-            cancellationToken: TestContext.Current.CancellationToken
-        );
-
-        Assert.Equal(5, result.DownloadedTiles);
-        var times = starts.ToArray();
-        Assert.Equal(5, times.Length);
-        for (var i = 1; i < times.Length; i++)
+        var service = new MapPreloadService(cache.Cache, time);
+        var request = Request(provider) with
         {
-            Assert.True(
-                Stopwatch.GetElapsedTime(times[i - 1], times[i]) >= TimeSpan.FromMilliseconds(40)
-            );
+            MinZoom = 1,
+            MaxZoom = 5,
+            Concurrency = 3,
+            RequestDelay = TimeSpan.FromMilliseconds(45),
+        };
+        var times = new List<long>();
+        var countsBeforeDeadline = new List<int>();
+        var timerDelays = new List<TimeSpan>();
+
+        // Act
+        var download = service.DownloadAsync(request, cancellationToken: cancel.Token);
+        MapPreloadProgress? result = null;
+        try
+        {
+            times.Add(await ReadSignal(starts.Reader));
+            for (var i = 1; i < 5; i++)
+            {
+                timerDelays.Add(await ReadSignal(time.TimerCreated.Reader));
+                if (timerDelays[^1] != request.RequestDelay)
+                {
+                    break;
+                }
+                time.Advance(TimeSpan.FromMilliseconds(44));
+                countsBeforeDeadline.Add(Volatile.Read(ref requestCount));
+                time.Advance(TimeSpan.FromMilliseconds(1));
+                times.Add(await ReadSignal(starts.Reader));
+            }
+            if (times.Count == 5)
+            {
+                result = await download;
+            }
+        }
+        finally
+        {
+            cancel.Cancel();
+            try
+            {
+                await download;
+            }
+            catch (OperationCanceledException) when (cancel.IsCancellationRequested) { }
+        }
+
+        // Assert
+        Assert.All(timerDelays, delay => Assert.Equal(request.RequestDelay, delay));
+        Assert.NotNull(result);
+        Assert.Equal(5, result.DownloadedTiles);
+        Assert.Equal(5, requestCount);
+        Assert.Equal(new[] { 1, 2, 3, 4 }, countsBeforeDeadline);
+        Assert.Equal(4, timerDelays.Count);
+        for (var i = 1; i < times.Count; i++)
+        {
+            Assert.Equal(request.RequestDelay, time.GetElapsedTime(times[i - 1], times[i]));
+        }
+        async Task<T> ReadSignal<T>(ChannelReader<T> reader)
+        {
+            var available = reader.WaitToReadAsync(cancel.Token).AsTask();
+            await Task.WhenAny(available, download);
+            // Inspect the channel even if its asynchronous notification has not completed yet.
+            if (reader.TryRead(out var signal))
+            {
+                return signal;
+            }
+            await download;
+            throw new InvalidOperationException("Download completed before the expected signal.");
         }
     }
 
-    [AvaloniaFact]
-    public async Task CancellationDuringProviderDelay_StartsNoFurtherRequests()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Constructor_OptionalTimeProvider_ResolvesFromServices(bool registerTimeProvider)
     {
+        // Arrange
+        var services = new ServiceCollection();
+        services.AddSingleton<IPersistentTileCache>(new FailingCache());
+        services.AddSingleton<IMapPreloadService, MapPreloadService>();
+        if (registerTimeProvider)
+        {
+            services.AddSingleton<TimeProvider>(new FakeTimeProvider());
+        }
+        using var provider = services.BuildServiceProvider();
+
+        // Act
+        var service = provider.GetRequiredService<IMapPreloadService>();
+
+        // Assert
+        Assert.IsType<MapPreloadService>(service);
+    }
+
+    [AvaloniaFact]
+    public async Task Download_CancelledDuringProviderDelay_StartsNoFurtherRequests()
+    {
+        // Arrange
         using var cache = new PreloadCacheFixture();
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(
             TestContext.Current.CancellationToken
@@ -232,26 +352,38 @@ public class MapPreloadServiceTest
             return await CreateTile(key);
         };
         var service = new MapPreloadService(cache.Cache);
-        var download = service.DownloadAsync(
-            Request(provider) with
+        var request = Request(provider) with
+        {
+            MinZoom = 1,
+            MaxZoom = 5,
+            RequestDelay = TimeSpan.FromSeconds(30),
+            Concurrency = 3,
+        };
+        OperationCanceledException? cancellation = null;
+
+        // Act
+        var download = service.DownloadAsync(request, cancellationToken: cancel.Token);
+        try
+        {
+            await Task.WhenAny(started.Task, download)
+                .WaitAsync(TestContext.Current.CancellationToken);
+        }
+        finally
+        {
+            cancel.Cancel();
+            try
             {
-                MinZoom = 1,
-                MaxZoom = 5,
-                RequestDelay = TimeSpan.FromSeconds(30),
-                Concurrency = 3,
-            },
-            cancellationToken: cancel.Token
-        );
-        await started.Task.WaitAsync(
-            TimeSpan.FromSeconds(5),
-            TestContext.Current.CancellationToken
-        );
-        cancel.Cancel();
+                // Observe the download before disposing the cache, even after test cancellation.
+                await download;
+            }
+            catch (OperationCanceledException error) when (cancel.IsCancellationRequested)
+            {
+                cancellation = error;
+            }
+        }
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            download.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken)
-        );
-
+        // Assert
+        Assert.NotNull(cancellation);
         Assert.Single(provider.Requests);
         Assert.Single(Directory.GetFiles(cache.Path, "*.png", SearchOption.AllDirectories));
     }
@@ -290,6 +422,23 @@ public class MapPreloadServiceTest
 
         public ValueTask SaveAsync(Tile tile, CancellationToken cancellationToken = default) =>
             ValueTask.FromException(new IOException("Disk is full."));
+    }
+
+    private sealed class TimerTrackingTimeProvider : FakeTimeProvider
+    {
+        public Channel<TimeSpan> TimerCreated { get; } = Channel.CreateUnbounded<TimeSpan>();
+
+        public override ITimer CreateTimer(
+            TimerCallback callback,
+            object? state,
+            TimeSpan dueTime,
+            TimeSpan period
+        )
+        {
+            var timer = base.CreateTimer(callback, state, dueTime, period);
+            TimerCreated.Writer.TryWrite(dueTime);
+            return timer;
+        }
     }
 }
 

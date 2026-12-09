@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Asv.Avalonia.Test;
 
-public class PacketRecordingSessionTest
+public class PacketRecordingSessionTest(ITestOutputHelper output)
 {
     private static IProtocolFactory CreateFactory() =>
         Protocol.Create(builder => builder.Protocols.RegisterExampleProtocol());
@@ -16,8 +16,9 @@ public class PacketRecordingSessionTest
         recording.Record("port", "endpoint", PacketDirection.Rx, DateTimeOffset.UnixEpoch, message);
 
     [Fact]
-    public async Task Binary_PreservesWireBytesOrderAndMessageValuesBeforeMutation()
+    public async Task Record_BinaryMessagesMutatedAfterRecording_PreservesWireBytesAndOrder()
     {
+        // Arrange
         var stream = new MemoryStream();
         await using var recording = new PacketRecordingSession(
             CreateFactory(),
@@ -25,14 +26,20 @@ public class PacketRecordingSessionTest
             stream
         );
         var message = new ExampleMessage1 { Value1 = 1, Value3 = "first" };
-        var expected = message.Serialize();
+        var expected = message
+            .Serialize()
+            .Concat(new ExampleMessage1 { Value1 = 2, Value3 = "second" }.Serialize())
+            .ToArray();
+
+        // Act
         Record(recording, message);
         message.Value1 = 2;
         message.Value3 = "second";
-        expected = expected.Concat(message.Serialize()).ToArray();
         Record(recording, message);
         await recording.StopAsync();
         Record(recording, new ExampleMessage1());
+
+        // Assert
         Assert.Equal(expected, stream.ToArray());
         Assert.Equal(2, recording.MessagesWritten);
         Assert.Equal(expected.Length, recording.BytesWritten);
@@ -41,8 +48,9 @@ public class PacketRecordingSessionTest
     }
 
     [Fact]
-    public async Task JsonLines_ContainsOneCompleteMessagePerLineAndEscapesNewlines()
+    public async Task Record_JsonLinesWithEmbeddedNewlines_PreservesCompleteMessagesAndEscapesNewlines()
     {
+        // Arrange
         var stream = new MemoryStream();
         await using var recording = new PacketRecordingSession(
             CreateFactory(),
@@ -50,6 +58,8 @@ public class PacketRecordingSessionTest
             stream
         );
         var message = new ExampleMessage1 { Value3 = "Привет\nworld\r\n\"quoted\"" };
+
+        // Act
         Record(recording, message);
         message.Value3 = "changed";
         recording.Record(
@@ -60,6 +70,8 @@ public class PacketRecordingSessionTest
             message
         );
         await recording.StopAsync();
+
+        // Assert
         var data = stream.ToArray();
         Assert.False(data.AsSpan().StartsWith(Encoding.UTF8.GetPreamble()));
         var text = Encoding.UTF8.GetString(data);
@@ -80,8 +92,9 @@ public class PacketRecordingSessionTest
     }
 
     [Fact]
-    public async Task Binary_UsesOneStatefulEncoderForEachRecording()
+    public async Task Record_BinaryMessagesAcrossSessions_UsesOneStatefulEncoderPerSession()
     {
+        // Arrange
         var created = 0;
         var factory = Protocol.Create(builder =>
         {
@@ -96,6 +109,9 @@ public class PacketRecordingSessionTest
             );
         });
         var stream = new MemoryStream();
+        var next = new MemoryStream();
+
+        // Act
         await using (
             var recording = new PacketRecordingSession(
                 factory,
@@ -107,29 +123,36 @@ public class PacketRecordingSessionTest
             Record(recording, new ExampleMessage1());
             Record(recording, new ExampleMessage2());
         }
-        Assert.Equal(new byte[] { 1, 2 }, stream.ToArray());
-        var next = new MemoryStream();
+
         await using (
             var recording = new PacketRecordingSession(factory, PacketRecordingFormat.Binary, next)
         )
         {
             Record(recording, new ExampleMessage1());
         }
+
+        // Assert
+        Assert.Equal(new byte[] { 1, 2 }, stream.ToArray());
         Assert.Equal(new byte[] { 1 }, next.ToArray());
         Assert.Equal(2, created);
     }
 
     [Fact]
-    public async Task DiskFailure_StopsRecordingAndExposesErrorWithoutThrowingIntoCapture()
+    public async Task Record_DiskWriteFails_StopsRecordingAndExposesError()
     {
+        // Arrange
         var stream = new FailingStream();
         await using var recording = new PacketRecordingSession(
             CreateFactory(),
             PacketRecordingFormat.Binary,
             stream
         );
+
+        // Act
         Record(recording, new ExampleMessage1());
         await recording.StopAsync();
+
+        // Assert
         Assert.IsType<IOException>(recording.Error);
         Assert.False(recording.IsRecording);
         Assert.Equal(0, recording.MessagesWritten);
@@ -137,47 +160,65 @@ public class PacketRecordingSessionTest
     }
 
     [Fact]
-    public async Task SlowDisk_BoundedQueueStopsInsteadOfSilentlyDroppingMessages()
+    public async Task Record_BlockedWriterOverflowsQueue_StopsRecordingAndDrainsAcceptedMessages()
     {
+        // Arrange
         var stream = new BlockedStream();
-        await using var recording = new PacketRecordingSession(
+        var recording = new PacketRecordingSession(
             CreateFactory(),
             PacketRecordingFormat.Binary,
             stream
         );
-        Record(recording, new ExampleMessage1());
-        await stream.Started.Task.WaitAsync(
-            TimeSpan.FromSeconds(10),
-            TestContext.Current.CancellationToken
-        );
+        Exception? recordingError;
+        bool isRecordingAfterOverflow;
+
+        // Act
         try
         {
+            Record(recording, new ExampleMessage1());
+            output.WriteLine("Waiting for the writer to start.");
+            await stream.Started.Task.WaitAsync(TestContext.Current.CancellationToken);
+            output.WriteLine("Writer started and is blocked on the release gate.");
+
             for (var i = 0; i < 4097; i++)
             {
                 Record(recording, new ExampleMessage1());
             }
-            Assert.IsType<IOException>(recording.Error);
-            Assert.False(recording.IsRecording);
+            recordingError = recording.Error;
+            isRecordingAfterOverflow = recording.IsRecording;
+            output.WriteLine("Queue overflow observed; starting cleanup.");
         }
         finally
         {
             stream.Release.TrySetResult();
+            output.WriteLine("Release gate signalled; waiting for the writer to stop.");
+            // Cleanup must still observe the writer after test cancellation.
+            await recording.StopAsync();
+            output.WriteLine("Writer stopped and stream disposal completed.");
         }
-        await recording.StopAsync();
+
+        // Assert
+        Assert.IsType<IOException>(recordingError);
+        Assert.False(isRecordingAfterOverflow);
         Assert.Equal(4097, recording.MessagesWritten);
     }
 
     [Fact]
-    public async Task ConcurrentMessages_ProduceCompleteJsonLinesWithoutInterleaving()
+    public async Task Record_ConcurrentMessages_ProducesCompleteJsonLinesWithoutInterleaving()
     {
+        // Arrange
         var stream = new MemoryStream();
         await using var recording = new PacketRecordingSession(
             CreateFactory(),
             PacketRecordingFormat.JsonLines,
             stream
         );
+
+        // Act
         Parallel.For(0, 100, value => Record(recording, new ExampleMessage1 { Value1 = value }));
         await recording.StopAsync();
+
+        // Assert
         var lines = Encoding
             .UTF8.GetString(stream.ToArray())
             .Split('\n', StringSplitOptions.RemoveEmptyEntries);
@@ -190,8 +231,9 @@ public class PacketRecordingSessionTest
     }
 
     [Fact]
-    public async Task SerializationFailure_StopsExplicitlyAndReleasesTheStream()
+    public async Task Record_SerializationFails_StopsRecordingAndReleasesStream()
     {
+        // Arrange
         var factory = Protocol.Create(builder =>
         {
             builder.Protocols.RegisterExampleProtocol();
@@ -203,8 +245,12 @@ public class PacketRecordingSessionTest
             PacketRecordingFormat.Binary,
             stream
         );
+
+        // Act
         Record(recording, new ExampleMessage1());
         await recording.StopAsync();
+
+        // Assert
         Assert.IsType<InvalidDataException>(recording.Error);
         Assert.Empty(stream.ToArray());
         Assert.False(recording.IsRecording);

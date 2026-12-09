@@ -10,11 +10,12 @@ using Xunit;
 
 namespace Asv.Avalonia.Test;
 
-public class PacketCaptureServiceTest
+public class PacketCaptureServiceTest(ITestOutputHelper output)
 {
     [Fact]
-    public void Capture_IdentifiesDeviceAndCopiesVisitorValues()
+    public void Capture_MessageMutatedAfterReception_IdentifiesDeviceAndPreservesFieldValues()
     {
+        // Arrange
         using var fixture = new Fixture();
         var device = new TestDeviceId("device-1");
         var calls = 0;
@@ -26,12 +27,15 @@ public class PacketCaptureServiceTest
         using var capture = fixture.CreateCapture();
         var message = new ExampleMessage1 { Value1 = 2, Value3 = "before" };
 
+        // Act
         fixture.Rx.OnNext(message);
         message.Value1 = 3;
         message.Value3 = "after";
         fixture.Tx.OnNext(message);
 
         var state = capture.Read();
+
+        // Assert
         Assert.Equal(2, state.Packets.Count);
         Assert.Equal(2, calls);
         var rx = state.Packets[0];
@@ -64,77 +68,110 @@ public class PacketCaptureServiceTest
     [Fact]
     public void Capture_UnknownDeviceAndOverflow_PreservesNewestPackets()
     {
+        // Arrange
         using var fixture = new Fixture();
         using var capture = fixture.CreateCapture(2);
+
+        // Act
         for (var i = 0; i < 3; i++)
         {
             fixture.Rx.OnNext(new ExampleMessage1 { Value1 = i });
         }
 
-        var state = capture.Read();
-        Assert.Equal(new long[] { 2, 3 }, state.Packets.Select(x => x.Sequence));
-        Assert.All(state.Packets, x => Assert.Null(x.Key.DeviceId));
-        Assert.Equal(1, state.Evicted);
+        var stateAfterOverflow = capture.Read();
         capture.Clear();
-        Assert.Empty(capture.Read().Packets);
-        Assert.Equal(0, capture.Read().Evicted);
+        var stateAfterClear = capture.Read();
         fixture.Rx.OnNext(new ExampleMessage1());
-        Assert.Equal(4, Assert.Single(capture.Read().Packets).Sequence);
+        var stateAfterNextMessage = capture.Read();
+
+        // Assert
+        Assert.Equal(new long[] { 2, 3 }, stateAfterOverflow.Packets.Select(x => x.Sequence));
+        Assert.All(stateAfterOverflow.Packets, x => Assert.Null(x.Key.DeviceId));
+        Assert.Equal(1, stateAfterOverflow.Evicted);
+        Assert.Empty(stateAfterClear.Packets);
+        Assert.Equal(0, stateAfterClear.Evicted);
+        Assert.Equal(4, Assert.Single(stateAfterNextMessage.Packets).Sequence);
     }
 
     [Fact]
     public void Capture_EndpointRemovedAndReadded_DoesNotDuplicateSubscriptions()
     {
+        // Arrange
         using var fixture = new Fixture();
         using var capture = fixture.CreateCapture();
+
+        // Act
         fixture.EndpointAdded.OnNext(fixture.Endpoint);
         fixture.Rx.OnNext(new ExampleMessage1());
-        Assert.Single(capture.Read().Packets);
+        var stateAfterDuplicateAdd = capture.Read();
 
         fixture.EndpointRemoved.OnNext(fixture.Endpoint);
         fixture.Rx.OnNext(new ExampleMessage1());
-        Assert.Single(capture.Read().Packets);
-        Assert.Empty(capture.Read().Sources);
+        var stateAfterRemoval = capture.Read();
 
         fixture.EndpointAdded.OnNext(fixture.Endpoint);
         fixture.Rx.OnNext(new ExampleMessage1());
-        Assert.Equal(2, capture.Read().Packets.Count);
+        var stateAfterReadd = capture.Read();
+
         capture.Dispose();
         fixture.Rx.OnNext(new ExampleMessage1());
-        Assert.Empty(capture.Read().Packets);
+        var stateAfterDispose = capture.Read();
+
+        // Assert
+        Assert.Single(stateAfterDuplicateAdd.Packets);
+        Assert.Single(stateAfterRemoval.Packets);
+        Assert.Empty(stateAfterRemoval.Sources);
+        Assert.Equal(2, stateAfterReadd.Packets.Count);
+        Assert.Empty(stateAfterDispose.Packets);
     }
 
     [Fact]
     public void Capture_IdentificationFailure_RetainsUnknownPacketAndContinues()
     {
+        // Arrange
         using var fixture = new Fixture();
         fixture.Identify = _ => throw new InvalidOperationException("identity failure");
         using var capture = fixture.CreateCapture();
+
+        // Act
         fixture.Rx.OnNext(new ExampleMessage1());
-        var state = capture.Read();
-        Assert.Null(Assert.Single(state.Packets).Key.DeviceId);
-        Assert.Equal("identity failure", state.Packets[0].InspectionError);
-        Assert.Equal(1, state.Errors);
+        var stateAfterFirstMessage = capture.Read();
         fixture.Rx.OnNext(new ExampleMessage1());
-        Assert.Equal(2, capture.Read().Packets.Count);
+        var stateAfterSecondMessage = capture.Read();
+
+        // Assert
+        Assert.Null(Assert.Single(stateAfterFirstMessage.Packets).Key.DeviceId);
+        Assert.Equal("identity failure", stateAfterFirstMessage.Packets[0].InspectionError);
+        Assert.Equal(1, stateAfterFirstMessage.Errors);
+        Assert.Equal(2, stateAfterSecondMessage.Packets.Count);
     }
 
     [Fact]
     public void Capture_ByteLimit_DropsOversizedPacket()
     {
+        // Arrange
         using var fixture = new Fixture();
         using var capture = fixture.CreateCapture(bytes: 1024);
+
+        // Act
         fixture.Rx.OnNext(new ExampleMessage1 { Value3 = new string('x', 4000) });
+
+        // Assert
         Assert.Empty(capture.Read().Packets);
         Assert.Equal(1, capture.Read().Evicted);
     }
 
     [Fact]
-    public void Read_UsesCompactNamesAndDescriptionsWithoutChangingIds()
+    public void Read_DiscoveredSources_ReturnsNamesAndDescriptionsWithOriginalIds()
     {
+        // Arrange
         using var fixture = new Fixture();
         using var capture = fixture.CreateCapture();
+
+        // Act
         var state = capture.Read();
+
+        // Assert
         var port = Assert.Single(state.Ports);
         Assert.Equal("port", port.Id);
         Assert.Equal(fixture.PortDisplayName, port.DisplayName);
@@ -149,14 +186,20 @@ public class PacketCaptureServiceTest
     }
 
     [Fact]
-    public void Capture_RemovedSourceRetainsPresentationInHistory()
+    public void Capture_SourceRemoved_RetainsPresentationInHistory()
     {
+        // Arrange
         using var fixture = new Fixture();
         using var capture = fixture.CreateCapture();
         fixture.Rx.OnNext(new ExampleMessage1());
+
+        // Act
         fixture.EndpointRemoved.OnNext(fixture.Endpoint);
         fixture.PortRemoved.OnNext(fixture.Port);
+
         var state = capture.Read();
+
+        // Assert
         Assert.Empty(state.Sources);
         Assert.Empty(state.Ports);
         var packet = Assert.Single(state.Packets);
@@ -169,16 +212,21 @@ public class PacketCaptureServiceTest
     }
 
     [Fact]
-    public void Read_ReflectsRenamingWhilePacketMetadataRemainsImmutable()
+    public void Read_SourcesRenamed_UpdatesPresentationAndPreservesPacketMetadata()
     {
+        // Arrange
         using var fixture = new Fixture();
         using var capture = fixture.CreateCapture();
         fixture.Rx.OnNext(new ExampleMessage1());
+
+        // Act
         fixture.PortDisplayName = "Renamed port";
         fixture.PortDescription = "Updated port details";
         fixture.EndpointDisplayName = "Renamed endpoint";
         fixture.EndpointDescription = "Updated endpoint details";
         var state = capture.Read();
+
+        // Assert
         Assert.Equal("Renamed port", Assert.Single(state.Ports).DisplayName);
         var source = Assert.Single(state.Sources);
         Assert.Equal("Renamed port", source.PortName);
@@ -193,19 +241,25 @@ public class PacketCaptureServiceTest
     }
 
     [Fact]
-    public void Capture_UnknownSourcesRemainSeparateAndDiscoveryKeepsTheSameGroup()
+    public void Capture_UnknownSourceLaterIdentified_PreservesSeparateSourceGroups()
     {
+        // Arrange
         using var fixture = new Fixture();
         fixture.SourceAddress = message => new DeviceAddress(
             "example",
             ((ExampleMessageBase)message).SenderId.ToString()
         );
         using var capture = fixture.CreateCapture();
+
+        // Act
         fixture.Rx.OnNext(new ExampleMessage1 { SenderId = 1 });
         fixture.Rx.OnNext(new ExampleMessage1 { SenderId = 2 });
         fixture.Identify = _ => new TestDeviceId("device-1");
         fixture.Rx.OnNext(new ExampleMessage1 { SenderId = 1 });
+
         var packets = capture.Read().Packets;
+
+        // Assert
         Assert.Equal("example/1", packets[0].Device);
         Assert.Null(packets[0].Key.DeviceId);
         Assert.NotNull(packets[2].Key.DeviceId);
@@ -216,13 +270,19 @@ public class PacketCaptureServiceTest
     }
 
     [Fact]
-    public void Capture_SourceExtractionFailureRetainsFieldsAndReportsError()
+    public void Capture_SourceExtractionFails_RetainsFieldsAndReportsError()
     {
+        // Arrange
         using var fixture = new Fixture();
         fixture.SourceAddress = _ => throw new InvalidOperationException("source failure");
         using var capture = fixture.CreateCapture();
+
+        // Act
         fixture.Rx.OnNext(new ExampleMessage1());
+
         var state = capture.Read();
+
+        // Assert
         var packet = Assert.Single(state.Packets);
         Assert.Null(packet.Key.SourceAddress);
         Assert.NotEmpty(packet.Fields);
@@ -231,8 +291,9 @@ public class PacketCaptureServiceTest
     }
 
     [Fact]
-    public async Task Recording_CapturesOnlyNewMessagesAndIgnoresHistoryEvictionAndClear()
+    public async Task Recording_HistoryEvictedAndCleared_CapturesOnlyMessagesReceivedWhileAttached()
     {
+        // Arrange
         using var fixture = new Fixture();
         using var capture = fixture.CreateCapture(1);
         fixture.Rx.OnNext(new ExampleMessage1 { Value1 = 99 });
@@ -247,6 +308,8 @@ public class PacketCaptureServiceTest
         var first = new ExampleMessage1 { Value1 = 1 };
         var second = new ExampleMessage1 { Value1 = 2 };
         var third = new ExampleMessage1 { Value1 = 3 };
+
+        // Act
         fixture.Rx.OnNext(first);
         fixture.Tx.OnNext(second);
         capture.Clear();
@@ -254,6 +317,8 @@ public class PacketCaptureServiceTest
         capture.DetachRecording(recording);
         await recording.StopAsync();
         fixture.Rx.OnNext(new ExampleMessage1 { Value1 = 100 });
+
+        // Assert
         Assert.Equal(
             first.Serialize().Concat(second.Serialize()).Concat(third.Serialize()),
             stream.ToArray()
@@ -263,8 +328,9 @@ public class PacketCaptureServiceTest
     }
 
     [Fact]
-    public async Task Recording_CaptureDisposalFinishesAndClosesTheFile()
+    public async Task DisposeAsync_RecordingAttached_DrainsMessagesAndClosesStream()
     {
+        // Arrange
         using var fixture = new Fixture();
         using var capture = fixture.CreateCapture();
         var stream = new MemoryStream();
@@ -273,38 +339,55 @@ public class PacketCaptureServiceTest
         capture.AttachRecording(recording);
         var message = new ExampleMessage1 { Value1 = 1 };
         fixture.Rx.OnNext(message);
+
+        // Act
         await capture.DisposeAsync();
+
+        // Assert
         Assert.False(recording.IsRecording);
         Assert.Equal(message.Serialize(), stream.ToArray());
         Assert.False(stream.CanWrite);
     }
 
     [Fact]
-    public async Task Recording_ShutdownDrainsAsynchronouslyWithoutBlockingDispose()
+    public async Task Dispose_RecordingWriterBlocked_ReturnsBeforeAsyncDisposalDrainsWriter()
     {
+        // Arrange
         using var fixture = new Fixture();
         using var capture = fixture.CreateCapture();
         var stream = new GatedRecordingStream();
         var factory = Protocol.Create(builder => builder.Protocols.RegisterExampleProtocol());
         var recording = new PacketRecordingSession(factory, PacketRecordingFormat.Binary, stream);
         capture.AttachRecording(recording);
-        fixture.Rx.OnNext(new ExampleMessage1());
-        await stream.Started.Task.WaitAsync(
-            TimeSpan.FromSeconds(10),
-            TestContext.Current.CancellationToken
-        );
+        bool isRecordingAfterDispose;
+        bool isAsyncDisposeCompletedWhileWriterBlocked;
+
+        // Act
         try
         {
-            await Task.Run(capture.Dispose, TestContext.Current.CancellationToken)
-                .WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
-            Assert.False(recording.IsRecording);
-            Assert.False(capture.DisposeAsync().IsCompleted);
+            fixture.Rx.OnNext(new ExampleMessage1());
+            output.WriteLine("Waiting for the writer to start.");
+            await stream.Started.Task.WaitAsync(TestContext.Current.CancellationToken);
+            output.WriteLine("Writer started and is blocked on the release gate.");
+
+            output.WriteLine("Waiting for synchronous disposal while the writer is blocked.");
+            await Task.Run(capture.Dispose, TestContext.Current.CancellationToken);
+            output.WriteLine("Synchronous disposal returned while the writer is blocked.");
+            isRecordingAfterDispose = recording.IsRecording;
+            isAsyncDisposeCompletedWhileWriterBlocked = capture.DisposeAsync().IsCompleted;
         }
         finally
         {
             stream.Release.TrySetResult();
+            output.WriteLine("Release gate signalled; waiting for disposal to finish.");
+            // Cleanup must still observe the writer after test cancellation.
+            await capture.DisposeAsync();
+            output.WriteLine("Asynchronous disposal completed and the stream is closed.");
         }
-        await capture.DisposeAsync();
+
+        // Assert
+        Assert.False(isRecordingAfterDispose);
+        Assert.False(isAsyncDisposeCompletedWhileWriterBlocked);
         Assert.Equal(1, recording.MessagesWritten);
         Assert.False(stream.CanWrite);
     }
