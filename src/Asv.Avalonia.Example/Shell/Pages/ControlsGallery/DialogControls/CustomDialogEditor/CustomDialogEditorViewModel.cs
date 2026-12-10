@@ -16,14 +16,9 @@ public sealed class CustomDialogEditorViewModel : ViewModel
     private readonly ILoggerFactory _loggerFactory;
     private readonly ILogger _logger;
     private readonly Subject<Unit> _changed;
-    private DialogSizeMode _sizeMode = DialogSizeMode.Compact;
 
     public CustomDialogEditorViewModel()
-        : this(
-            NullDialogService.Instance,
-            NullLoggerFactory.Instance,
-            Observable.Return(DialogSizeMode.Compact)
-        )
+        : this(NullDialogService.Instance, NullLoggerFactory.Instance)
     {
         DesignTime.ThrowIfNotDesignMode();
         Restore(
@@ -38,11 +33,7 @@ public sealed class CustomDialogEditorViewModel : ViewModel
         );
     }
 
-    public CustomDialogEditorViewModel(
-        IDialogService dialogService,
-        ILoggerFactory loggerFactory,
-        Observable<DialogSizeMode> sizeMode
-    )
+    public CustomDialogEditorViewModel(IDialogService dialogService, ILoggerFactory loggerFactory)
         : base("custom-dialog-editor")
     {
         _dialogService = dialogService;
@@ -50,6 +41,7 @@ public sealed class CustomDialogEditorViewModel : ViewModel
         _logger = loggerFactory.CreateLogger<CustomDialogEditorViewModel>();
         _changed = new Subject<Unit>().DisposeItWith(Disposable);
         Title = CreateString("custom-dialog-title", RS.DialogControlsPageView_ContentDialog_Title);
+        SizeMode = CreateEnum("custom-dialog-size-mode", DialogSizeMode.Compact);
         IsImageContent = CreateBool("is-custom-dialog-image-content", false);
         Message = CreateString(
             "custom-dialog-message",
@@ -66,18 +58,11 @@ public sealed class CustomDialogEditorViewModel : ViewModel
             RS.DialogControlsPageView_ContentDialog_Content
         );
         IsSecondaryButtonEnabled = CreateBool("is-custom-dialog-secondary-button-enabled", true);
-        var result = new ReactiveProperty<ContentDialogMiniResult>(
-            ContentDialogMiniResult.Unset
-        ).DisposeItWith(Disposable);
-        result.Skip(1).Subscribe(_ => _changed.OnNext(Unit.Default)).DisposeItWith(Disposable);
-        Result = new HistoricalEnumProperty<ContentDialogMiniResult>("custom-dialog-result", result)
-            .SetRoutableParent(this)
-            .DisposeItWith(Disposable);
+        Result = CreateEnum("custom-dialog-result", ContentDialogMiniResult.Unset);
         TextEditor = new CustomDialogTextEditorViewModel(0)
             .SetRoutableParent(this)
             .DisposeItWith(Disposable);
         TextEditor.Changed.Subscribe(_ => _changed.OnNext(Unit.Default)).DisposeItWith(Disposable);
-        sizeMode.Subscribe(value => _sizeMode = value).DisposeItWith(Disposable);
         ShowCommand = new ReactiveCommand(OpenAsync, AwaitOperation.Drop).DisposeItWith(Disposable);
         SelectImageCommand = new ReactiveCommand(
             SelectImageAsync,
@@ -90,6 +75,7 @@ public sealed class CustomDialogEditorViewModel : ViewModel
     }
 
     public HistoricalStringProperty Title { get; }
+    public HistoricalEnumProperty<DialogSizeMode> SizeMode { get; }
     public HistoricalBoolProperty IsImageContent { get; }
     public HistoricalStringProperty Message { get; }
     public HistoricalStringProperty ImagePath { get; }
@@ -122,10 +108,21 @@ public sealed class CustomDialogEditorViewModel : ViewModel
             .DisposeItWith(Disposable);
     }
 
+    private HistoricalEnumProperty<TEnum> CreateEnum<TEnum>(string id, TEnum value)
+        where TEnum : struct, Enum
+    {
+        var source = new ReactiveProperty<TEnum>(value).DisposeItWith(Disposable);
+        source.Skip(1).Subscribe(_ => _changed.OnNext(Unit.Default)).DisposeItWith(Disposable);
+        return new HistoricalEnumProperty<TEnum>(id, source)
+            .SetRoutableParent(this)
+            .DisposeItWith(Disposable);
+    }
+
     public CustomDialogEditorConfig Capture() =>
         new()
         {
             Title = Title.ViewValue.Value ?? string.Empty,
+            SizeMode = SizeMode.ModelValue.Value,
             IsImageContent = IsImageContent.ViewValue.Value,
             Message = Message.ViewValue.Value ?? string.Empty,
             ImagePath = ImagePath.ViewValue.Value,
@@ -140,6 +137,7 @@ public sealed class CustomDialogEditorViewModel : ViewModel
     public void Restore(CustomDialogEditorConfig config)
     {
         Title.ModelValue.Value = config.Title;
+        SizeMode.ModelValue.Value = config.SizeMode;
         IsImageContent.ModelValue.Value = config.IsImageContent;
         Message.ModelValue.Value = config.Message;
         ImagePath.ModelValue.Value = config.ImagePath;
@@ -221,7 +219,7 @@ public sealed class CustomDialogEditorViewModel : ViewModel
                         ? new CustomDialogTextContentView { DataContext = content }
                         : new DialogItemImageView { DataContext = content }
             ),
-            SizeMode = _sizeMode,
+            SizeMode = SizeMode.ViewValue.Value,
             Title = Title.ViewValue.Value ?? string.Empty,
             PrimaryButtonText = PrimaryButtonText.ViewValue.Value ?? string.Empty,
             SecondaryButtonText = SecondaryButtonText.ViewValue.Value ?? string.Empty,
@@ -255,6 +253,7 @@ public sealed class CustomDialogEditorViewModel : ViewModel
     public override IEnumerable<IViewModel> GetChildren()
     {
         yield return Title;
+        yield return SizeMode;
         yield return IsImageContent;
         yield return Message;
         yield return ImagePath;

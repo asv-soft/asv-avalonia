@@ -18,13 +18,12 @@ public sealed class CustomDialogEditorTest
     public void Modal_UsesExplicitTemplateAndCurrentSizeAndValidation()
     {
         // Arrange
-        using var size = new ReactiveProperty<DialogSizeMode>(DialogSizeMode.Compact);
         using var editor = new CustomDialogEditorViewModel(
             NullDialogService.Instance,
-            NullLoggerFactory.Instance,
-            size
+            NullLoggerFactory.Instance
         );
-        size.Value = Enum.GetValues<DialogSizeMode>().First(x => x != DialogSizeMode.Compact);
+        var sizeMode = Enum.GetValues<DialogSizeMode>().First(x => x != DialogSizeMode.Compact);
+        editor.SizeMode.ViewValue.Value = sizeMode;
         using var model = new CustomDialogTextContentViewModel(
             "message",
             new() { IsEnabled = true, IsRequired = true }
@@ -39,7 +38,7 @@ public sealed class CustomDialogEditorTest
         Assert.Same(model, dialog.Content);
         var view = Assert.IsType<CustomDialogTextContentView>(dialog.ContentTemplate!.Build(model));
         Assert.Same(model, view.DataContext);
-        Assert.Equal(size.Value, dialog.SizeMode);
+        Assert.Equal(sizeMode, dialog.SizeMode);
         Assert.False(dialog.IsPrimaryButtonEnabled);
         model.Text.Nested!.Value.Value = "valid";
         Assert.True(dialog.IsPrimaryButtonEnabled);
@@ -58,11 +57,9 @@ public sealed class CustomDialogEditorTest
     public void EditorView_UsesLocalBindingsWithoutRegistration()
     {
         // Arrange
-        using var size = new ReactiveProperty<DialogSizeMode>(DialogSizeMode.Compact);
         using var editor = new CustomDialogEditorViewModel(
             NullDialogService.Instance,
-            NullLoggerFactory.Instance,
-            size
+            NullLoggerFactory.Instance
         );
         var theme = new FluentTheme();
         global::Avalonia.Application.Current!.Styles.Add(theme);
@@ -84,6 +81,19 @@ public sealed class CustomDialogEditorTest
             );
             Assert.True(button.IsEffectivelyVisible);
             Assert.IsAssignableFrom<BaseExampleBlock>(view);
+            var sizeModeSelector = Assert.Single(view.GetVisualDescendants().OfType<ListBox>());
+            Assert.Equal(
+                SelectionMode.Single | SelectionMode.AlwaysSelected,
+                sizeModeSelector.SelectionMode
+            );
+            Assert.Equal(3, sizeModeSelector.GetVisualDescendants().OfType<ListBoxItem>().Count());
+            Assert.Equal(DialogSizeMode.Compact, sizeModeSelector.SelectedItem);
+            sizeModeSelector.SelectedItem = DialogSizeMode.Expanded;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(DialogSizeMode.Expanded, editor.SizeMode.ViewValue.Value);
+            editor.SizeMode.ViewValue.Value = DialogSizeMode.Wide;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(DialogSizeMode.Wide, sizeModeSelector.SelectedItem);
             var tabs = Assert.Single(view.GetVisualDescendants().OfType<TabControl>());
             Assert.False(editor.IsImageContent.ViewValue.Value);
             Assert.Equal(0, tabs.SelectedIndex);
@@ -107,14 +117,35 @@ public sealed class CustomDialogEditorTest
     }
 
     [AvaloniaFact]
+    public async Task Capture_SizeModeChangedAndUndoneAndRedone_ReturnsCurrentSizeMode()
+    {
+        // Arrange
+        using var editor = new CustomDialogEditorViewModel(
+            NullDialogService.Instance,
+            NullLoggerFactory.Instance
+        );
+        using var history = new UndoHistory<IViewModel>(editor, new InMemoryUndoHistoryStore());
+        var snapshots = new List<DialogSizeMode>();
+        using var subscription = editor.Changed.Subscribe(_ =>
+            snapshots.Add(editor.Capture().SizeMode)
+        );
+
+        // Act
+        editor.SizeMode.ViewValue.Value = DialogSizeMode.Wide;
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal([DialogSizeMode.Wide, DialogSizeMode.Compact, DialogSizeMode.Wide], snapshots);
+    }
+
+    [AvaloniaFact]
     public async Task Editor_RestoreAndUndoRetainNestedOwnership()
     {
         // Arrange
-        using var size = new ReactiveProperty<DialogSizeMode>(DialogSizeMode.Compact);
         using var editor = new CustomDialogEditorViewModel(
             NullDialogService.Instance,
-            NullLoggerFactory.Instance,
-            size
+            NullLoggerFactory.Instance
         );
         var publications = 0;
         using var subscription = editor.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
@@ -124,6 +155,7 @@ public sealed class CustomDialogEditorTest
             new CustomDialogEditorConfig
             {
                 Title = "saved",
+                SizeMode = DialogSizeMode.Expanded,
                 Message = "message",
                 IsImageContent = true,
                 ImagePath = "image.png",
@@ -138,8 +170,14 @@ public sealed class CustomDialogEditorTest
         using var history = new UndoHistory<IViewModel>(editor, new InMemoryUndoHistoryStore());
         var snapshot = editor.Capture();
         Assert.Equal("saved", snapshot.Title);
+        Assert.Equal(DialogSizeMode.Expanded, snapshot.SizeMode);
         Assert.Equal("image.png", snapshot.ImagePath);
         Assert.Equal("child", snapshot.Text!.Child!.Value);
+        editor.SizeMode.ViewValue.Value = DialogSizeMode.Wide;
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(DialogSizeMode.Expanded, editor.SizeMode.ViewValue.Value);
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(DialogSizeMode.Wide, editor.SizeMode.ViewValue.Value);
         editor.TextEditor.Child!.Value.Value = "changed";
         await history.UndoAsync(TestContext.Current.CancellationToken);
         Assert.Equal("child", editor.TextEditor.Child.Value.Value);

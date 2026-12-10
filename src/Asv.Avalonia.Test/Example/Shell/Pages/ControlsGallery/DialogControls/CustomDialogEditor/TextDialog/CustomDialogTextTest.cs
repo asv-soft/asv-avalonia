@@ -253,7 +253,14 @@ public sealed class CustomDialogTextUiTest
         {
             galleryWindow.Show();
             Dispatcher.UIThread.RunJobs();
-            Assert.Single(galleryView.GetVisualDescendants().OfType<CustomDialogEditorView>());
+            var editorView = Assert.Single(
+                galleryView.GetVisualDescendants().OfType<CustomDialogEditorView>()
+            );
+            Assert.Empty(galleryView.GetVisualDescendants().OfType<ComboBox>());
+            var sizeModeSelector = Assert.Single(
+                galleryView.GetVisualDescendants().OfType<ListBox>()
+            );
+            Assert.Contains(sizeModeSelector, editorView.GetVisualDescendants().OfType<ListBox>());
         }
         finally
         {

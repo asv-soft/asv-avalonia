@@ -96,11 +96,7 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
 
         #region Custom dialog properties
 
-        CustomDialogEditor = new CustomDialogEditorViewModel(
-            dialogService,
-            loggerFactory,
-            SelectedSizeMode
-        )
+        CustomDialogEditor = new CustomDialogEditorViewModel(dialogService, loggerFactory)
             .SetRoutableParent(this)
             .DisposeItWith(Disposable);
 
@@ -210,7 +206,6 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
         CustomDialogEditor
             .Changed.Subscribe(_ => _layoutChanged.OnNext(Unit.Default))
             .DisposeItWith(Disposable);
-        SelectedSizeMode.DisposeItWith(Disposable);
         MarkdownDetailsResult.DisposeItWith(Disposable);
         UnsavedChangesResult.DisposeItWith(Disposable);
         EditApiKeyResult.DisposeItWith(Disposable);
@@ -221,8 +216,7 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
                 var result = await _dialogService.ShowMarkdownDetailsDialogAsync(
                     RS.DialogControlsPageView_ContentDialog_Title,
                     text,
-                    text,
-                    sizeMode: SelectedSizeMode.Value
+                    text
                 );
                 cancel.ThrowIfCancellationRequested();
                 MarkdownDetailsResult.Value = result.ToString();
@@ -234,8 +228,7 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
             {
                 var result = await _dialogService.ShowUnsavedChangesDialogAsync(
                     RS.DialogControlsPageViewModel_SavePrefab_Title,
-                    [new Restriction(this, RS.DialogControlsPageViewModel_SavePrefab_Message)],
-                    sizeMode: SelectedSizeMode.Value
+                    [new Restriction(this, RS.DialogControlsPageViewModel_SavePrefab_Message)]
                 );
                 cancel.ThrowIfCancellationRequested();
                 UnsavedChangesResult.Value = result.ToString();
@@ -245,10 +238,7 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
         ShowEditApiKeyCommand = new ReactiveCommand(
             async (_, cancel) =>
             {
-                var result = await _dialogService.ShowEditApiKeyDialogAsync(
-                    EditApiKeyResult.Value,
-                    sizeMode: SelectedSizeMode.Value
-                );
+                var result = await _dialogService.ShowEditApiKeyDialogAsync(EditApiKeyResult.Value);
                 cancel.ThrowIfCancellationRequested();
                 EditApiKeyResult.Value = result;
             },
@@ -322,10 +312,6 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
             .Register(nameof(DialogControlsPageViewModel), LoadLayout, SaveLayout, _layoutChanged)
             .DisposeItWith(Disposable);
     }
-
-    public IReadOnlyList<DialogSizeMode> SizeModes { get; } = Enum.GetValues<DialogSizeMode>();
-    public BindableReactiveProperty<DialogSizeMode> SelectedSizeMode { get; } =
-        new(DialogSizeMode.Compact);
 
     public CustomDialogEditorViewModel CustomDialogEditor { get; }
     public ReactiveCommand YesOrNoCommand { get; }
@@ -448,8 +434,7 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
     {
         var result = await _dialogService.ShowYesOrNoDialogAsync(
             title: RS.DialogControlsPageViewModel_YesOrNoPrefab_Title,
-            message: RS.DialogControlsPageViewModel_YesOrNoPrefab_Message,
-            sizeMode: SelectedSizeMode.Value
+            message: RS.DialogControlsPageViewModel_YesOrNoPrefab_Message
         );
 
         YesOrNoDialogResult.ViewValue.Value = result switch
@@ -468,8 +453,7 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
     {
         var result = await _dialogService.ShowSaveCancelDialogAsync(
             title: RS.DialogControlsPageViewModel_SavePrefab_Title,
-            message: RS.DialogControlsPageViewModel_SavePrefab_Message,
-            sizeMode: SelectedSizeMode.Value
+            message: RS.DialogControlsPageViewModel_SavePrefab_Message
         );
 
         SaveCancelDialogResult.ViewValue.Value = result
@@ -485,8 +469,7 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
     {
         var rawResult = await _dialogService.ShowInputDialogAsync(
             title: RS.DialogControlsPageViewModel_InputPrefab_Title,
-            message: RS.DialogControlsPageViewModel_InputPrefab_Message,
-            sizeMode: SelectedSizeMode.Value
+            message: RS.DialogControlsPageViewModel_InputPrefab_Message
         );
         var result = rawResult ?? $"({RS.DialogControlsPageViewModel_CancelResult})";
 
@@ -501,8 +484,7 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
     {
         var result = await _dialogService.ShowHotKeyCaptureDialogAsync(
             title: RS.DialogControlsPageViewModel_HotKeyCapturePrefab_Title,
-            message: RS.DialogControlsPageViewModel_HotKeyCapturePrefab_Message,
-            sizeMode: SelectedSizeMode.Value
+            message: RS.DialogControlsPageViewModel_HotKeyCapturePrefab_Message
         );
 
         ShowHotKeyCaptureDialogResult.ViewValue.Value = result?.ToString();
@@ -518,8 +500,7 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
     private async ValueTask ShowGeoPointDialog(Unit unit, CancellationToken cancellationToken)
     {
         var rawResult = await _dialogService.ShowGeoPointDialogAsync(
-            initialLocation: GeoPointDialogResult.ModelValue.CurrentValue,
-            sizeMode: SelectedSizeMode.Value
+            initialLocation: GeoPointDialogResult.ModelValue.CurrentValue
         );
 
         if (rawResult is not null)

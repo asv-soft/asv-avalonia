@@ -23,15 +23,6 @@
             Description="{x:Static example:RS.DialogControlsPageView_Description}"
         />
 
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,12">
-            <TextBlock Text="SizeMode" VerticalAlignment="Center" />
-            <ComboBox
-                MinWidth="160"
-                ItemsSource="{Binding SizeModes}"
-                SelectedItem="{Binding SelectedSizeMode.Value, Mode=TwoWay}"
-            />
-        </StackPanel>
-
         <ScrollViewer
             VerticalScrollBarVisibility="Auto"
             x:Name="MainScrollViewer"

@@ -876,6 +876,7 @@
   <data name="HeaderExample_DisplayName" xml:space="preserve"><value>Демо-пользователь</value></data>
   <data name="HeaderExample_Description" xml:space="preserve"><value>Пример карточки пользователя. Плагин может добавить здесь вход в систему и действия с аккаунтом.</value></data>
     <data name="CustomDialog_Required" xml:space="preserve"><value>Обязательное поле</value></data>
+    <data name="CustomDialog_SizeMode" xml:space="preserve"><value>Режим размера</value></data>
     <data name="CustomDialog_EnableNestedText" xml:space="preserve"><value>Добавить редактируемый вложенный текст</value></data>
     <data name="CustomDialog_NestedOn" xml:space="preserve"><value>Включено</value></data>
     <data name="CustomDialog_NestedOff" xml:space="preserve"><value>Выключено</value></data>
