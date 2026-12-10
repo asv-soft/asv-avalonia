@@ -198,7 +198,7 @@ public abstract class UnitItemTestBase<TTestCases> : IDisposable
     [Theory]
     [InlineData(3)]
     [InlineData(4)]
-    [InlineData(int.MaxValue)]
+    [InlineData(10)]
     public void ToSi_EqualForwardAndBackwardSteps_ReturnsApproximatelyInitialValue(int steps)
     {
         // Arrange

@@ -216,7 +216,7 @@ public class ViewLayoutWorkspaceTest
     }
 
     [AvaloniaFact]
-    public void Load_ExplicitReload_DoesNotSavePartialSnapshots()
+    public async Task Load_ExplicitReload_DoesNotSavePartialSnapshots()
     {
         // Arrange
         using var model = new LayoutViewModel();
@@ -230,7 +230,7 @@ public class ViewLayoutWorkspaceTest
         );
 
         // Act
-        model.Layout.LoadAllAsync().GetAwaiter().GetResult();
+        await model.Layout.LoadAllAsync(TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(0, store.SaveCount);
@@ -242,7 +242,7 @@ public class ViewLayoutWorkspaceTest
     }
 
     [AvaloniaFact]
-    public void Load_MeasuredPanel_RestoresNewWidthsWhenClosingPanes()
+    public async Task Load_MeasuredPanel_RestoresNewWidthsWhenClosingPanes()
     {
         // Arrange
         using var model = new LayoutViewModel();
@@ -269,20 +269,29 @@ public class ViewLayoutWorkspaceTest
             """{"LeftWidth":290,"RightWidth":330,"IsLeftPaneOpen":false,"IsRightPaneOpen":false}"""
         );
 
-        // Act & Assert
-        model.Layout.LoadAllAsync().GetAwaiter().GetResult();
+        // Act
+        await model.Layout.LoadAllAsync(TestContext.Current.CancellationToken);
         Layout();
-        Assert.Equal(0, store.SaveCount);
-        Assert.False(panel.IsLeftPaneOpen);
-        Assert.False(panel.IsRightPaneOpen);
-        Assert.Equal(new GridLength(290), panel.LeftWidth);
-        Assert.Equal(new GridLength(330), panel.RightWidth);
+        var restoredState = (
+            store.SaveCount,
+            panel.IsLeftPaneOpen,
+            panel.IsRightPaneOpen,
+            panel.LeftWidth,
+            panel.RightWidth
+        );
 
         panel.IsLeftPaneOpen = true;
         panel.IsRightPaneOpen = true;
         Layout();
 
         var grid = panel.GetVisualChildren().OfType<Grid>().Single();
+
+        // Assert
+        Assert.Equal(0, restoredState.SaveCount);
+        Assert.False(restoredState.IsLeftPaneOpen);
+        Assert.False(restoredState.IsRightPaneOpen);
+        Assert.Equal(new GridLength(290), restoredState.LeftWidth);
+        Assert.Equal(new GridLength(330), restoredState.RightWidth);
         Assert.Equal(290, grid.ColumnDefinitions[0].ActualWidth);
         Assert.Equal(330, grid.ColumnDefinitions[4].ActualWidth);
 
@@ -395,7 +404,7 @@ public class ViewLayoutWorkspaceTest
     }
 
     [AvaloniaFact]
-    public void Dispose_UnregistersAndStopsSavingWorkspaceChanges()
+    public async Task Dispose_WorkspaceRegistrationRemoved_StopsSavingChanges()
     {
         // Arrange
         using var model = new LayoutViewModel();
@@ -408,11 +417,12 @@ public class ViewLayoutWorkspaceTest
         // Act
         registration.Dispose();
         panel.IsLeftPaneOpen = false;
-        model.Layout.LoadAllAsync().GetAwaiter().GetResult();
+        await model.Layout.LoadAllAsync(TestContext.Current.CancellationToken);
+        var saveCount = store.SaveCount;
+        using var replacement = view.RegisterWorkspaceLayout("workspace", panel);
 
         // Assert
-        Assert.Equal(0, store.SaveCount);
-        using var replacement = view.RegisterWorkspaceLayout("workspace", panel);
+        Assert.Equal(0, saveCount);
     }
 
     private sealed class LayoutViewModel() : ViewModel("workspace-layout-test")

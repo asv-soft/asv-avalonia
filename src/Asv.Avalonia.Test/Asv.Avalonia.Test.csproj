@@ -6,6 +6,7 @@
         <PackageReference Include="AutoFixture.Xunit3" Version="4.19.0" />
         <PackageReference Include="DeepEqual" Version="5.1.0" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.6.0" />
+        <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.11.0" />
         <PackageReference Include="System.IO.Abstractions.TestingHelpers" Version="22.3.0" />
         <PackageReference Include="xunit.v3.mtp-off" Version="3.2.2" />
         <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4">

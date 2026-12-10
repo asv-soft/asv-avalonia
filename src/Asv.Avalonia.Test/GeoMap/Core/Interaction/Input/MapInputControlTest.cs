@@ -234,7 +234,7 @@ public class MapInputControlTest
     }
 
     [AvaloniaFact]
-    public void SettingsGesture_ConflictRollsBackSelection_AndResetClearsTheError()
+    public async Task SettingsGesture_ConflictingSelection_RollsBackAndClearsErrorAfterReset()
     {
         // Arrange
         using var service = new MapInputService();
@@ -244,29 +244,37 @@ public class MapInputControlTest
             item.Id.ToString() == MapGesturePreset.ShiftLeftDrag.ToString()
         );
 
-        // Act & Assert
-        property.SelectItem(conflicting).GetAwaiter().GetResult();
-        Assert.Same(original, property.SelectedItem.Value);
-        Assert.False(string.IsNullOrWhiteSpace(property.ErrorMessage));
-        Assert.Equal(MapGesturePreset.Wheel, service.Bindings.CurrentValue.Zoom);
-        Assert.Equal(MapGesturePreset.ShiftLeftDrag, service.Bindings.CurrentValue.SelectRectangle);
+        // Act
+        await property.SelectItem(conflicting, TestContext.Current.CancellationToken);
+        var selectionAfterConflict = property.SelectedItem.Value;
+        var errorAfterConflict = property.ErrorMessage;
+        var bindingsAfterConflict = service.Bindings.CurrentValue;
 
-        Assert.True(service.TryAssign(MapInputAction.Zoom, MapGesturePreset.AltLeftDrag, out _));
+        var assigned = service.TryAssign(MapInputAction.Zoom, MapGesturePreset.AltLeftDrag, out _);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(
-            MapGesturePreset.AltLeftDrag.ToString(),
-            property.SelectedItem.Value!.Id.ToString()
-        );
-        Assert.Null(property.ErrorMessage);
+        var selectionAfterAssignment = property.SelectedItem.Value;
+        var errorAfterAssignment = property.ErrorMessage;
 
         service.Reset();
         Dispatcher.UIThread.RunJobs();
+
+        // Assert
+        Assert.Same(original, selectionAfterConflict);
+        Assert.False(string.IsNullOrWhiteSpace(errorAfterConflict));
+        Assert.Equal(MapGesturePreset.Wheel, bindingsAfterConflict.Zoom);
+        Assert.Equal(MapGesturePreset.ShiftLeftDrag, bindingsAfterConflict.SelectRectangle);
+        Assert.True(assigned);
+        Assert.Equal(
+            MapGesturePreset.AltLeftDrag.ToString(),
+            selectionAfterAssignment!.Id.ToString()
+        );
+        Assert.Null(errorAfterAssignment);
         Assert.Same(original, property.SelectedItem.Value);
         Assert.Null(property.ErrorMessage);
     }
 
     [AvaloniaFact]
-    public void SettingsGesture_AppliesToOpenMap_AndAllowsShiftZoomAfterFreeingItsGesture()
+    public async Task SettingsGesture_ReassignedSelectionGesture_AllowsShiftZoomOnOpenMap()
     {
         // Arrange
         var mapService = new NullMapService();
@@ -278,21 +286,18 @@ public class MapInputControlTest
         using var zoom = new MapInputGestureProperty(MapInputAction.Zoom, mapService.Input);
 
         // Act
-        selection
-            .SelectItem(
-                selection.ItemsSource.Single(item =>
-                    item.Id.ToString() == MapGesturePreset.AltLeftDrag.ToString()
-                )
-            )
-            .GetAwaiter()
-            .GetResult();
-        zoom.SelectItem(
-                zoom.ItemsSource.Single(item =>
-                    item.Id.ToString() == MapGesturePreset.ShiftLeftDrag.ToString()
-                )
-            )
-            .GetAwaiter()
-            .GetResult();
+        await selection.SelectItem(
+            selection.ItemsSource.Single(item =>
+                item.Id.ToString() == MapGesturePreset.AltLeftDrag.ToString()
+            ),
+            TestContext.Current.CancellationToken
+        );
+        await zoom.SelectItem(
+            zoom.ItemsSource.Single(item =>
+                item.Id.ToString() == MapGesturePreset.ShiftLeftDrag.ToString()
+            ),
+            TestContext.Current.CancellationToken
+        );
         Dispatcher.UIThread.RunJobs();
 
         // Assert
