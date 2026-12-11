@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <ItemGroup>
         <PackageReference Include="Avalonia.Headless.XUnit" Version="$(AvaloniaVersion)" />
+        <!-- Keep xUnit 3.2.2 compatibility with Avalonia.Headless.XUnit. -->
         <PackageReference Include="Asv.XUnit" Version="3.6.0" />
         <PackageReference Include="JetBrains.Annotations" Version="2025.2.4" />
         <PackageReference Include="AutoFixture.Xunit3" Version="4.19.0" />
