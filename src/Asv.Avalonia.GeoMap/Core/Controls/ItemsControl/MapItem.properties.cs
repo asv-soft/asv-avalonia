@@ -188,6 +188,17 @@ public partial class MapItem
             (o, v) => o.Polygon = v
         );
 
+    /// <summary>
+    /// Gets or sets the geographic points used to render a polyline or polygon for this item.
+    /// </summary>
+    /// <remarks>
+    /// Consecutive vertices are connected by straight segments in projection coordinates along the
+    /// shortest horizontal path across ±180° (not great-circle geodesics). Closed non-polar polygons
+    /// always fill their bounded interior regardless of vertex order; single-pole closed polygons use
+    /// clockwise (CW) winding (interior to the right: westward fills North, eastward fills South),
+    /// supporting single-pole regions larger than a hemisphere. Regions enclosing both poles are not
+    /// supported.
+    /// </remarks>
     public IList<GeoPoint>? Polygon
     {
         get => _polygon;

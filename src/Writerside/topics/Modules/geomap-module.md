@@ -95,6 +95,34 @@ The nullable result represents cancellation. For a credential editor, use `ShowE
 
 See `GeoMapDialogServiceExtensions.cs` for optional icon, status, color, and dialog-size arguments.
 
+## Polygons and polylines
+
+Assign geographic vertices to `IMapAnchor.Polygon` (or `MapItem.Polygon` when using `MapItemsControl`) and set
+`IsPolygonClosed` to `true` for a closed polygon or `false` for an open polyline. `PolygonPen` controls the outline
+and `PolygonFill` fills closed shapes.
+
+**Vertex connection and antimeridian crossing.** Consecutive vertices are connected by straight segments in map
+projection coordinates (not great-circle geodesics), always taking the shortest horizontal path across `±180°` (at most
+half the world width). If you need a geodesic arc or spherical circle, discretize it into vertices first (as
+`MapPreloadTilePlanner.CreateBoundary` does).
+
+**Winding order and fill side.**
+- **Non-polar closed polygons** (contours that do not enclose a pole, including shapes crossing `±180°`) always fill
+  their bounded interior. Vertex order (clockwise or counter-clockwise) does not affect the filled region.
+- **Polar closed polygons** (contours enclosing a single pole, which wrap `360°` in longitude and split the flat map
+  horizontally) use **clockwise (CW) winding** — the interior lies to the right of the directed boundary, matching
+  `MapPreloadTilePlanner.CreateBoundary` and clockwise navigation bearings. Traversing westward fills toward the North
+  Pole (`+MaxLatitude`); traversing eastward fills toward the South Pole (`-MaxLatitude`).
+
+**Regions larger than a hemisphere.** Regions covering more than half the globe are supported when they enclose a
+single pole (for example, large preload circles with `R > 10,007 km`), because the clockwise winding order identifies
+the intended side. Regions enclosing both poles — whose boundary collapses to a non-polar loop around the antipode —
+are not supported and fill the bounded loop instead.
+
+**Projection latitude limits.** In projections with a finite latitude bound (`IMapProjection.MaxLatitude`, `±85.0511°`
+in `WebMercatorProjection`), vertices outside `±MaxLatitude` are clamped to the projection edge. Outline segments whose
+endpoints both exceed the same latitude bound are omitted, while polar fill continues to the projection edge.
+
 ## Altitude display layer
 
 `MapView` provides an optional polygon altitude layer, disabled by default.
@@ -117,7 +145,9 @@ Map rotation changes base positions but stems always point upwards on screen.
 Stem length is `abs(GeoPoint.Altitude) * AltitudePixelsPerMeter`, in
 device-independent pixels. This is a visual scale independent of map zoom,
 not terrain clearance or a conversion between altitude datums. Non-finite
-heights and their adjacent faces are omitted. Map dragging preserves altitude.
+heights and their adjacent faces are omitted. Edges follow the same
+shortest-path antimeridian splitting as `PolygonLayer`, and stems or faces
+beyond `IMapProjection.MaxLatitude` are omitted. Map dragging preserves altitude.
 
 Turning the layer off disconnects map, marker and polygon subscriptions and clears
 tracked containers. `ShowPolygonAltitudes` remains an optional programmatic filter

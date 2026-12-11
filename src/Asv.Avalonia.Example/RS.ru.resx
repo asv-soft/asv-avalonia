@@ -412,7 +412,49 @@
         <value>Самолёт {0}°</value>
     </data>
     <data name="MapTestPageViewModel_HeavyPolygon" xml:space="preserve">
-        <value>Показать полигон из 100К точек</value>
+        <value>Полигон из 100К точек</value>
+    </data>
+    <data name="MapTestPageViewModel_Cases_Title" xml:space="preserve">
+        <value>Тест-кейсы</value>
+    </data>
+    <data name="MapTestPageViewModel_Cases_Group_Local" xml:space="preserve">
+        <value>Локальные (53°, 53°)</value>
+    </data>
+    <data name="MapTestPageViewModel_Cases_Group_Global" xml:space="preserve">
+        <value>Полигоны ±180° и полюса</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_EditableCircle" xml:space="preserve">
+        <value>Редактируемый круг (36 якорей + высоты)</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_ReversedCircle" xml:space="preserve">
+        <value>Круг в обратном порядке (CCW, 2 км)</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_RotationAnchors" xml:space="preserve">
+        <value>Якоря поворота и аннотаций</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_AnimatedPlane" xml:space="preserve">
+        <value>Анимированный самолёт (восьмёрка + след)</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_AntimeridianClosed" xml:space="preserve">
+        <value>Замкнутые полигоны через ±180°</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_AntimeridianOpenRoute" xml:space="preserve">
+        <value>Открытый маршрут через ±180°</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_NorthPoleCap" xml:space="preserve">
+        <value>Северный полюс (82°N, 1000 км)</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_LargeCircleOverPole" xml:space="preserve">
+        <value>Большой круг через полюс (55°N, 11500 км)</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_LargeCircleOverPoleReversed" xml:space="preserve">
+        <value>Большой круг через полюс — обратный (CCW)</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_SouthPoleCap" xml:space="preserve">
+        <value>Южный полюс (82°S, 1000 км)</value>
+    </data>
+    <data name="MapTestPageViewModel_Case_AltitudeAntimeridian" xml:space="preserve">
+        <value>3D-высоты через ±180°</value>
     </data>
     <data name="MapTestPageViewModel_Menu_Info" xml:space="preserve">
         <value>Информация о якоре</value>

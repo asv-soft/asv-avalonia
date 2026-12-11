@@ -13,9 +13,11 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
     public const string PageId = "map_test";
     public const MaterialIconKind PageIcon = MaterialIconKind.TestTube;
     public const AsvColorKind PageIconColor = AsvColorKind.Info10;
+
     private const int PlaneTrailLength = 100;
     private const double InfinityRadius = 750.0;
     private const double InfinityPhaseStep = Math.PI / 90.0;
+    private const int HeavyPolygonPointCount = 100_000;
 
     private readonly GeoPoint _centerPoint;
 
@@ -46,58 +48,186 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
         Icon = PageIcon;
         IconColor = PageIconColor;
 
-        IsHeavyPolygonVisible = new BindableReactiveProperty<bool>().DisposeItWith(Disposable);
+        IsCasesPanelOpen = new BindableReactiveProperty<bool>(true).DisposeItWith(Disposable);
 
         TileProviderSelectorViewModel = new TileProviderSelectorViewModel(mapService)
             .SetRoutableParent(this)
             .DisposeItWith(Disposable);
 
-        MapViewModel = new MapViewModel("Map", mapService)
-            .SetRoutableParent(this)
-            .DisposeItWith(Disposable);
-
-        MapViewModel.Anchors.SetParent(this).DisposeItWith(Disposable);
+        MapViewModel = new MapViewModel("Map", mapService).SetRoutableParent(this);
 
         _centerPoint = MapViewModel.CenterMap.Value;
 
-        CreateEditableAnchorCircle(pointCount: 36, radiusMeters: 1000);
         MapViewModel.ShowAltitudes.Value = true;
         MapViewModel.ShowPolygonAltitudes.Value = true;
         MapViewModel.AltitudePixelsPerMeter.Value = 0.3;
-        CreateRotationTestAnchors();
-        CreateAnimatedPlane();
 
-        IsHeavyPolygonVisible
-            .ObserveOnUIThreadDispatcher()
-            .Subscribe(visible =>
-            {
-                if (visible)
-                {
-                    CreateHeavyPolygon();
-                }
-                else
-                {
-                    RemoveHeavyPolygon();
-                }
-            })
-            .DisposeItWith(Disposable);
+        LocalCases =
+        [
+            CreateCase(
+                "editable-circle",
+                RS.MapTestPageViewModel_Case_EditableCircle,
+                isEnabledByDefault: true,
+                (addAnchor, scope) =>
+                    CreateEditableAnchorCircle(pointCount: 36, radiusMeters: 1000, addAnchor, scope)
+            ),
+            CreateCase(
+                "reversed-local-circle",
+                RS.MapTestPageViewModel_Case_ReversedCircle,
+                isEnabledByDefault: false,
+                (addAnchor, _) =>
+                    AddPreloadCircle(
+                        addAnchor,
+                        "local-circle-ccw",
+                        "Circle CCW (2 km)",
+                        _centerPoint.RadialPoint(10000, 135),
+                        2,
+                        "#43A047",
+                        "#3043A047",
+                        AsvColorKind.Success,
+                        reverse: true
+                    )
+            ),
+            CreateCase(
+                "rotation-anchors",
+                RS.MapTestPageViewModel_Case_RotationAnchors,
+                isEnabledByDefault: true,
+                (addAnchor, _) => CreateRotationTestAnchors(addAnchor)
+            ),
+            CreateCase(
+                "animated-plane",
+                RS.MapTestPageViewModel_Case_AnimatedPlane,
+                isEnabledByDefault: true,
+                CreateAnimatedPlane
+            ),
+            CreateCase(
+                "heavy-polygon",
+                RS.MapTestPageViewModel_HeavyPolygon,
+                isEnabledByDefault: false,
+                (addAnchor, _) => CreateHeavyPolygon(addAnchor)
+            ),
+        ];
+
+        GlobalCases =
+        [
+            CreateCase(
+                "antimeridian-closed",
+                RS.MapTestPageViewModel_Case_AntimeridianClosed,
+                isEnabledByDefault: false,
+                (addAnchor, _) => CreateAntimeridianClosedPolygons(addAnchor)
+            ),
+            CreateCase(
+                "antimeridian-open-route",
+                RS.MapTestPageViewModel_Case_AntimeridianOpenRoute,
+                isEnabledByDefault: false,
+                (addAnchor, _) => CreateAntimeridianOpenRoute(addAnchor)
+            ),
+            CreateCase(
+                "north-pole-cap",
+                RS.MapTestPageViewModel_Case_NorthPoleCap,
+                isEnabledByDefault: false,
+                (addAnchor, _) =>
+                    AddPreloadCircle(
+                        addAnchor,
+                        "north-pole-cap",
+                        "North Pole (82°N, 1000 km)",
+                        new GeoPoint(82, 60, 0),
+                        1000,
+                        "#8E24AA",
+                        "#308E24AA",
+                        AsvColorKind.Warning
+                    )
+            ),
+            CreateCase(
+                "large-circle-over-pole",
+                RS.MapTestPageViewModel_Case_LargeCircleOverPole,
+                isEnabledByDefault: false,
+                (addAnchor, _) =>
+                    AddPreloadCircle(
+                        addAnchor,
+                        "large-north-pole-circle",
+                        "Large circle (55°N, 11500 km)",
+                        new GeoPoint(55, 60, 0),
+                        11500,
+                        "#00ACC1",
+                        "#2200ACC1",
+                        AsvColorKind.Info10
+                    )
+            ),
+            CreateCase(
+                "large-circle-over-pole-reversed",
+                RS.MapTestPageViewModel_Case_LargeCircleOverPoleReversed,
+                isEnabledByDefault: false,
+                (addAnchor, _) =>
+                    AddPreloadCircle(
+                        addAnchor,
+                        "large-circle-over-pole-ccw",
+                        "Large circle CCW (fills South)",
+                        new GeoPoint(55, 60, 0),
+                        11500,
+                        "#43A047",
+                        "#2243A047",
+                        AsvColorKind.Success,
+                        reverse: true,
+                        markerLocation: new GeoPoint(-55, -120, 0)
+                    )
+            ),
+            CreateCase(
+                "south-pole-cap",
+                RS.MapTestPageViewModel_Case_SouthPoleCap,
+                isEnabledByDefault: false,
+                (addAnchor, _) =>
+                    AddPreloadCircle(
+                        addAnchor,
+                        "south-pole-cap",
+                        "South Pole (82°S, 1000 km)",
+                        new GeoPoint(-82, -120, 0),
+                        1000,
+                        "#D81B60",
+                        "#30D81B60",
+                        AsvColorKind.Error
+                    )
+            ),
+            CreateCase(
+                "antimeridian-altitude",
+                RS.MapTestPageViewModel_Case_AltitudeAntimeridian,
+                isEnabledByDefault: false,
+                (addAnchor, _) => CreateAntimeridianAltitudePolygon(addAnchor)
+            ),
+        ];
+
+        MapViewModel.DisposeItWith(Disposable);
 
         UnitService = unitService;
     }
 
     public TileProviderSelectorViewModel TileProviderSelectorViewModel { get; }
     public MapViewModel MapViewModel { get; }
-    public BindableReactiveProperty<bool> IsHeavyPolygonVisible { get; }
+    public BindableReactiveProperty<bool> IsCasesPanelOpen { get; }
+    public IReadOnlyList<MapTestCaseItem> LocalCases { get; }
+    public IReadOnlyList<MapTestCaseItem> GlobalCases { get; }
     public IUnitService UnitService { get; }
 
-    #region Anchors
-
-    private static GeoPoint WithDemoAltitude(GeoPoint point, double altitude)
+    private MapTestCaseItem CreateCase(
+        string id,
+        string title,
+        bool isEnabledByDefault,
+        Action<Action<IMapAnchor>, CompositeDisposable> activate
+    )
     {
-        return new GeoPoint(point.Latitude, point.Longitude, altitude);
+        return new MapTestCaseItem(id, title, isEnabledByDefault, MapViewModel.Anchors, activate)
+            .SetRoutableParent(this)
+            .DisposeItWith(Disposable);
     }
 
-    private void CreateEditableAnchorCircle(int pointCount, double radiusMeters)
+    #region Local cases
+
+    private void CreateEditableAnchorCircle(
+        int pointCount,
+        double radiusMeters,
+        Action<IMapAnchor> addAnchor,
+        CompositeDisposable scope
+    )
     {
         var path = new MapAnchor("editable-anchor-path")
         {
@@ -105,7 +235,7 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
             IsPolygonClosed = true,
             PolygonFill = SolidColorBrush.Parse("#80FFEBCD"),
         };
-        MapViewModel.Anchors.Add(path);
+        addAnchor(path);
 
         for (var i = 0; i < pointCount; i++)
         {
@@ -115,31 +245,31 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
                 Header = string.Format(RS.MapTestPageViewModel_Anchor_Editable, i),
                 IsAnnotationVisible = false,
                 CenterY = new VerticalOffset(VerticalOffsetEnum.Bottom, 0),
-                Location = WithDemoAltitude(
-                    _centerPoint.RadialPoint(radiusMeters, 360.0 / pointCount * i),
-                    300 + (200 * Math.Sin(2 * Math.PI * i / pointCount))
-                ),
+                Location = _centerPoint
+                    .RadialPoint(radiusMeters, 360.0 / pointCount * i)
+                    .SetAltitude(300 + (200 * Math.Sin(2 * Math.PI * i / pointCount))),
             };
             if (i % 2 == 0)
             {
                 AddDemoMenu(anchor);
             }
 
-            MapViewModel.Anchors.Add(anchor);
+            addAnchor(anchor);
 
             path.Polygon.Add(anchor.Location);
             var index = i;
             anchor
                 .ObservePropertyChanged(x => x.Location)
                 .Subscribe(location => path.Polygon[index] = location)
-                .DisposeItWith(Disposable);
+                .AddTo(scope);
         }
     }
 
-    private void CreateRotationTestAnchors()
+    private void CreateRotationTestAnchors(Action<IMapAnchor> addAnchor)
     {
         // long annotation text
         AddAnchor(
+            addAnchor,
             "long-text",
             MaterialIconKind.InformationOutline,
             RS.MapTestPageViewModel_Anchor_LongText,
@@ -151,6 +281,7 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
         for (int i = 0; i < 5; i++)
         {
             AddAnchor(
+                addAnchor,
                 $"cluster-{i}",
                 MaterialIconKind.CircleSmall,
                 string.Format(RS.MapTestPageViewModel_Anchor_Cluster, i),
@@ -170,6 +301,7 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
         )
         {
             AddAnchor(
+                addAnchor,
                 $"edge-{name.ToLowerInvariant()}",
                 MaterialIconKind.ArrowAll,
                 string.Format(RS.MapTestPageViewModel_Anchor_Edge, name),
@@ -194,6 +326,7 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
         {
             var (name, hx, vy) = offsetConfigs[i];
             AddAnchor(
+                addAnchor,
                 $"offset-{name.ToLowerInvariant()}",
                 MaterialIconKind.CrosshairsGps,
                 string.Format(RS.MapTestPageViewModel_Anchor_Offset, name),
@@ -205,6 +338,7 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
 
         // UseMapRotation comparison
         AddAnchor(
+            addAnchor,
             "rotate-with-map",
             MaterialIconKind.Rotate3dVariant,
             RS.MapTestPageViewModel_Anchor_RotatesWithMap,
@@ -214,6 +348,7 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
         );
 
         AddAnchor(
+            addAnchor,
             "no-map-rotation",
             MaterialIconKind.Rotate3dVariant,
             RS.MapTestPageViewModel_Anchor_NoMapRotation,
@@ -224,6 +359,7 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
 
         // anchor with extreme azimuth values
         AddAnchor(
+            addAnchor,
             "extreme-azimuth",
             MaterialIconKind.CompassOutline,
             RS.MapTestPageViewModel_Anchor_ExtremeAzimuth,
@@ -234,6 +370,7 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
 
         // anchor at exact center
         AddAnchor(
+            addAnchor,
             "at-center",
             MaterialIconKind.Bullseye,
             RS.MapTestPageViewModel_Anchor_Center,
@@ -241,7 +378,146 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
         );
     }
 
-    private MapAnchor AddAnchor(
+    private void CreateAnimatedPlane(Action<IMapAnchor> addAnchor, CompositeDisposable scope)
+    {
+        var plane = AddAnchor(
+            addAnchor,
+            "plane",
+            MaterialIconKind.Navigation,
+            RS.MapTestPageViewModel_Anchor_Plane,
+            _centerPoint,
+            useMapRotation: true
+        );
+
+        var planeTrail = new MapAnchor("plane-trail")
+        {
+            IsVisible = false,
+            IsPolygonClosed = false,
+            PolygonPen = new Pen(SolidColorBrush.Parse("#FF1E88E5"), 2),
+        };
+        addAnchor(planeTrail);
+
+        var phase = 0.0;
+        UpdatePlanePose(plane, _centerPoint, phase, planeTrail);
+
+        Observable
+            .Timer(TimeSpan.Zero, TimeSpan.FromMilliseconds(100))
+            .ObserveOnUIThreadDispatcher()
+            .Subscribe(_ =>
+            {
+                phase += InfinityPhaseStep;
+                UpdatePlanePose(plane, _centerPoint, phase, planeTrail);
+            })
+            .AddTo(scope);
+    }
+
+    private void CreateHeavyPolygon(Action<IMapAnchor> addAnchor)
+    {
+        var anchor = new MapAnchor("heavy-polygon")
+        {
+            IsVisible = true,
+            IsPolygonClosed = true,
+            PolygonPen = new Pen(SolidColorBrush.Parse("#FF4CAF50")),
+            PolygonFill = SolidColorBrush.Parse("#404CAF50"),
+        };
+
+        var polygonCenter = _centerPoint.RadialPoint(5000, 315);
+        const double radius = 10000.0;
+
+        var points = new GeoPoint[HeavyPolygonPointCount];
+        for (var i = 0; i < HeavyPolygonPointCount; i++)
+        {
+            var bearing = 360.0 * i / HeavyPolygonPointCount;
+            points[i] = polygonCenter.RadialPoint(radius, bearing);
+        }
+
+        anchor.Polygon.AddRange(points);
+
+        addAnchor(anchor);
+    }
+
+    #endregion
+
+    #region Global polygon cases
+
+    private static void CreateAntimeridianClosedPolygons(Action<IMapAnchor> addAnchor)
+    {
+        AddPolygonAnchor(
+            addAnchor,
+            "antimeridian-quad",
+            "Quad ±180°",
+            new GeoPoint(22, 170, 0),
+            [
+                new GeoPoint(30, 170, 0),
+                new GeoPoint(30, -170, 0),
+                new GeoPoint(14, -170, 0),
+                new GeoPoint(14, 170, 0),
+            ],
+            isClosed: true,
+            strokeHex: "#E53935",
+            fillHex: "#38E53935",
+            iconColor: AsvColorKind.Error
+        );
+
+        AddPreloadCircle(
+            addAnchor,
+            "antimeridian-circle",
+            "Circle ±180° (600 km)",
+            new GeoPoint(-10, 179.99, 0),
+            600,
+            "#1E88E5",
+            "#301E88E5",
+            AsvColorKind.Info5
+        );
+    }
+
+    private static void CreateAntimeridianOpenRoute(Action<IMapAnchor> addAnchor)
+    {
+        AddPolygonAnchor(
+            addAnchor,
+            "antimeridian-route",
+            "Open route ±180°",
+            new GeoPoint(65, 179, 0),
+            [
+                new GeoPoint(64, 165, 0),
+                new GeoPoint(65, 179, 0),
+                new GeoPoint(65, -178, 0),
+                new GeoPoint(62, -165, 0),
+            ],
+            isClosed: false,
+            strokeHex: "#FB8C00",
+            fillHex: null,
+            iconColor: AsvColorKind.Warning,
+            strokeThickness: 3.0
+        );
+    }
+
+    private static void CreateAntimeridianAltitudePolygon(Action<IMapAnchor> addAnchor)
+    {
+        AddPolygonAnchor(
+            addAnchor,
+            "altitude-antimeridian",
+            "3D Altitude ±180°",
+            new GeoPoint(45, 170, 200),
+            [
+                new GeoPoint(52, 170, 200),
+                new GeoPoint(52, -170, 350),
+                new GeoPoint(38, -170, 200),
+                new GeoPoint(38, 170, 350),
+            ],
+            isClosed: true,
+            strokeHex: "#00ACC1",
+            fillHex: "#2800ACC1",
+            iconColor: AsvColorKind.Info5
+        );
+    }
+
+    #endregion
+
+    #region Helpers
+
+    private static MapAnchor AddAnchor(
+        Action<IMapAnchor> addAnchor,
         string id,
         MaterialIconKind icon,
         string title,
@@ -265,7 +541,7 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
             Azimuth = azimuth ?? 0,
         };
 
-        MapViewModel.Anchors.Add(anchor);
+        addAnchor(anchor);
         return anchor;
     }
 
@@ -283,42 +559,6 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
                 Icon = MaterialIconKind.GestureTapButton,
             }
         );
-    }
-
-    #endregion
-
-    #region Plane
-
-    private void CreateAnimatedPlane()
-    {
-        var plane = AddAnchor(
-            "plane",
-            MaterialIconKind.Navigation,
-            RS.MapTestPageViewModel_Anchor_Plane,
-            _centerPoint,
-            useMapRotation: true
-        );
-
-        var planeTrail = new MapAnchor("plane-trail")
-        {
-            IsVisible = false,
-            IsPolygonClosed = false,
-            PolygonPen = new Pen(SolidColorBrush.Parse("#FF1E88E5"), 2),
-        };
-        MapViewModel.Anchors.Add(planeTrail);
-
-        var phase = 0.0;
-        UpdatePlanePose(plane, _centerPoint, phase, planeTrail);
-
-        Observable
-            .Timer(TimeSpan.Zero, TimeSpan.FromMilliseconds(100))
-            .ObserveOnUIThreadDispatcher()
-            .Subscribe(_ =>
-            {
-                phase += InfinityPhaseStep;
-                UpdatePlanePose(plane, _centerPoint, phase, planeTrail);
-            })
-            .DisposeItWith(Disposable);
     }
 
     private static void UpdatePlanePose(
@@ -373,46 +613,70 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
         return normalized < 0 ? normalized + 360.0 : normalized;
     }
 
-    #endregion
-
-    #region Heavy polygon
-
-    private const string HeavyPolygonAnchorId = "heavy-polygon";
-    private const int HeavyPolygonPointCount = 100_000;
-
-    private void CreateHeavyPolygon()
+    private static void AddPreloadCircle(
+        Action<IMapAnchor> addAnchor,
+        string id,
+        string header,
+        GeoPoint center,
+        double radiusKm,
+        string strokeHex,
+        string fillHex,
+        AsvColorKind iconColor,
+        bool reverse = false,
+        GeoPoint? markerLocation = null
+    )
     {
-        RemoveHeavyPolygon();
-
-        var anchor = new MapAnchor(HeavyPolygonAnchorId)
+        var points = MapPreloadTilePlanner.CreateBoundary(center, radiusKm);
+        if (reverse)
         {
-            IsVisible = true,
-            IsPolygonClosed = true,
-            PolygonPen = new Pen(SolidColorBrush.Parse("#FF4CAF50")),
-            PolygonFill = SolidColorBrush.Parse("#404CAF50"),
-        };
-
-        var polygonCenter = _centerPoint.RadialPoint(5000, 315);
-        const double radius = 10000.0;
-
-        for (var i = 0; i < HeavyPolygonPointCount; i++)
-        {
-            var bearing = 360.0 * i / HeavyPolygonPointCount;
-            anchor.Polygon.Add(polygonCenter.RadialPoint(radius, bearing));
+            points = points.Reverse().ToArray();
         }
 
-        MapViewModel.Anchors.Add(anchor);
+        AddPolygonAnchor(
+            addAnchor,
+            id,
+            header,
+            markerLocation ?? center,
+            points,
+            isClosed: true,
+            strokeHex: strokeHex,
+            fillHex: fillHex,
+            iconColor: iconColor
+        );
     }
 
-    private void RemoveHeavyPolygon()
+    private static void AddPolygonAnchor(
+        Action<IMapAnchor> addAnchor,
+        string id,
+        string header,
+        GeoPoint markerLocation,
+        IReadOnlyList<GeoPoint> points,
+        bool isClosed,
+        string strokeHex,
+        string? fillHex,
+        AsvColorKind iconColor,
+        double strokeThickness = 2.0
+    )
     {
-        for (var i = MapViewModel.Anchors.Count - 1; i >= 0; i--)
+        var anchor = new MapAnchor(id)
         {
-            if (MapViewModel.Anchors[i].Id.ToString() == HeavyPolygonAnchorId)
-            {
-                MapViewModel.Anchors.RemoveAt(i);
-            }
-        }
+            Header = header,
+            Location = markerLocation,
+            Icon = MaterialIconKind.MapMarkerRadius,
+            IconSize = 30,
+            IconColor = iconColor,
+            CenterX = new HorizontalOffset(HorizontalOffsetEnum.Center, 0),
+            CenterY = new VerticalOffset(VerticalOffsetEnum.Center, 0),
+            IsReadOnly = true,
+            IsAnnotationVisible = true,
+            IsPolygonClosed = isClosed,
+            PolygonPen = new Pen(SolidColorBrush.Parse(strokeHex), strokeThickness),
+            PolygonFill = fillHex is not null ? SolidColorBrush.Parse(fillHex) : null,
+        };
+
+        anchor.Polygon.AddRange(points);
+
+        addAnchor(anchor);
     }
 
     #endregion
@@ -421,6 +685,16 @@ public class MapTestPageViewModel : PageViewModel<MapTestPageViewModel>
     {
         yield return TileProviderSelectorViewModel;
         yield return MapViewModel;
+
+        foreach (var item in LocalCases)
+        {
+            yield return item;
+        }
+
+        foreach (var item in GlobalCases)
+        {
+            yield return item;
+        }
     }
 
     protected override void AfterLoadExtensions() { }
