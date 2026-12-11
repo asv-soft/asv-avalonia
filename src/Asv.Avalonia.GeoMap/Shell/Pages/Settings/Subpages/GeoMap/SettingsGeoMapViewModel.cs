@@ -10,7 +10,6 @@ namespace Asv.Avalonia.GeoMap;
 public class SettingsGeoMapViewModel : SettingsSubPage, ISettingsGeoMapSubPage
 {
     public const string PageId = "geo-map";
-    private bool _isPreloadDialogOpen;
 
     public SettingsGeoMapViewModel()
         : this(
@@ -36,9 +35,8 @@ public class SettingsGeoMapViewModel : SettingsSubPage, ISettingsGeoMapSubPage
         : base(PageId, pageContext)
     {
         UnitService = unitService;
-        LoggerFactory = loggerFactory;
 
-        TileProviderSelectorViewModel = new TileProviderSelectorViewModel(mapService, loggerFactory)
+        TileProviderSelectorViewModel = new TileProviderSelectorViewModel(mapService)
             .SetRoutableParent(this)
             .DisposeItWith(Disposable);
 
@@ -46,10 +44,10 @@ public class SettingsGeoMapViewModel : SettingsSubPage, ISettingsGeoMapSubPage
             .SetRoutableParent(this)
             .DisposeItWith(Disposable);
 
-        MapMode = new MapModeProperty(mapService, loggerFactory);
-        MapProvider = new MapProviderProperty(mapService, dialogService, loggerFactory);
-        MinMapZoom = new MinMapZoomProperty(mapService, loggerFactory);
-        MaxMapZoom = new MaxMapZoomProperty(mapService, loggerFactory);
+        MapMode = new MapModeProperty(mapService);
+        MapProvider = new MapProviderProperty(mapService, dialogService);
+        MinMapZoom = new MinMapZoomProperty(mapService);
+        MaxMapZoom = new MaxMapZoomProperty(mapService);
 
         Editor.ItemsSource.Add(MapMode);
         Editor.ItemsSource.Add(MapProvider);
@@ -80,9 +78,9 @@ public class SettingsGeoMapViewModel : SettingsSubPage, ISettingsGeoMapSubPage
                 }
             )
             {
-                Header = MapInputStrings.Get("Reset_Header"),
-                ShortHeader = MapInputStrings.Get("Reset_Button"),
-                Description = MapInputStrings.Get("Reset_Description"),
+                Header = RS.MapInput_Reset_Header,
+                ShortHeader = RS.MapInput_Reset_Button,
+                Description = RS.MapInput_Reset_Description,
                 Icon = MaterialIconKind.Restore,
             };
             Editor.ItemsSource.Add(ResetMapInput);
@@ -92,10 +90,7 @@ public class SettingsGeoMapViewModel : SettingsSubPage, ISettingsGeoMapSubPage
             appPath?.GetAppPathFolder(
                 cacheConfig?.Value.FolderPath ?? new FileSystemCacheConfig().FolderPath
             ) ?? Path.GetFullPath(Path.Combine("data", "map"));
-        var openMapFolderHeader = RS.ResourceManager.GetString(
-            "SettingsGeoMapViewModel_OpenMapFolder_Header",
-            RS.Culture
-        )!;
+        var openMapFolderHeader = RS.SettingsGeoMapViewModel_OpenMapFolder_Header;
         OpenMapFolder = new PropertyButtonViewModel(
             "open-map-folder",
             async cancel =>
@@ -106,10 +101,7 @@ public class SettingsGeoMapViewModel : SettingsSubPage, ISettingsGeoMapSubPage
         )
         {
             Header = openMapFolderHeader,
-            ShortHeader = RS.ResourceManager.GetString(
-                "SettingsGeoMapViewModel_OpenMapFolder_Button",
-                RS.Culture
-            )!,
+            ShortHeader = RS.SettingsGeoMapViewModel_OpenMapFolder_Button,
             Description = mapFolder,
             Icon = MaterialIconKind.FolderOpen,
         };
@@ -126,27 +118,12 @@ public class SettingsGeoMapViewModel : SettingsSubPage, ISettingsGeoMapSubPage
             async (_, cancel) =>
             {
                 cancel.ThrowIfCancellationRequested();
-                if (_isPreloadDialogOpen)
-                {
-                    return;
-                }
-
-                _isPreloadDialogOpen = true;
-                try
-                {
-                    await dialogService.ShowMapPreloadDialogAsync(MapPreview.CenterMap.Value);
-                }
-                finally
-                {
-                    _isPreloadDialogOpen = false;
-                }
-            }
+                await dialogService.ShowMapPreloadDialogAsync(MapPreview.CenterMap.Value);
+            },
+            AwaitOperation.Drop
         ).DisposeItWith(Disposable);
         Menu.Add(
-            new MenuItem(
-                "preload-map",
-                RS.ResourceManager.GetString("MapPreloadDialog_Title", RS.Culture)!
-            )
+            new MenuItem("preload-map", RS.MapPreloadDialog_Title)
             {
                 Icon = MaterialIconKind.Download,
                 Command = PreloadMapCommand,
@@ -175,7 +152,6 @@ public class SettingsGeoMapViewModel : SettingsSubPage, ISettingsGeoMapSubPage
     public string MapPreviewHeader => RS.SettingsGeoMapView_MapPreview_Title;
     public string MapPreviewDescription => RS.SettingsGeoMapView_MapPreview_Description;
     public IUnitService UnitService { get; }
-    public ILoggerFactory LoggerFactory { get; }
     public PropertyButtonViewModel OpenMapFolder { get; }
     public MapProviderProperty MapProvider { get; }
     public MapModeProperty MapMode { get; }
@@ -211,10 +187,7 @@ public class SettingsGeoMapViewModel : SettingsSubPage, ISettingsGeoMapSubPage
 
         double[] heights = [100, 200, 350, 250, 150];
         var center = MapPreview.CenterMap.Value;
-        var headerFormat = RS.ResourceManager.GetString(
-            "SettingsGeoMapView_MapPreview_PointHeight",
-            RS.Culture
-        )!;
+        var headerFormat = RS.SettingsGeoMapView_MapPreview_PointHeight;
         for (var i = 0; i < heights.Length; i++)
         {
             var location = new GeoPoint(

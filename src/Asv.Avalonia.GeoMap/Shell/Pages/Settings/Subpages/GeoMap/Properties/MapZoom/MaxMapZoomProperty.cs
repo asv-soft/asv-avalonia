@@ -1,6 +1,5 @@
 using Asv.Common;
 using Material.Icons;
-using Microsoft.Extensions.Logging;
 using R3;
 
 namespace Asv.Avalonia.GeoMap;
@@ -10,13 +9,13 @@ public class MaxMapZoomProperty : MapZoomPropertyBase
     public const string ViewModelId = "map-max-zoom";
 
     public MaxMapZoomProperty()
-        : this(NullMapService.Instance, DesignTime.LoggerFactory)
+        : this(NullMapService.Instance)
     {
         DesignTime.ThrowIfNotDesignMode();
     }
 
-    public MaxMapZoomProperty(IMapService mapService, ILoggerFactory loggerFactory)
-        : base(ViewModelId, mapService.MaxZoom, loggerFactory)
+    public MaxMapZoomProperty(IMapService mapService)
+        : base(ViewModelId, mapService.MaxZoom)
     {
         Header = RS.SettingsGeoMapView_MaxZoomProperty_Title;
         Description = RS.SettingsGeoMapView_MaxZoomProperty_Description;
@@ -24,9 +23,9 @@ public class MaxMapZoomProperty : MapZoomPropertyBase
         IconColor = AsvColorKind.Info5;
 
         mapService
-            .MinZoom.Select(minZoom =>
-                Enumerable.Range(minZoom, IZoomService.MaxZoomLevel - minZoom + 1)
-            )
+            .MinZoom.Skip(1)
+            .ObserveOnUIThreadDispatcher()
+            .Select(minZoom => Enumerable.Range(minZoom, IZoomService.MaxZoomLevel - minZoom + 1))
             .Subscribe(SetAvailableValues)
             .DisposeItWith(Disposable);
         SetAvailableValues(
@@ -35,5 +34,6 @@ public class MaxMapZoomProperty : MapZoomPropertyBase
                 IZoomService.MaxZoomLevel - mapService.MinZoom.Value + 1
             )
         );
+        RegisterItemsCleanup();
     }
 }

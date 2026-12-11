@@ -1102,5 +1102,302 @@ namespace Asv.Avalonia.GeoMap {
                 return ResourceManager.GetString("EditApiKeyDialogView_ApiKeyProperty_Watermark", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move map.
+        /// </summary>
+        public static string MapInput_Pan_Header {
+            get {
+                return ResourceManager.GetString("MapInput_Pan_Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a drag gesture for panning the map. Changes apply to all open maps..
+        /// </summary>
+        public static string MapInput_Pan_Description {
+            get {
+                return ResourceManager.GetString("MapInput_Pan_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move markers.
+        /// </summary>
+        public static string MapInput_MoveMarkers_Header {
+            get {
+                return ResourceManager.GetString("MapInput_MoveMarkers_Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Drag selected editable markers. Read-only markers remain fixed..
+        /// </summary>
+        public static string MapInput_MoveMarkers_Description {
+            get {
+                return ResourceManager.GetString("MapInput_MoveMarkers_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select markers by rectangle.
+        /// </summary>
+        public static string MapInput_SelectRectangle_Header {
+            get {
+                return ResourceManager.GetString("MapInput_SelectRectangle_Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose the drag gesture that draws a selection rectangle..
+        /// </summary>
+        public static string MapInput_SelectRectangle_Description {
+            get {
+                return ResourceManager.GetString("MapInput_SelectRectangle_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Map zoom.
+        /// </summary>
+        public static string MapInput_Zoom_Header {
+            get {
+                return ResourceManager.GetString("MapInput_Zoom_Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use the wheel or a vertical drag gesture. Pinch zoom on a touchpad remains available..
+        /// </summary>
+        public static string MapInput_Zoom_Description {
+            get {
+                return ResourceManager.GetString("MapInput_Zoom_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore map controls.
+        /// </summary>
+        public static string MapInput_Reset_Header {
+            get {
+                return ResourceManager.GetString("MapInput_Reset_Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore defaults.
+        /// </summary>
+        public static string MapInput_Reset_Button {
+            get {
+                return ResourceManager.GetString("MapInput_Reset_Button", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore left drag, Ctrl + left drag, Shift + left drag and wheel zoom. Esc cancels active map interactions..
+        /// </summary>
+        public static string MapInput_Reset_Description {
+            get {
+                return ResourceManager.GetString("MapInput_Reset_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This gesture is already assigned to “{0}”. Change or disable that assignment first..
+        /// </summary>
+        public static string MapInput_Conflict {
+            get {
+                return ResourceManager.GetString("MapInput_Conflict", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This gesture is not available for this action..
+        /// </summary>
+        public static string MapInput_Unavailable {
+            get {
+                return ResourceManager.GetString("MapInput_Unavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not assigned.
+        /// </summary>
+        public static string MapInput_Gesture_None {
+            get {
+                return ResourceManager.GetString("MapInput_Gesture_None", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Left mouse drag.
+        /// </summary>
+        public static string MapInput_Gesture_LeftDrag {
+            get {
+                return ResourceManager.GetString("MapInput_Gesture_LeftDrag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ctrl + left mouse drag.
+        /// </summary>
+        public static string MapInput_Gesture_ControlLeftDrag {
+            get {
+                return ResourceManager.GetString("MapInput_Gesture_ControlLeftDrag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shift + left mouse drag.
+        /// </summary>
+        public static string MapInput_Gesture_ShiftLeftDrag {
+            get {
+                return ResourceManager.GetString("MapInput_Gesture_ShiftLeftDrag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Alt + left mouse drag.
+        /// </summary>
+        public static string MapInput_Gesture_AltLeftDrag {
+            get {
+                return ResourceManager.GetString("MapInput_Gesture_AltLeftDrag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ⌘ / Win + left mouse drag.
+        /// </summary>
+        public static string MapInput_Gesture_MetaLeftDrag {
+            get {
+                return ResourceManager.GetString("MapInput_Gesture_MetaLeftDrag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Middle mouse drag.
+        /// </summary>
+        public static string MapInput_Gesture_MiddleDrag {
+            get {
+                return ResourceManager.GetString("MapInput_Gesture_MiddleDrag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ctrl + middle mouse drag.
+        /// </summary>
+        public static string MapInput_Gesture_ControlMiddleDrag {
+            get {
+                return ResourceManager.GetString("MapInput_Gesture_ControlMiddleDrag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shift + middle mouse drag.
+        /// </summary>
+        public static string MapInput_Gesture_ShiftMiddleDrag {
+            get {
+                return ResourceManager.GetString("MapInput_Gesture_ShiftMiddleDrag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Alt + middle mouse drag.
+        /// </summary>
+        public static string MapInput_Gesture_AltMiddleDrag {
+            get {
+                return ResourceManager.GetString("MapInput_Gesture_AltMiddleDrag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ⌘ / Win + middle mouse drag.
+        /// </summary>
+        public static string MapInput_Gesture_MetaMiddleDrag {
+            get {
+                return ResourceManager.GetString("MapInput_Gesture_MetaMiddleDrag", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mouse wheel.
+        /// </summary>
+        public static string MapInput_Gesture_Wheel {
+            get {
+                return ResourceManager.GetString("MapInput_Gesture_Wheel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ctrl + mouse wheel.
+        /// </summary>
+        public static string MapInput_Gesture_ControlWheel {
+            get {
+                return ResourceManager.GetString("MapInput_Gesture_ControlWheel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shift + mouse wheel.
+        /// </summary>
+        public static string MapInput_Gesture_ShiftWheel {
+            get {
+                return ResourceManager.GetString("MapInput_Gesture_ShiftWheel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Alt + mouse wheel.
+        /// </summary>
+        public static string MapInput_Gesture_AltWheel {
+            get {
+                return ResourceManager.GetString("MapInput_Gesture_AltWheel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ⌘ / Win + mouse wheel.
+        /// </summary>
+        public static string MapInput_Gesture_MetaWheel {
+            get {
+                return ResourceManager.GetString("MapInput_Gesture_MetaWheel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Map folder.
+        /// </summary>
+        public static string SettingsGeoMapViewModel_OpenMapFolder_Header {
+            get {
+                return ResourceManager.GetString("SettingsGeoMapViewModel_OpenMapFolder_Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open folder.
+        /// </summary>
+        public static string SettingsGeoMapViewModel_OpenMapFolder_Button {
+            get {
+                return ResourceManager.GetString("SettingsGeoMapViewModel_OpenMapFolder_Button", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preload map.
+        /// </summary>
+        public static string MapPreloadDialog_Title {
+            get {
+                return ResourceManager.GetString("MapPreloadDialog_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Point {0}: {1} m.
+        /// </summary>
+        public static string SettingsGeoMapView_MapPreview_PointHeight {
+            get {
+                return ResourceManager.GetString("SettingsGeoMapView_MapPreview_PointHeight", resourceCulture);
+            }
+        }
     }
 }

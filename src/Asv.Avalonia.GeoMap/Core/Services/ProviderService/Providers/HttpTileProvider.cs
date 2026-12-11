@@ -285,8 +285,6 @@ public abstract class HttpTileProvider : AsyncDisposableOnce, ITileProvider
             }
         }
 
-        return;
-
         void IncreaseCooldown()
         {
             var multiplier = Math.Pow(2, Math.Min(_cooldownExponent, 10));
