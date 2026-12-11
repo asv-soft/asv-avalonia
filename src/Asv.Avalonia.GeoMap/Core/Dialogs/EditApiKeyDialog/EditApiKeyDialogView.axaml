@@ -14,30 +14,41 @@
         <geoMap:EditApiKeyDialogViewModel />
     </Design.DataContext>
 
-    <StackPanel Spacing="8">
-        <TextBox
-            Name="ApiKeyBox"
-            Watermark="{x:Static geoMap:RS.EditApiKeyDialogView_ApiKeyProperty_Title}"
-            PasswordChar="*"
-            Text="{CompiledBinding ApiKey.Value}"
-        >
-            <TextBox.InnerRightContent>
-                <ToggleButton
-                    Theme="{StaticResource TransparentButton}"
-                    IsChecked="{Binding #ApiKeyBox.RevealPassword}"
-                >
-                    <Panel>
-                        <avalonia:MaterialIcon
-                            Kind="Eye"
-                            IsVisible="{Binding !#ApiKeyBox.RevealPassword}"
-                        />
-                        <avalonia:MaterialIcon
-                            Kind="EyeOff"
-                            IsVisible="{Binding #ApiKeyBox.RevealPassword}"
-                        />
-                    </Panel>
-                </ToggleButton>
-            </TextBox.InnerRightContent>
-        </TextBox>
+    <StackPanel Spacing="12">
+        <TextBlock
+            Classes="description"
+            Text="{x:Static geoMap:RS.EditApiKeyDialogView_Description}"
+            TextWrapping="Wrap"
+        />
+        <StackPanel Spacing="6">
+            <TextBlock
+                Classes="h3"
+                Text="{x:Static geoMap:RS.EditApiKeyDialogView_ApiKeyProperty_Label}"
+            />
+            <TextBox
+                Name="ApiKeyBox"
+                PlaceholderText="{x:Static geoMap:RS.EditApiKeyDialogView_ApiKeyProperty_Watermark}"
+                PasswordChar="*"
+                Text="{CompiledBinding ApiKey.Value}"
+            >
+                <TextBox.InnerRightContent>
+                    <ToggleButton
+                        Theme="{StaticResource TransparentButton}"
+                        IsChecked="{Binding #ApiKeyBox.RevealPassword}"
+                    >
+                        <Panel>
+                            <avalonia:MaterialIcon
+                                Kind="Eye"
+                                IsVisible="{Binding !#ApiKeyBox.RevealPassword}"
+                            />
+                            <avalonia:MaterialIcon
+                                Kind="EyeOff"
+                                IsVisible="{Binding #ApiKeyBox.RevealPassword}"
+                            />
+                        </Panel>
+                    </ToggleButton>
+                </TextBox.InnerRightContent>
+            </TextBox>
+        </StackPanel>
     </StackPanel>
 </UserControl>

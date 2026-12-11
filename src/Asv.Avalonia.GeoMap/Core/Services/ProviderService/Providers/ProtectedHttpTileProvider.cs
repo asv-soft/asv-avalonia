@@ -8,18 +8,49 @@ public abstract class ProtectedHttpTileProvider(
     TimeProvider timeProvider
 ) : HttpTileProvider(httpClientFactory, logger, timeProvider), IProtectedTileProvider
 {
+    private string? _apiKey;
+
     public string? ApiKey
     {
-        get;
+        get
+        {
+            using (StateLock.EnterScope())
+            {
+                return _apiKey;
+            }
+        }
         set
         {
-            if (field == value)
+            using (StateLock.EnterScope())
             {
-                return;
-            }
+                if (_apiKey == value)
+                {
+                    return;
+                }
 
-            field = value;
-            ResetErrorState();
+                _apiKey = value;
+                ResetErrorState();
+            }
         }
+    }
+
+    public override Task<Tile?> DownloadAsync(TileKey key, CancellationToken ct)
+    {
+        if (ct.IsCancellationRequested)
+        {
+            return Task.FromCanceled<Tile?>(ct);
+        }
+
+        using (StateLock.EnterScope())
+        {
+            if (string.IsNullOrWhiteSpace(_apiKey))
+            {
+                return TrySuspendUnauthorized("API key is not configured.", out var error)
+                    ? Task.FromException<Tile?>(error)
+                    : Task.FromResult<Tile?>(null);
+            }
+        }
+
+        return base.DownloadAsync(key, ct);
     }
 }

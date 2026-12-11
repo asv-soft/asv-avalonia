@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using Asv.Common;
 using Microsoft.Extensions.Logging;
@@ -26,13 +27,13 @@ public abstract class HttpTileProvider : AsyncDisposableOnce, ITileProvider
     private readonly HttpClient _httpClient;
     private readonly ILogger _logger;
     private readonly TimeProvider _timeProvider;
-    private readonly Lock _stateLock = new();
 
     private int _consecutiveFailures;
     private int _cooldownExponent;
     private bool _suspended;
     private bool _suspendedIndefinitely;
     private DateTimeOffset? _suspendedUntil;
+    private long _stateVersion;
 
     protected HttpTileProvider(
         IHttpClientFactory httpClientFactory,
@@ -48,17 +49,24 @@ public abstract class HttpTileProvider : AsyncDisposableOnce, ITileProvider
     public abstract TileProviderInfo Info { get; }
     public abstract IMapProjection Projection { get; }
     public virtual int TileSize => 256;
+    protected Lock StateLock { get; } = new();
 
     protected abstract string GetTileUrl(TileKey key);
 
-    public async Task<Tile?> DownloadAsync(TileKey key, CancellationToken ct)
+    public virtual async Task<Tile?> DownloadAsync(TileKey key, CancellationToken ct)
     {
-        if (IsSuspended())
+        string url;
+        long stateVersion;
+        using (StateLock.EnterScope())
         {
-            return null;
-        }
+            if (IsSuspendedCore())
+            {
+                return null;
+            }
 
-        var url = GetTileUrl(key);
+            stateVersion = _stateVersion;
+            url = GetTileUrl(key);
+        }
 
         try
         {
@@ -78,12 +86,20 @@ public abstract class HttpTileProvider : AsyncDisposableOnce, ITileProvider
 
             var tile = Tile.Create(key, stream, (int)contentLength);
 
-            HandleSuccess();
+            HandleSuccess(stateVersion);
 
             return tile;
         }
         catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
+            using (StateLock.EnterScope())
+            {
+                if (_stateVersion != stateVersion)
+                {
+                    return null;
+                }
+            }
+
             _logger.LogWarning("Tile download timed out for provider {ProviderId}", Info.Id);
             throw new DownloadTileException(
                 ex.Message,
@@ -93,7 +109,7 @@ public abstract class HttpTileProvider : AsyncDisposableOnce, ITileProvider
         }
         catch (Exception ex)
         {
-            HandleFailure(ex);
+            HandleFailure(ex, stateVersion);
         }
 
         return null;
@@ -101,56 +117,103 @@ public abstract class HttpTileProvider : AsyncDisposableOnce, ITileProvider
 
     protected void ResetErrorState()
     {
-        HandleSuccess();
+        using (StateLock.EnterScope())
+        {
+            _stateVersion++;
+            ResetErrorStateCore();
+        }
     }
 
-    private bool IsSuspended()
+    protected bool TrySuspendUnauthorized(
+        string message,
+        [NotNullWhen(true)] out DownloadTileException? exception
+    )
     {
-        using (_stateLock.EnterScope())
+        using (StateLock.EnterScope())
         {
-            if (!_suspended)
+            if (IsSuspendedCore())
             {
+                exception = null;
                 return false;
             }
 
-            if (_suspendedIndefinitely)
-            {
-                return true;
-            }
-
-            if (_suspendedUntil.HasValue && _timeProvider.GetUtcNow() >= _suspendedUntil.Value)
-            {
-                _suspended = false;
-                _suspendedUntil = null;
-                return false;
-            }
-
+            _logger.LogWarning(
+                "Authorization error in the tile provider {ProviderId}: {Message}",
+                Info.Id,
+                message
+            );
+            exception = SuspendUnauthorizedCore(message);
             return true;
         }
     }
 
-    private void HandleSuccess()
+    private DownloadTileException SuspendUnauthorizedCore(string message)
     {
-        using (_stateLock.EnterScope())
+        _suspended = true;
+        _suspendedIndefinitely = true;
+        _suspendedUntil = null;
+
+        return new DownloadTileException(
+            message,
+            RS.HttpTileProvider_Error_Unauthorized_Title,
+            string.Format(RS.HttpTileProvider_Error_Unauthorized_Message, Info.Name)
+        );
+    }
+
+    private bool IsSuspendedCore()
+    {
+        if (!_suspended)
         {
-            _consecutiveFailures = 0;
-            _cooldownExponent = 0;
+            return false;
+        }
+
+        if (_suspendedIndefinitely)
+        {
+            return true;
+        }
+
+        if (_suspendedUntil.HasValue && _timeProvider.GetUtcNow() >= _suspendedUntil.Value)
+        {
             _suspended = false;
-            _suspendedIndefinitely = false;
             _suspendedUntil = null;
+            return false;
+        }
+
+        return true;
+    }
+
+    private void HandleSuccess(long stateVersion)
+    {
+        using (StateLock.EnterScope())
+        {
+            if (_stateVersion != stateVersion)
+            {
+                return;
+            }
+
+            ResetErrorStateCore();
         }
     }
 
-    private void HandleFailure(Exception exception)
+    private void ResetErrorStateCore()
+    {
+        _consecutiveFailures = 0;
+        _cooldownExponent = 0;
+        _suspended = false;
+        _suspendedIndefinitely = false;
+        _suspendedUntil = null;
+    }
+
+    private void HandleFailure(Exception exception, long stateVersion)
     {
         if (exception is OperationCanceledException)
         {
             throw exception;
         }
 
-        using (_stateLock.EnterScope())
+        using (StateLock.EnterScope())
         {
-            if (_suspended)
+            if (_suspended || _stateVersion != stateVersion)
             {
                 return;
             }
@@ -175,15 +238,7 @@ public abstract class HttpTileProvider : AsyncDisposableOnce, ITileProvider
                         return;
                     }
 
-                    _suspended = true;
-                    _suspendedIndefinitely = true;
-                    _suspendedUntil = null;
-
-                    throw new DownloadTileException(
-                        ex.Message,
-                        RS.HttpTileProvider_Error_Unauthorized_Title,
-                        string.Format(RS.HttpTileProvider_Error_Unauthorized_Message, Info.Name)
-                    );
+                    throw SuspendUnauthorizedCore(ex.Message);
                 }
                 case HttpRequestException
                 {

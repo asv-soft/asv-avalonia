@@ -1057,5 +1057,50 @@ namespace Asv.Avalonia.GeoMap {
                 return ResourceManager.GetString("YandexTileProvider_Info_Name", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to API key required.
+        /// </summary>
+        public static string SettingsGeoMapView_ApiKeyRequired_Message {
+            get {
+                return ResourceManager.GetString("SettingsGeoMapView_ApiKeyRequired_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Access to {0}.
+        /// </summary>
+        public static string EditApiKeyDialogPrefab_Content_ProviderTitle {
+            get {
+                return ResourceManager.GetString("EditApiKeyDialogPrefab_Content_ProviderTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An API key is required to load this map..
+        /// </summary>
+        public static string EditApiKeyDialogView_Description {
+            get {
+                return ResourceManager.GetString("EditApiKeyDialogView_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to API key.
+        /// </summary>
+        public static string EditApiKeyDialogView_ApiKeyProperty_Label {
+            get {
+                return ResourceManager.GetString("EditApiKeyDialogView_ApiKeyProperty_Label", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter API key.
+        /// </summary>
+        public static string EditApiKeyDialogView_ApiKeyProperty_Watermark {
+            get {
+                return ResourceManager.GetString("EditApiKeyDialogView_ApiKeyProperty_Watermark", resourceCulture);
+            }
+        }
     }
 }

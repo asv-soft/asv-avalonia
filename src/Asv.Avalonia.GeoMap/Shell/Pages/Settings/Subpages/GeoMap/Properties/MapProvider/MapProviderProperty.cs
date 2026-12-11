@@ -13,7 +13,6 @@ public class MapProviderProperty : PropertyComboBoxViewModel
 
     private readonly IMapService _mapService;
     private readonly IDialogService _dialogService;
-    private readonly MenuItem _editApiKeyMenuItem;
 
     public MapProviderProperty()
         : this(NullMapService.Instance, DesignTime.DialogService, DesignTime.LoggerFactory)
@@ -38,24 +37,21 @@ public class MapProviderProperty : PropertyComboBoxViewModel
 
         foreach (var provider in mapService.AvailableProviders.OrderBy(p => p.Info.Group.Id))
         {
-            ItemsSource.Add(new TileProviderViewModel(provider));
+            ItemsSource.Add(
+                provider is IProtectedTileProvider protectedProvider
+                    ? new ProtectedTileProviderViewModel(protectedProvider)
+                    : new TileProviderViewModel(provider)
+            );
         }
 
         CurrentProvider = new BindableReactiveProperty<TileProviderViewModel?>().DisposeItWith(
             Disposable
         );
-        EditApiKeyCommand = new ReactiveCommand(EditApiKeyAsync).DisposeItWith(Disposable);
+        EditApiKeyCommand = new ReactiveCommand(EditApiKeyAsync, AwaitOperation.Drop).DisposeItWith(
+            Disposable
+        );
         IsEditApiKeyEnabled = new BindableReactiveProperty<bool>(false).DisposeItWith(Disposable);
-
-        _editApiKeyMenuItem = new MenuItem(
-            "edit_provider_api_key",
-            RS.SettingsGeoMapView_EditProviderApiKey_Tooltip
-        )
-        {
-            Icon = MaterialIconKind.Pencil,
-            Command = EditApiKeyCommand,
-        };
-        Menu.Add(_editApiKeyMenuItem);
+        IsApiKeyMissing = new BindableReactiveProperty<bool>(false).DisposeItWith(Disposable);
 
         _mapService
             .CurrentProvider.ObserveOnUIThreadDispatcher()
@@ -70,6 +66,7 @@ public class MapProviderProperty : PropertyComboBoxViewModel
 
     public BindableReactiveProperty<TileProviderViewModel?> CurrentProvider { get; }
     public BindableReactiveProperty<bool> IsEditApiKeyEnabled { get; }
+    public BindableReactiveProperty<bool> IsApiKeyMissing { get; }
     public ReactiveCommand EditApiKeyCommand { get; }
 
     protected override ValueTask ApplyFromUser(IHeadlinedViewModel item, CancellationToken cancel)
@@ -109,24 +106,55 @@ public class MapProviderProperty : PropertyComboBoxViewModel
 
     private void UpdateApiKeyActionState()
     {
-        var isEnabled = CurrentProvider.Value?.Provider is IProtectedTileProvider;
-        IsEditApiKeyEnabled.Value = isEnabled;
-        _editApiKeyMenuItem.IsEnabled = isEnabled;
+        var isProtected = false;
+        var hasKey = false;
+
+        if (CurrentProvider.Value is ProtectedTileProviderViewModel current)
+        {
+            current.RefreshApiKeyState();
+            isProtected = true;
+            hasKey = !string.IsNullOrWhiteSpace(
+                _mapService.GetProviderApiKey(current.Provider.Info.Id)
+            );
+        }
+
+        var isMissing = isProtected && !hasKey;
+
+        IsEditApiKeyEnabled.Value = isProtected;
+        IsApiKeyMissing.Value = isMissing;
     }
 
     private async ValueTask EditApiKeyAsync(Unit unit, CancellationToken cancel)
     {
-        if (CurrentProvider.Value is not { Provider: IProtectedTileProvider })
+        if (CurrentProvider.Value is not ProtectedTileProviderViewModel current)
         {
             return;
         }
 
-        var currentKey = _mapService.GetProviderApiKey(CurrentProvider.Value.Provider.Info.Id);
-        var result = await _dialogService.ShowEditApiKeyDialogAsync(currentApiKey: currentKey);
+        var currentKey = _mapService.GetProviderApiKey(current.Provider.Info.Id);
+        var isMissing = string.IsNullOrWhiteSpace(currentKey);
+        var providerName =
+            current.Provider.Info.Group == TileProviderGroup.Other
+                ? current.Provider.Info.Name
+                : current.Provider.Info.Group.ToString();
+        var result = await _dialogService.ShowEditApiKeyDialogAsync(
+            currentApiKey: currentKey,
+            icon: MaterialIconKind.KeyVariant,
+            status: isMissing ? ShellErrorState.Warning : ShellErrorState.Normal,
+            iconColor: isMissing ? AsvColorKind.Warning : AsvColorKind.None,
+            providerName: providerName
+        );
+
+        if (IsDisposed || cancel.IsCancellationRequested)
+        {
+            return;
+        }
 
         if (result != currentKey)
         {
-            _mapService.SetProviderApiKey(CurrentProvider.Value.Provider.Info.Id, result);
+            _mapService.SetProviderApiKey(current.Provider.Info.Id, result);
+            current.RefreshApiKeyState();
+            UpdateApiKeyActionState();
         }
     }
 }

@@ -25,6 +25,11 @@ public sealed class EditApiKeyDialogPayload
     /// </summary>
     public ShellErrorState Status { get; init; } = ShellErrorState.Normal;
 
+    /// <summary>
+    /// Gets or inits the optional provider display name shown in the dialog title.
+    /// </summary>
+    public string? ProviderName { get; init; }
+
     public string? CurrentApiKey { get; init; }
 }
 
@@ -41,7 +46,12 @@ public sealed class EditApiKeyDialogPrefab(ILoggerFactory loggerFactory)
             Icon = dialogPayload.Icon,
             IconColor = dialogPayload.IconColor,
             Status = dialogPayload.Status,
-            Title = RS.EditApiKeyDialogPrefab_Content_Title,
+            Title = string.IsNullOrWhiteSpace(dialogPayload.ProviderName)
+                ? RS.EditApiKeyDialogPrefab_Content_Title
+                : string.Format(
+                    RS.EditApiKeyDialogPrefab_Content_ProviderTitle,
+                    dialogPayload.ProviderName
+                ),
             PrimaryButtonText = RS.EditApiKeyDialogPrefab_Content_PrimaryButton,
             SecondaryButtonText = Avalonia.RS.DialogButton_Cancel,
             DefaultButton = ContentDialogButton.Primary,

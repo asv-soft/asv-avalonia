@@ -13,6 +13,10 @@ public static class SettingsGeoMapRegistrations
                 SettingsGeoMapView,
                 SettingsGeoMapTreePageMenu
             >(SettingsGeoMapViewModel.PageId);
+            builder.AppBuilder.ViewLocator.RegisterViewFor<
+                MapProviderProperty,
+                MapProviderPropertyView
+            >();
 
             return builder;
         }

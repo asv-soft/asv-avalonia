@@ -509,4 +509,19 @@
   <data name="MapPreloadDialog_CenterFormat" xml:space="preserve">
     <value>Центр: {0:F6}, {1:F6}</value>
   </data>
+  <data name="SettingsGeoMapView_ApiKeyRequired_Message" xml:space="preserve">
+    <value>Требуется API-ключ</value>
+  </data>
+  <data name="EditApiKeyDialogPrefab_Content_ProviderTitle" xml:space="preserve">
+    <value>Доступ к {0}</value>
+  </data>
+  <data name="EditApiKeyDialogView_Description" xml:space="preserve">
+    <value>Для загрузки этой карты нужен API-ключ.</value>
+  </data>
+  <data name="EditApiKeyDialogView_ApiKeyProperty_Label" xml:space="preserve">
+    <value>API-ключ</value>
+  </data>
+  <data name="EditApiKeyDialogView_ApiKeyProperty_Watermark" xml:space="preserve">
+    <value>Введите API-ключ</value>
+  </data>
 </root>
