@@ -74,7 +74,7 @@ Reference the host's shared API package from the plugin package and use a packag
 
 By default the bootloader scans immediate subdirectories of `plugins` under the host content root. Each plugin directory must contain exactly one `.nupkg`. `PluginBootloaderOptions.AdditionalFolderPerPlugin` can add explicit development directories; missing directories are skipped.
 
-The loader prepares plugin assemblies and registers their entry points through a host post-configuration callback. Installation is not live activation: restart the application to load newly installed packages. Plugin load contexts and their assemblies are application code, so install packages from sources you trust.
+The loader prepares plugin assemblies and registers their entry points through a host post-configuration callback. Installation is not live activation: restart the application to load newly installed packages. Plugin load contexts and their assemblies are application code, so install packages from sources you trust. Exceptions caught while scanning or initializing plugins are saved as crash reports; see [FAQ: Where are crash reports saved?](faq.md#crash-reports) for where to find them.
 
 ## Manage plugins in the shell
 
