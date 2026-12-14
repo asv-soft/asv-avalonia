@@ -457,7 +457,7 @@
     <value>Preload map</value>
   </data>
   <data name="MapPreloadDialog_Instructions" xml:space="preserve">
-    <value>Click the map or drag the marker to choose the center. The circle shows the download area.</value>
+    <value>Click the map or drag the marker to choose the center. The shaded area shows the download region.</value>
   </data>
   <data name="MapPreloadDialog_Radius" xml:space="preserve">
     <value>Download radius, km</value>

@@ -4,6 +4,7 @@
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     </PropertyGroup>
     <ItemGroup>
+        <InternalsVisibleTo Include="Asv.Avalonia.Test" />
         <ProjectReference Include="..\Asv.Avalonia\Asv.Avalonia.csproj" />
         <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
         <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.8" />

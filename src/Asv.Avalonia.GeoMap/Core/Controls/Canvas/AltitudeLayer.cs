@@ -186,6 +186,7 @@ public sealed class AltitudeLayer : Control
 
         _polygons.Clear();
         foreach (var remaining in _items)
+        {
             if (
                 ShowPolygonAltitudes
                 && remaining.Polygon is INotifyCollectionChanged polygon
@@ -194,6 +195,7 @@ public sealed class AltitudeLayer : Control
             {
                 polygon.CollectionChanged += PolygonChanged;
             }
+        }
 
         InvalidateVisual();
     }
@@ -213,7 +215,24 @@ public sealed class AltitudeLayer : Control
 
     public override void Render(DrawingContext context)
     {
-        if (!IsVisible || _attached is null || Stroke is null)
+        if (!IsVisible || _attached is not { } source || Stroke is null)
+        {
+            return;
+        }
+
+        var projection = source.Provider.Projection;
+        var worldSize = source.Provider.TileSize * Math.Pow(2, source.Zoom);
+        if (!double.IsFinite(worldSize) || worldSize <= 0.0)
+        {
+            return;
+        }
+
+        var centerPixel = projection.Wgs84ToPixels(
+            source.CenterMap,
+            source.Zoom,
+            source.Provider.TileSize
+        );
+        if (!double.IsFinite(centerPixel.X) || !double.IsFinite(centerPixel.Y))
         {
             return;
         }
@@ -230,77 +249,137 @@ public sealed class AltitudeLayer : Control
             }
 
             var pen = item.Pen ?? new Pen(Stroke, 1.5);
-            var vertices = polygon
-                .Select(vertex =>
-                {
-                    var bottom = Project(vertex);
-                    var height = Math.Abs(vertex.Altitude) * PixelsPerMeter;
-                    return (
-                        Bottom: bottom,
-                        Top: bottom - new Point(0, height),
-                        Valid: double.IsFinite(height)
-                    );
-                })
-                .ToArray();
-            var edgeCount =
-                item.IsPolygonClosed && vertices.Length > 2 ? vertices.Length : vertices.Length - 1;
+            var path = new WorldPath(
+                polygon,
+                item.IsPolygonClosed,
+                projection,
+                source.Zoom,
+                source.Provider.TileSize
+            );
+            var edges = BuildEdges(source, path, polygon);
+            DrawSideFaces(context, edges, pen.Brush);
+            DrawStemsAndTopEdges(context, source, path, polygon, edges, pen);
+        }
+    }
 
-            // Fill all side faces before drawing outlines to retain clear edges.
-            using (context.PushOpacity(0.15))
+    private double GetHeight(GeoPoint point) => Math.Abs(point.Altitude) * PixelsPerMeter;
+
+    private List<AltitudeEdge> BuildEdges(
+        MapItemsControl source,
+        WorldPath path,
+        IList<GeoPoint> polygon
+    )
+    {
+        var edges = new List<AltitudeEdge>(path.Count);
+        foreach (var segment in path.Segments())
+        {
+            var from = GetHeight(polygon[segment.StartIndex]);
+            var to = GetHeight(polygon[segment.EndIndex]);
+            if (!double.IsFinite(from) || !double.IsFinite(to))
             {
-                for (var i = 0; i < edgeCount; i++)
-                {
-                    var a = vertices[i];
-                    var b = vertices[(i + 1) % vertices.Length];
-                    if (!a.Valid || !b.Valid)
-                    {
-                        continue;
-                    }
-
-                    var face = new StreamGeometry();
-                    using (var geometry = face.Open())
-                    {
-                        geometry.BeginFigure(a.Bottom, true);
-                        geometry.LineTo(a.Top);
-                        geometry.LineTo(b.Top);
-                        geometry.LineTo(b.Bottom);
-                        geometry.EndFigure(true);
-                    }
-
-                    context.DrawGeometry(pen.Brush, null, face);
-                }
+                continue;
             }
 
-            using (context.PushOpacity(0.5))
+            edges.Add(
+                CreateEdge(
+                    Project(source, segment.Start),
+                    Project(source, segment.End),
+                    double.Lerp(from, to, segment.StartFraction),
+                    double.Lerp(from, to, segment.EndFraction)
+                )
+            );
+        }
+
+        return edges;
+    }
+
+    private static void DrawSideFaces(
+        DrawingContext context,
+        List<AltitudeEdge> edges,
+        IBrush? brush
+    )
+    {
+        // Fill all side faces before drawing outlines to retain clear edges.
+        using (context.PushOpacity(0.15))
+        {
+            foreach (var edge in edges)
             {
-                foreach (var vertex in vertices)
+                var face = new StreamGeometry();
+                using (var geometry = face.Open())
                 {
-                    if (vertex.Valid)
-                    {
-                        context.DrawLine(pen, vertex.Bottom, vertex.Top);
-                    }
+                    geometry.BeginFigure(edge.StartBottom, true);
+                    geometry.LineTo(edge.StartTop);
+                    geometry.LineTo(edge.EndTop);
+                    geometry.LineTo(edge.EndBottom);
+                    geometry.EndFigure(true);
                 }
 
-                for (var i = 0; i < edgeCount; i++)
-                {
-                    var a = vertices[i];
-                    var b = vertices[(i + 1) % vertices.Length];
-                    if (a.Valid && b.Valid)
-                    {
-                        context.DrawLine(pen, a.Top, b.Top);
-                    }
-                }
+                context.DrawGeometry(brush, null, face);
             }
         }
     }
 
-    private Point Project(GeoPoint location)
+    private void DrawStemsAndTopEdges(
+        DrawingContext context,
+        MapItemsControl source,
+        WorldPath path,
+        IList<GeoPoint> polygon,
+        List<AltitudeEdge> edges,
+        IPen pen
+    )
     {
-        var source = _attached!;
+        using (context.PushOpacity(0.5))
+        {
+            foreach (var vertex in path.VisibleVertices())
+            {
+                var height = GetHeight(polygon[vertex.OutgoingIndex]);
+                if (vertex.IncomingIndex != vertex.OutgoingIndex)
+                {
+                    // Coincident stems share a baseline. Draw their union once at the configured opacity.
+                    var incoming = GetHeight(polygon[vertex.IncomingIndex]);
+                    if (
+                        double.IsFinite(incoming) && (!double.IsFinite(height) || incoming > height)
+                    )
+                    {
+                        height = incoming;
+                    }
+                }
+
+                if (double.IsFinite(height))
+                {
+                    var bottom = Project(source, vertex.Point);
+                    context.DrawLine(pen, bottom, bottom - new Point(0, height));
+                }
+            }
+
+            foreach (var edge in edges)
+            {
+                context.DrawLine(pen, edge.StartTop, edge.EndTop);
+            }
+        }
+    }
+
+    private static AltitudeEdge CreateEdge(
+        Point startBottom,
+        Point endBottom,
+        double startHeight,
+        double endHeight
+    )
+    {
+        return new AltitudeEdge(
+            startBottom,
+            startBottom - new Point(0, startHeight),
+            endBottom,
+            endBottom - new Point(0, endHeight)
+        );
+    }
+
+    private Point Project(MapItemsControl source, Point worldPoint)
+    {
         var half = new Point(source.Bounds.Width / 2, source.Bounds.Height / 2);
         var projection = source.Provider.Projection;
         var offset =
-            projection.Wgs84ToPixels(location, source.Zoom, source.Provider.TileSize)
+            worldPoint
             - projection.Wgs84ToPixels(source.CenterMap, source.Zoom, source.Provider.TileSize);
         var angle = source.Rotation * Math.PI / 180;
         var point =
@@ -310,5 +389,18 @@ public sealed class AltitudeLayer : Control
                 (offset.X * Math.Sin(angle)) + (offset.Y * Math.Cos(angle))
             );
         return source.TranslatePoint(point, this) ?? point;
+    }
+
+    private readonly struct AltitudeEdge(
+        Point startBottom,
+        Point startTop,
+        Point endBottom,
+        Point endTop
+    )
+    {
+        public Point StartBottom { get; } = startBottom;
+        public Point StartTop { get; } = startTop;
+        public Point EndBottom { get; } = endBottom;
+        public Point EndTop { get; } = endTop;
     }
 }

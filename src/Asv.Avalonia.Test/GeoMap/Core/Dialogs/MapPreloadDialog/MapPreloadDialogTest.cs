@@ -20,6 +20,72 @@ namespace Asv.Avalonia.Test;
 public sealed class MapPreloadDialogTest
 {
     [AvaloniaFact]
+    public async Task Radius_MaximumValue_FillsWholeMapBeforeDownload()
+    {
+        // Arrange
+        using var map = new DialogMapService();
+        var preload = new DialogPreloadService();
+        using var model = new MapPreloadDialogViewModel(map, preload, GeoPoint.Zero);
+        var view = new MapPreloadDialogView { DataContext = model };
+        var marker = Assert.IsType<MapItem>(view.GetControl<MapItemsControl>("AreaMap").Items[0]);
+        var radius = view.GetControl<NumericUpDown>("RadiusInput");
+
+        // Act
+        radius.SetCurrentValue(NumericUpDown.ValueProperty, radius.Maximum);
+
+        // Assert
+        Assert.Equal(20_015.2m, model.RadiusKm.Value);
+        Assert.True(marker.IsPolygonFillInverted);
+        Assert.NotNull(marker.Polygon);
+        Assert.Empty(marker.Polygon);
+        Assert.Equal(0, preload.DownloadCalls);
+        await WaitUntilAsync(() => model.CanDownload.Value);
+        await model.DownloadAsync();
+        Assert.NotNull(preload.Request);
+        Assert.Equal(20_015.2, preload.Request.RadiusKm);
+        radius.SetCurrentValue(NumericUpDown.ValueProperty, 5m);
+        Assert.False(marker.IsPolygonFillInverted);
+        Assert.NotNull(marker.Polygon);
+        Assert.Equal(73, marker.Polygon.Count);
+        await model.CancelAndWaitAsync();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(0, 90, 15000)]
+    [InlineData(0, 0, 20000)]
+    [InlineData(55, -170, 11500)]
+    [InlineData(-55, 170, 11500)]
+    public async Task Radius_LargerThanHemisphere_ExcludesAntipodeAndKeepsDownloadCenter(
+        double latitude,
+        double longitude,
+        int radius
+    )
+    {
+        // Arrange
+        using var map = new DialogMapService();
+        var preload = new DialogPreloadService();
+        var center = new GeoPoint(latitude, longitude, 0);
+        using var model = new MapPreloadDialogViewModel(map, preload, center);
+        var view = new MapPreloadDialogView { DataContext = model };
+        var marker = Assert.IsType<MapItem>(view.GetControl<MapItemsControl>("AreaMap").Items[0]);
+
+        // Act
+        model.RadiusKm.Value = radius;
+        await WaitUntilAsync(() => model.CanDownload.Value);
+        await model.DownloadAsync();
+
+        // Assert
+        Assert.True(marker.IsPolygonFillInverted);
+        Assert.NotNull(marker.Polygon);
+        Assert.NotEmpty(marker.Polygon);
+        Assert.Equal(marker.Polygon[0], marker.Polygon[^1]);
+        Assert.NotNull(preload.Request);
+        Assert.Equal(center, preload.Request.Center);
+        Assert.Equal(radius, preload.Request.RadiusKm);
+        await model.CancelAndWaitAsync();
+    }
+
+    [AvaloniaFact]
     public async Task Defaults_ExcludeEmptyProviderAndPreserveGlobalMapSettings()
     {
         // Arrange
@@ -89,7 +155,8 @@ public sealed class MapPreloadDialogTest
             Assert.False(viewModel.ParametersEnabled.Value);
             viewModel.SelectCenter(new GeoPoint(10, 20, 0));
             Assert.Equal(GeoPoint.Zero, viewModel.Center.Value);
-            Assert.Equal(5, preload.Request!.RadiusKm);
+            Assert.NotNull(preload.Request);
+            Assert.Equal(5, preload.Request.RadiusKm);
 
             var closing = viewModel.CancelAndWaitAsync();
             await preload.CancellationObserved.Task.WaitAsync(TimeSpan.FromSeconds(5));
@@ -98,15 +165,18 @@ public sealed class MapPreloadDialogTest
             preload.PersistenceCompleted.TrySetResult();
             await closing.WaitAsync(TimeSpan.FromSeconds(5));
             Assert.True(download.IsCompletedSuccessfully);
-            Assert.Equal(1, viewModel.LastResult!.DownloadedTiles);
-            Assert.Equal(1000, viewModel.LastResult.DownloadedBytes);
+            var result = viewModel.LastResult;
+            Assert.NotNull(result);
+            Assert.Equal(1, result.DownloadedTiles);
+            Assert.Equal(1000, result.DownloadedBytes);
 
             var notifications = 0;
             using var subscription = viewModel
                 .ProgressPercent.Skip(1)
                 .Subscribe(_ => notifications++);
             viewModel.Dispose();
-            preload.Progress!.Report(new MapPreloadProgress(4, 4, 0, 4, 0, 4000));
+            Assert.NotNull(preload.Progress);
+            preload.Progress.Report(new MapPreloadProgress(4, 4, 0, 4, 0, 4000));
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(0, notifications);
         }
@@ -176,25 +246,25 @@ public sealed class MapPreloadDialogTest
                 contentScroller.VerticalScrollBarVisibility
             );
             var view = Assert.IsType<MapPreloadDialogView>(scene.View);
-            var map = view.FindControl<MapItemsControl>("AreaMap")!;
+            var map = view.GetControl<MapItemsControl>("AreaMap");
             var viewModel = Assert.IsType<MapPreloadDialogViewModel>(view.DataContext);
             var marker = Assert.IsType<MapItem>(map.Items[0]);
             Assert.InRange(map.Bounds.Width, 400, 1000);
             Assert.InRange(map.Bounds.Height, 250, 650);
 
-            var clickPoint = map.TranslatePoint(new Point(90, 70), scene.Window)!.Value;
+            var clickPoint = Assert.NotNull(map.TranslatePoint(new Point(90, 70), scene.Window));
             scene.Window.MouseDown(clickPoint, MouseButton.Left);
             scene.Window.MouseUp(clickPoint, MouseButton.Left);
             Assert.NotEqual(GeoPoint.Zero, viewModel.Center.Value);
             Assert.Equal(viewModel.Center.Value, marker.Location);
             var clickedCenter = viewModel.Center.Value;
             scene.Window.UpdateLayout();
-            var markerPoint = marker
-                .TranslatePoint(
+            var markerPoint = Assert.NotNull(
+                marker.TranslatePoint(
                     new Point(marker.Bounds.Width / 2, marker.Bounds.Height / 2),
                     scene.Window
-                )!
-                .Value;
+                )
+            );
             scene.Window.MouseDown(markerPoint, MouseButton.Left);
             scene.Window.MouseMove(
                 markerPoint + new Vector(40, 20),
@@ -207,7 +277,8 @@ public sealed class MapPreloadDialogTest
             viewModel.RadiusKm.Value = 7;
             Assert.NotSame(oldPolygon, marker.Polygon);
             Assert.Same(viewModel.RadiusPolygon.Value, marker.Polygon);
-            Assert.Equal(73, marker.Polygon!.Count);
+            Assert.NotNull(marker.Polygon);
+            Assert.Equal(73, marker.Polygon.Count);
 
             await WaitUntilAsync(() => viewModel.CanDownload.Value);
             _ = viewModel.DownloadAsync();
@@ -242,7 +313,8 @@ public sealed class MapPreloadDialogTest
             Assert.False(viewModel.IsDisposed);
             scene.PreloadService.PersistenceCompleted.TrySetResult();
             var result = await showing.WaitAsync(TimeSpan.FromSeconds(5));
-            Assert.Equal(1, result!.DownloadedTiles);
+            Assert.NotNull(result);
+            Assert.Equal(1, result.DownloadedTiles);
             Assert.True(viewModel.IsDisposed);
         }
         finally
@@ -362,7 +434,7 @@ public sealed class MapPreloadDialogTest
                     (viewModel, _) =>
                     {
                         View = new MapPreloadDialogView { DataContext = viewModel };
-                        var map = View.FindControl<MapItemsControl>("AreaMap")!;
+                        var map = View.GetControl<MapItemsControl>("AreaMap");
                         // Keep the production view, marker, and coordinate canvas without requiring AppHost's tile loader.
                         map.ItemsPanel = new FuncTemplate<Panel?>(() =>
                         {

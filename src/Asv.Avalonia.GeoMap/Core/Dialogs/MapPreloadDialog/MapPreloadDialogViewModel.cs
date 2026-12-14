@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Asv.Common;
 using Asv.Modeling;
@@ -10,6 +11,10 @@ namespace Asv.Avalonia.GeoMap;
 public sealed class MapPreloadDialogViewModel : DialogViewModelBase
 {
     public const string DialogId = $"{BaseId}-map-preload";
+
+    // Round up to the radius editor's tenth of a kilometer so the antipode is included.
+    public static decimal MaximumRadiusKm { get; } =
+        Math.Ceiling((decimal)MapPreloadTilePlanner.WholeWorldRadiusKm * 10) / 10;
 
     private readonly IMapPreloadService _preloadService;
     private CancellationTokenSource? _estimateCancellation;
@@ -67,6 +72,7 @@ public sealed class MapPreloadDialogViewModel : DialogViewModelBase
         RequestDelayMs = Own(new BindableReactiveProperty<decimal?>(200));
         Concurrency = Own(new BindableReactiveProperty<decimal?>(2));
         RadiusPolygon = Own(new BindableReactiveProperty<IList<GeoPoint>>([]));
+        IsRadiusFillInverted = Own(new BindableReactiveProperty<bool>(false));
         IsRunning = Own(new BindableReactiveProperty<bool>(false));
         ParametersEnabled = Own(new BindableReactiveProperty<bool>(true));
         IsEstimating = Own(new BindableReactiveProperty<bool>(false));
@@ -100,6 +106,7 @@ public sealed class MapPreloadDialogViewModel : DialogViewModelBase
 
         Center.Skip(1).Subscribe(_ => ParametersChanged()).DisposeItWith(Disposable);
         RadiusKm.Skip(1).Subscribe(_ => ParametersChanged()).DisposeItWith(Disposable);
+        PreviewProvider.Skip(1).Subscribe(_ => UpdateRadiusPolygon()).DisposeItWith(Disposable);
         MinZoom.Skip(1).Subscribe(_ => ScheduleEstimate()).DisposeItWith(Disposable);
         MaxZoom.Skip(1).Subscribe(_ => ScheduleEstimate()).DisposeItWith(Disposable);
         RequestDelayMs.Skip(1).Subscribe(_ => ScheduleEstimate()).DisposeItWith(Disposable);
@@ -141,6 +148,7 @@ public sealed class MapPreloadDialogViewModel : DialogViewModelBase
     public BindableReactiveProperty<decimal?> RequestDelayMs { get; }
     public BindableReactiveProperty<decimal?> Concurrency { get; }
     public BindableReactiveProperty<IList<GeoPoint>> RadiusPolygon { get; }
+    public BindableReactiveProperty<bool> IsRadiusFillInverted { get; }
     public BindableReactiveProperty<bool> IsRunning { get; }
     public BindableReactiveProperty<bool> ParametersEnabled { get; }
     public BindableReactiveProperty<bool> IsEstimating { get; }
@@ -221,15 +229,25 @@ public sealed class MapPreloadDialogViewModel : DialogViewModelBase
             Center.Value.Latitude,
             Center.Value.Longitude
         );
-        var radius = (double)(RadiusKm.Value ?? 0);
-        RadiusPolygon.Value =
-            radius > 0 ? MapPreloadTilePlanner.CreateBoundary(Center.Value, radius).ToArray() : [];
+        UpdateRadiusPolygon();
         ScheduleEstimate();
     }
 
-    private bool TryCreateRequest(out MapPreloadRequest request)
+    private void UpdateRadiusPolygon()
     {
-        request = null!;
+        var radius = (double)(RadiusKm.Value ?? 0);
+        (RadiusPolygon.Value, IsRadiusFillInverted.Value) =
+            radius > 0
+                ? MapPreloadTilePlanner.CreatePreview(
+                    Center.Value,
+                    radius,
+                    PreviewProvider.Value.Projection.MaxLatitude
+                )
+                : ([], false);
+    }
+
+    private bool TryCreateRequest([NotNullWhen(true)] out MapPreloadRequest? request)
+    {
         var providers = Providers
             .Where(provider => provider.IsSelected.Value)
             .Select(provider => provider.Provider)
@@ -237,7 +255,8 @@ public sealed class MapPreloadDialogViewModel : DialogViewModelBase
         if (
             providers.Length == 0
             || RadiusKm.Value is not { } radius
-            || radius is <= 0 or > 20000
+            || radius <= 0
+            || radius > MaximumRadiusKm
             || MinZoom.Value is not { } minZoom
             || MaxZoom.Value is not { } maxZoom
             || minZoom < 0
@@ -256,6 +275,7 @@ public sealed class MapPreloadDialogViewModel : DialogViewModelBase
             || Math.Abs(Center.Value.Longitude) > 180
         )
         {
+            request = null;
             return false;
         }
 

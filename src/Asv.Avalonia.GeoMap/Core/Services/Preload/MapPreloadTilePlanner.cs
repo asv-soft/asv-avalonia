@@ -5,12 +5,46 @@ namespace Asv.Avalonia.GeoMap;
 
 public static class MapPreloadTilePlanner
 {
+    internal const double WholeWorldRadiusKm = Math.PI * EarthRadiusKm;
+
     private const double EarthRadiusKm = 6371.0088;
     private const double DegreesToRadians = Math.PI / 180;
+    private const int DefaultSegments = 72;
+    private const double MaxPreviewSegmentKm = 25;
 
     public static IEnumerable<TileKey> EnumerateTiles(
         MapPreloadRequest request,
         CancellationToken cancellationToken = default
+    )
+    {
+        foreach (var (provider, zoom) in EnumerateLevels(request, cancellationToken))
+        {
+            foreach (var key in EnumerateLevel(request, provider, zoom, cancellationToken))
+            {
+                yield return key;
+            }
+        }
+    }
+
+    internal static long CountTiles(MapPreloadRequest request, CancellationToken cancellationToken)
+    {
+        long count = 0;
+        foreach (var (provider, zoom) in EnumerateLevels(request, cancellationToken))
+        {
+            // A complete world contains 2^zoom tiles along each axis.
+            var levelCount =
+                request.RadiusKm >= WholeWorldRadiusKm
+                    ? 1L << (2 * zoom)
+                    : EnumerateLevel(request, provider, zoom, cancellationToken).LongCount();
+            count = checked(count + levelCount);
+        }
+
+        return count;
+    }
+
+    private static IEnumerable<(ITileProvider Provider, int Zoom)> EnumerateLevels(
+        MapPreloadRequest request,
+        CancellationToken cancellationToken
     )
     {
         Validate(request);
@@ -27,18 +61,24 @@ public static class MapPreloadTilePlanner
             var maxZoom = Math.Min(request.MaxZoom, provider.Info.MaxZoom);
             for (var zoom = minZoom; zoom <= maxZoom; zoom++)
             {
-                foreach (var key in EnumerateLevel(request, provider, zoom, cancellationToken))
-                {
-                    yield return key;
-                }
+                cancellationToken.ThrowIfCancellationRequested();
+                yield return (provider, zoom);
             }
         }
     }
 
+    /// <summary>
+    /// Creates a closed spherical circle boundary around <paramref name="center"/> in clockwise (CW)
+    /// bearing order, matching the polar winding convention of <see cref="PolygonLayer"/>.
+    /// </summary>
+    /// <param name="center">The center of the circle.</param>
+    /// <param name="radiusKm">The circle radius in kilometers.</param>
+    /// <param name="segments">The number of boundary segments.</param>
+    /// <returns>The closed sequence of boundary points with the first point repeated at the end.</returns>
     public static IReadOnlyList<GeoPoint> CreateBoundary(
         GeoPoint center,
         double radiusKm,
-        int segments = 72
+        int segments = DefaultSegments
     )
     {
         ValidateRegion(center, radiusKm);
@@ -63,12 +103,83 @@ public static class MapPreloadTilePlanner
             var y = (horizontal * sinLongitude) + (east * cosLongitude);
             var z = (sinLatitude * cosRadius) + (cosLatitude * north);
             var pointLatitude = Math.Atan2(z, Math.Sqrt((x * x) + (y * y))) / DegreesToRadians;
-            var pointLongitude = Math.Atan2(y, x) / DegreesToRadians;
+
+            // Longitude is undefined at a pole. Join the two sides through the center meridian.
+            var pointLongitude = Math.Abs(pointLatitude).EqualsWithTolerance(90)
+                ? center.Longitude
+                : Math.Atan2(y, x) / DegreesToRadians;
             points[i] = new GeoPoint(pointLatitude, pointLongitude, center.Altitude);
         }
 
         points[^1] = points[0];
         return points;
+    }
+
+    internal static (IList<GeoPoint> Boundary, bool InvertFill) CreatePreview(
+        GeoPoint center,
+        double radiusKm,
+        double maxLatitude
+    )
+    {
+        if (radiusKm >= WholeWorldRadiusKm)
+        {
+            return ([], true);
+        }
+
+        // A disk larger than a hemisphere excludes a smaller disk around the antipode.
+        var invert = radiusKm > WholeWorldRadiusKm / 2;
+        if (invert)
+        {
+            center = new GeoPoint(
+                -center.Latitude,
+                center.Longitude >= 0 ? center.Longitude - 180 : center.Longitude + 180,
+                center.Altitude
+            );
+            radiusKm = WholeWorldRadiusKm - radiusKm;
+        }
+
+        // Bound the spacing on the sphere and keep all four cardinal bearings in the sample.
+        var circumference = Math.Tau * EarthRadiusKm * Math.Sin(radiusKm / EarthRadiusKm);
+        var quarterSegments = (int)Math.Ceiling(circumference / (4 * MaxPreviewSegmentKm));
+        var segments = Math.Max(DefaultSegments, 4 * quarterSegments);
+        var points = CreateBoundary(center, radiusKm, segments);
+        var boundary = new List<GeoPoint>(points.Count) { points[0] };
+        for (var i = 1; i <= segments; i++)
+        {
+            var a = points[i - 1].Latitude;
+            var b = points[i].Latitude;
+            var outside = Math.Abs(a) > maxLatitude;
+            if (outside != (Math.Abs(b) > maxLatitude))
+            {
+                var limit = Math.CopySign(maxLatitude, outside ? a : b);
+                boundary.Add(LatitudeIntersection(center, radiusKm, limit, i <= segments / 2));
+            }
+
+            boundary.Add(points[i]);
+        }
+
+        return (boundary, invert);
+    }
+
+    private static GeoPoint LatitudeIntersection(
+        GeoPoint center,
+        double radiusKm,
+        double limit,
+        bool east
+    )
+    {
+        // Solve the spherical distance equation at the projection edge before clamping latitude.
+        var latitude = center.Latitude * DegreesToRadians;
+        var edge = limit * DegreesToRadians;
+        var cosine =
+            (Math.Cos(radiusKm / EarthRadiusKm) - (Math.Sin(latitude) * Math.Sin(edge)))
+            / (Math.Cos(latitude) * Math.Cos(edge));
+        var delta = Math.Acos(Math.Clamp(cosine, -1, 1)) / DegreesToRadians;
+        var longitude = Math.IEEERemainder(center.Longitude + (east ? delta : -delta), 360);
+
+        // Keep the clipped endpoint on the outside so WorldPath omits the stroke along the cut.
+        var outside = Math.CopySign(Math.BitIncrement(Math.Abs(limit)), limit);
+        return new GeoPoint(outside, longitude, center.Altitude);
     }
 
     internal static void Validate(MapPreloadRequest request)

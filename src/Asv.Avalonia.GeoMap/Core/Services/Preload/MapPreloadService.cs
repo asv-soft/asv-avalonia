@@ -6,16 +6,10 @@ public sealed class MapPreloadService(IPersistentTileCache cache, TimeProvider t
     public MapPreloadService(IPersistentTileCache cache)
         : this(cache, TimeProvider.System) { }
 
-    public long CountTiles(MapPreloadRequest request, CancellationToken cancellationToken = default)
-    {
-        long count = 0;
-        foreach (var tile in MapPreloadTilePlanner.EnumerateTiles(request, cancellationToken))
-        {
-            count = checked(count + 1);
-        }
-
-        return count;
-    }
+    public long CountTiles(
+        MapPreloadRequest request,
+        CancellationToken cancellationToken = default
+    ) => MapPreloadTilePlanner.CountTiles(request, cancellationToken);
 
     public async Task<MapPreloadProgress> DownloadAsync(
         MapPreloadRequest request,

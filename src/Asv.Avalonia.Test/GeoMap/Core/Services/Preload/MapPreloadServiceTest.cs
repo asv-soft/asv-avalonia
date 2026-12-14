@@ -12,6 +12,52 @@ namespace Asv.Avalonia.Test;
 
 public class MapPreloadServiceTest
 {
+    [Fact]
+    public void CountTiles_WholeWorld_MatchesEnumeratedProviderLevelsWithoutProjection()
+    {
+        // Arrange
+        var first = new PreloadTestProvider("first", 2, 5);
+        var second = new PreloadTestProvider("second", 0, 2);
+        var request = Request(first, new PreloadTestProvider("FIRST"), second) with
+        {
+            RadiusKm = 20_015.2,
+            MinZoom = 1,
+            MaxZoom = 3,
+        };
+        var service = new MapPreloadService(new FailingCache());
+        var cancellation = TestContext.Current.CancellationToken;
+
+        // Act
+        var count = service.CountTiles(request, cancellation);
+
+        // Assert
+        Assert.False(first.ProjectionRequested);
+        Assert.False(second.ProjectionRequested);
+        Assert.Equal(100, count);
+        Assert.Equal(
+            MapPreloadTilePlanner.EnumerateTiles(request, cancellation).LongCount(),
+            count
+        );
+    }
+
+    [Fact]
+    public void CountTiles_CanceledWholeWorldRequest_ObservesCancellation()
+    {
+        // Arrange
+        var request = Request(new PreloadTestProvider("world")) with
+        {
+            RadiusKm = 20_015.2,
+        };
+        var service = new MapPreloadService(new FailingCache());
+        var cancellation = new CancellationToken(canceled: true);
+
+        // Act
+        var error = Record.Exception(() => service.CountTiles(request, cancellation));
+
+        // Assert
+        Assert.IsType<OperationCanceledException>(error);
+    }
+
     [AvaloniaFact]
     public async Task Download_TilesAlreadyCached_SkipsCachedTilesAndCountsDurableWrites()
     {
@@ -457,7 +503,16 @@ internal sealed class PreloadTestProvider(string id, int minZoom = 0, int maxZoo
             MinZoom = minZoom,
             MaxZoom = maxZoom,
         };
-    public IMapProjection Projection => WebMercatorProjection.Instance;
+    public bool ProjectionRequested { get; private set; }
+    public IMapProjection Projection
+    {
+        get
+        {
+            ProjectionRequested = true;
+            return WebMercatorProjection.Instance;
+        }
+    }
+
     public int TileSize => 256;
     public ConcurrentQueue<TileKey> Requests { get; } = new();
     public Func<TileKey, CancellationToken, Task<Tile?>> Download { get; set; } =
