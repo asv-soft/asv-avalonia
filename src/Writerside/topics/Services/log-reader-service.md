@@ -14,6 +14,11 @@ service as its data source.
 The order of the returned messages is not guaranteed — sort them on the consuming side if you need a
 strict chronology.
 
+> Fatal startup or runtime crash reports written by `AppHost.HandleApplicationCrash` are stored separately from
+> rolling application logs. See [FAQ: Where are crash reports saved?](faq.md#crash-reports) for their file locations
+> and format.
+> {style="note"}
+
 ## Usage
 
 Enumerate the messages with `await foreach`; pass a `CancellationToken` to stop a long enumeration
