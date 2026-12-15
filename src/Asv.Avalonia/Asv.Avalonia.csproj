@@ -139,6 +139,9 @@
         <Compile Update="Core\Controls\PropertyEditor\Properties\ToggleButtonGroup\PropertyToggleButtonGroupView.axaml.cs">
           <DependentUpon>PropertyToggleButtonGroupView.axaml</DependentUpon>
         </Compile>
+        <Compile Update="Core\Controls\PropertyEditor\Properties\DatePicker\PropertyDatePickerView.axaml.cs">
+          <DependentUpon>PropertyDatePickerView.axaml</DependentUpon>
+        </Compile>
     </ItemGroup>
 
     <ItemGroup>

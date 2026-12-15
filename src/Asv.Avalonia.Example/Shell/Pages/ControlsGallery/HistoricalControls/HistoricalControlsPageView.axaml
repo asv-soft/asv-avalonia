@@ -4,6 +4,8 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:example="clr-namespace:Asv.Avalonia.Example"
+    xmlns:asv="clr-namespace:Asv.Avalonia;assembly=Asv.Avalonia"
+    xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     mc:Ignorable="d"
     d:DesignWidth="800"
     d:DesignHeight="450"
@@ -177,6 +179,32 @@
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
                         </Grid>
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                        <TextBlock
+                            Text="{x:Static example:RS.HistoricalControlsPageView_Date}"
+                            VerticalAlignment="Center"
+                        />
+                        <DatePicker
+                            x:Name="PART_DatePicker"
+                            Grid.Column="1"
+                            MinWidth="0"
+                            MonthFormat="MMM"
+                            HorizontalAlignment="Stretch"
+                            SelectedDate="{Binding Date.ViewValue.Value, Mode=TwoWay}"
+                        />
+                        <Button
+                            x:Name="PART_ClearDate"
+                            Grid.Column="2"
+                            Padding="4"
+                            Theme="{StaticResource TransparentButton}"
+                            Command="{Binding #PART_DatePicker.Clear}"
+                            IsEnabled="{Binding Date.ViewValue.Value, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            ToolTip.Tip="{x:Static asv:RS.ClearCommand_CommandInfo_Name}"
+                            AutomationProperties.Name="{x:Static asv:RS.ClearCommand_CommandInfo_Name}"
+                        >
+                            <icons:MaterialIcon Kind="Close" Classes="smallest" />
+                        </Button>
                     </Grid>
                 </StackPanel>
             </Border>

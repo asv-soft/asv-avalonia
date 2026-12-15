@@ -24,8 +24,8 @@ builder.RegisterCore(core =>
 ```
 
 A custom callback replaces the corresponding default registration list. Register other control
-families your application uses as well. The property editor registration maps both editor view models
-and the built-in text, combo box, toggle group, unit, slider, switch, and button view models to views.
+families your application uses as well. `RegisterPropertyEditor()` maps both editor layouts and
+the built-in property types to their views.
 A custom property type needs its own view-locator mapping.
 
 In a view with the framework view locator configured, present the editor as content:
@@ -92,6 +92,7 @@ prefix through `PropertyEditorDisplayOptions.ShowPrefixIcon`.
 | `PropertyToggleSwitchReactive` | Edit a reactive Boolean. |
 | `PropertySliderReactive` | Edit a reactive number with explicit minimum and maximum. |
 | `PropertyComboBoxReactive` | Select an `IHeadlinedViewModel` from `ItemsSource`. |
+| `PropertyDatePickerReactive` | Select or clear a date in a `ReactiveProperty<DateTimeOffset?>`. |
 | `PropertyToggleButtonGroupReactive` | Present selection items as a button group. |
 | `PropertyUnitReactive` | Edit a numeric model value through an `IUnit`. |
 | `PropertyButtonViewModel` | Run an asynchronous action with optional reactive availability. |
@@ -106,6 +107,10 @@ that read. Supply an update stream for later model changes and perform the initi
 unit's numeric model representation and validates the SI value. Obtain units from `IUnitService`;
 do not implement display conversion by changing the stored model value. See [Unit Service](unit-service.md)
 for unit registration and conversion rules.
+
+For a standalone date picker, use `HistoricalDatePickerProperty` and bind `DatePicker.SelectedDate`
+to `ViewValue.Value` in two-way mode. Both date adapters record user edits, including clearing the
+selection. Updating the shared model directly leaves the undo history unchanged.
 
 Text adapters enable text undo by default through `enableUndo`. Unit properties use separate value
 and unit undo entries; avoid adding a second text history layer. Attach the editor to the application's

@@ -74,7 +74,7 @@
 
                         <Grid
                             ColumnDefinitions="180,*"
-                            RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                            RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
                             RowSpacing="8"
                         >
                             <TextBlock
@@ -140,6 +140,19 @@
                                 Grid.Column="1"
                                 Classes="value-text"
                                 Text="{Binding GeoPoint.Value}"
+                            />
+
+                            <TextBlock
+                                Grid.Row="5"
+                                Grid.Column="0"
+                                Classes="description value-label"
+                                Text="{x:Static example:RS.PropertyEditorPageViewModel_Date_Header}"
+                            />
+                            <TextBlock
+                                Grid.Row="5"
+                                Grid.Column="1"
+                                Classes="value-text"
+                                Text="{Binding SelectedDate.Value, StringFormat='{}{0:d}'}"
                             />
                         </Grid>
 

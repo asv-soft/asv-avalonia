@@ -144,6 +144,9 @@
     <data name="HistoricalControlsPageView_Unit" xml:space="preserve">
         <value>Скорость:</value>
     </data>
+    <data name="HistoricalControlsPageView_Date" xml:space="preserve">
+        <value>Дата:</value>
+    </data>
     <data name="HistoricalControlsPageView_Time" xml:space="preserve">
         <value>Время:</value>
     </data>
@@ -671,6 +674,12 @@
     </data>
     <data name="PropertyEditorPageViewModel_GeoPoint_Description" xml:space="preserve">
         <value>Описание геоточки</value>
+    </data>
+    <data name="PropertyEditorPageViewModel_Date_Header" xml:space="preserve">
+        <value>Дата</value>
+    </data>
+    <data name="PropertyEditorPageViewModel_Date_Description" xml:space="preserve">
+        <value>Выберите дату, чтобы обновить её во всех трёх редакторах.</value>
     </data>
     <data name="PropertyEditorPageViewModel_Time_Header" xml:space="preserve">
         <value>Время</value>

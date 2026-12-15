@@ -29,6 +29,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
     )
         : base(PageId, context)
     {
+        SelectedDate = new BindableReactiveProperty<DateTimeOffset?>().AddTo(ref DisposableBag);
         DisplayNameProperty = CreateDisplayNameProperty();
         OperationProfileProperty = CreateOperationProfileProperty();
         OptimizationModeProperty = CreateOptimizationModeProperty();
@@ -74,7 +75,8 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
                 ThrottleUnitProperty,
                 dialogService
             )
-            .SetRoutableParent(this);
+            .SetRoutableParent(this)
+            .DisposeItWith(Disposable);
         ConfigureLeftEditorScopes();
         PropertyEditorCopy = CreatePropertyEditor(
                 "editor-copy",
@@ -107,7 +109,8 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
                 ),
                 dialogService
             )
-            .SetRoutableParent(this);
+            .SetRoutableParent(this)
+            .DisposeItWith(Disposable);
         ExtendedPropertyEditor = CreateExtendedPropertyEditor(
                 "editor-extended",
                 unit,
@@ -139,7 +142,8 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
                 ),
                 dialogService
             )
-            .SetRoutableParent(this);
+            .SetRoutableParent(this)
+            .DisposeItWith(Disposable);
 
         GeoPoint.Subscribe(x =>
         {
@@ -227,6 +231,17 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         editor.ItemsSource.Add(optimizationModeProperty);
         editor.ItemsSource.Add(actionButtonProperty);
         editor.ItemsSource.Add(toggleSwitchProperty);
+        editor.ItemsSource.Add(
+            AddExampleErrorMenu(
+                new PropertyDatePickerReactive("date", SelectedDate)
+                {
+                    Header = RS.PropertyEditorPageViewModel_Date_Header,
+                    ShortHeader = RS.PropertyEditorPageViewModel_Date_Header,
+                    Description = RS.PropertyEditorPageViewModel_Date_Description,
+                    Icon = MaterialIconKind.Calendar,
+                }
+            )
+        );
         editor.ItemsSource.Add(throttleSliderProperty);
         editor.ItemsSource.Add(altitudeUnitProperty);
         editor.ItemsSource.Add(throttleUnitProperty);
@@ -709,6 +724,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
     public BindableReactiveProperty<IHeadlinedViewModel?> OperationProfile { get; } = new();
     public BindableReactiveProperty<IHeadlinedViewModel?> OptimizationMode { get; } = new();
     public BindableReactiveProperty<bool> TelemetryEnabled { get; } = new(true);
+    public BindableReactiveProperty<DateTimeOffset?> SelectedDate { get; }
     public BindableReactiveProperty<double> AltitudeUnitValue { get; } = new(1250);
     public BindableReactiveProperty<double> ThrottleUnitValue { get; } = new(65);
 

@@ -780,6 +780,15 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Date:.
+        /// </summary>
+        public static string HistoricalControlsPageView_Date {
+            get {
+                return ResourceManager.GetString("HistoricalControlsPageView_Date", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///     Looks up a localized string similar to Examples of historical properties with simple editing..
         /// </summary>
         public static string HistoricalControlsPageView_Description {
@@ -1680,6 +1689,24 @@ namespace Asv.Avalonia.Example {
             }
         }
         
+        /// <summary>
+        ///     Looks up a localized string similar to Choose a date to update all three editors..
+        /// </summary>
+        public static string PropertyEditorPageViewModel_Date_Description {
+            get {
+                return ResourceManager.GetString("PropertyEditorPageViewModel_Date_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Date.
+        /// </summary>
+        public static string PropertyEditorPageViewModel_Date_Header {
+            get {
+                return ResourceManager.GetString("PropertyEditorPageViewModel_Date_Header", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///     Looks up a localized string similar to Survey mission.
         /// </summary>

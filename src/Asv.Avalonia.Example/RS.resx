@@ -146,6 +146,9 @@
     <data name="HistoricalControlsPageView_Unit" xml:space="preserve">
         <value>Speed:</value>
     </data>
+    <data name="HistoricalControlsPageView_Date" xml:space="preserve">
+        <value>Date:</value>
+    </data>
     <data name="HistoricalControlsPageView_Time" xml:space="preserve">
         <value>Time:</value>
     </data>
@@ -679,6 +682,12 @@ Used to confirm saving information.
     </data>
     <data name="PropertyEditorPageViewModel_GeoPoint_Description" xml:space="preserve">
         <value>Geo Point description</value>
+    </data>
+    <data name="PropertyEditorPageViewModel_Date_Header" xml:space="preserve">
+        <value>Date</value>
+    </data>
+    <data name="PropertyEditorPageViewModel_Date_Description" xml:space="preserve">
+        <value>Choose a date to update all three editors.</value>
     </data>
     <data name="PropertyEditorPageViewModel_Time_Header" xml:space="preserve">
         <value>Time</value>
