@@ -1,0 +1,151 @@
+using Asv.Modeling;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using R3;
+using Xunit;
+
+namespace Asv.Avalonia.Test;
+
+public sealed class DatePickerPropertyCoreTest
+{
+    private static readonly DateTimeOffset Date = new(2024, 2, 29, 0, 0, 0, TimeSpan.Zero);
+
+    [AvaloniaFact]
+    public void UpdateView_WithStaleDate_PreservesLatestModelValue()
+    {
+        // Arrange
+        var latest = Date.AddDays(1);
+        using var model = new ReactiveProperty<DateTimeOffset?>(latest);
+        using var core = new DatePickerPropertyCore(model, null, "date");
+        using var subscription = core.Value.Skip(1).Subscribe(core.Edit);
+
+        // Act
+        core.UpdateView(Date);
+
+        // Assert
+        Assert.Equal(Date, core.Value.Value);
+        Assert.Equal(latest, model.Value);
+    }
+
+    [AvaloniaFact]
+    public void Edit_AfterViewUpdate_ClearsModelValue()
+    {
+        // Arrange
+        var latest = Date.AddDays(1);
+        using var model = new ReactiveProperty<DateTimeOffset?>(latest);
+        using var core = new DatePickerPropertyCore(model, null, "date");
+        using var subscription = core.Value.Skip(1).Subscribe(core.Edit);
+        core.UpdateView(Date);
+
+        // Act
+        core.Value.Value = null;
+
+        // Assert
+        Assert.Null(model.Value);
+    }
+
+    [AvaloniaFact]
+    public void Edit_WithUnchangedDate_SkipsHistory()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>(Date);
+        using var owner = new UndoOwner();
+        using var core = new DatePickerPropertyCore(model, owner.Undo, "date");
+        var publications = 0;
+        using var subscription = owner.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+
+        // Act
+        core.Edit(Date);
+
+        // Assert
+        Assert.Equal(0, publications);
+    }
+
+    [AvaloniaFact]
+    public async Task Undo_AfterClearingDate_RestoresDateWithoutPublishing()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>(Date);
+        using var owner = new UndoOwner();
+        using var core = new DatePickerPropertyCore(model, owner.Undo, "date");
+        using var history = new UndoHistory<IViewModel>(owner, new InMemoryUndoHistoryStore());
+        var publications = 0;
+        using var subscription = owner.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+        core.Edit(null);
+
+        // Act
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(Date, model.Value);
+        Assert.Equal(1, publications);
+    }
+
+    [AvaloniaFact]
+    public async Task Redo_AfterUndoingClear_ClearsDateWithoutPublishing()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>(Date);
+        using var owner = new UndoOwner();
+        using var core = new DatePickerPropertyCore(model, owner.Undo, "date");
+        using var history = new UndoHistory<IViewModel>(owner, new InMemoryUndoHistoryStore());
+        var publications = 0;
+        using var subscription = owner.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+        core.Edit(null);
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+
+        // Act
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Null(model.Value);
+        Assert.Equal(1, publications);
+    }
+
+    [AvaloniaFact]
+    public void Dispatch_WithPendingBackgroundWork_RunsCallbacksInOrderOnce()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>();
+        using var core = new DatePickerPropertyCore(model, null, "date");
+        var calls = new List<string>();
+        var worker = new Thread(() => core.Dispatch(() => calls.Add("background")));
+        worker.Start();
+        worker.Join();
+        var pendingCount = calls.Count;
+
+        // Act
+        core.Dispatch(() => calls.Add("ui"));
+        var immediate = calls.ToArray();
+        Dispatcher.UIThread.RunJobs();
+
+        // Assert
+        Assert.Equal(0, pendingCount);
+        Assert.Equal(["background", "ui"], immediate);
+        Assert.Equal(immediate, calls);
+    }
+
+    [AvaloniaFact]
+    public void Dispose_WithPendingWork_DiscardsUpdatesAndPreservesModel()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>();
+        var core = new DatePickerPropertyCore(model, null, "date");
+        var wasCalled = false;
+        var worker = new Thread(() => core.Dispatch(() => wasCalled = true));
+        worker.Start();
+        worker.Join();
+
+        // Act
+        core.Dispose();
+        Dispatcher.UIThread.RunJobs();
+        model.Value = Date;
+
+        // Assert
+        Assert.False(wasCalled);
+        Assert.True(core.Value.IsDisposed);
+        Assert.Equal(Date, model.Value);
+    }
+
+    private sealed class UndoOwner() : ViewModel("owner");
+}

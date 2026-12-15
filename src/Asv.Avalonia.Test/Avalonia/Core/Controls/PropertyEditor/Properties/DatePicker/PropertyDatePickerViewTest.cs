@@ -1,0 +1,109 @@
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.VisualTree;
+using R3;
+using Xunit;
+
+namespace Asv.Avalonia.Test;
+
+public sealed class PropertyDatePickerViewTest
+{
+    private static readonly DateTimeOffset LeapDay = new(
+        new DateTime(2024, 2, 29),
+        TimeSpan.FromHours(14)
+    );
+
+    [AvaloniaFact]
+    public void Focus_WithBoundProperty_FocusesDatePicker()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>(LeapDay);
+        using var property = new PropertyDatePickerReactive("date", model);
+        var before = new Button();
+        using var scene = ShowPicker(property, out _, out var picker, before);
+        before.Focus();
+
+        // Act
+        property.Focus();
+
+        // Assert
+        Assert.True(picker.IsKeyboardFocusWithin);
+        Assert.Equal(LeapDay, picker.SelectedDate);
+    }
+
+    [AvaloniaFact]
+    public void ClearDate_WithEnterKey_ClearsModel()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>(LeapDay);
+        using var property = new PropertyDatePickerReactive("date", model);
+        using var scene = ShowPicker(property, out var view, out var picker);
+        var clear = view.GetControl<Button>("PART_ClearDate");
+        var focused = clear.Focus();
+
+        // Act
+        scene.Window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        scene.Window.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+
+        // Assert
+        Assert.True(focused);
+        Assert.Null(picker.SelectedDate);
+        Assert.Null(model.Value);
+    }
+
+    [AvaloniaFact]
+    public void DataContext_AfterRebinding_IgnoresPreviousModelChanges()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>(LeapDay);
+        using var property = new PropertyDatePickerReactive("date", model);
+        using var otherModel = new ReactiveProperty<DateTimeOffset?>();
+        using var otherProperty = new PropertyDatePickerReactive("other-date", otherModel);
+        using var scene = ShowPicker(property, out var view, out var picker);
+        view.DataContext = otherProperty;
+
+        // Act
+        model.Value = LeapDay.AddDays(-1);
+
+        // Assert
+        Assert.Null(picker.SelectedDate);
+    }
+
+    [AvaloniaFact]
+    public void SelectedDate_AfterRebinding_UpdatesOnlyCurrentModel()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>(LeapDay);
+        using var property = new PropertyDatePickerReactive("date", model);
+        using var otherModel = new ReactiveProperty<DateTimeOffset?>();
+        using var otherProperty = new PropertyDatePickerReactive("other-date", otherModel);
+        using var scene = ShowPicker(property, out var view, out var picker);
+        view.DataContext = otherProperty;
+
+        // Act
+        picker.SelectedDate = LeapDay.AddDays(1);
+
+        // Assert
+        Assert.Equal(LeapDay.AddDays(1), otherModel.Value);
+        Assert.Equal(LeapDay, model.Value);
+    }
+
+    private static UiTestScene ShowPicker(
+        PropertyDatePickerReactive property,
+        out PropertyDatePickerView view,
+        out DatePicker picker,
+        Button? before = null
+    )
+    {
+        var scene = new UiTestScene(width: 320, themes: [UiTestScene.AvaloniaTheme], show: false);
+        view = new PropertyDatePickerView { DataContext = property };
+        scene.Window.Content = before is null
+            ? view
+            : new StackPanel { Children = { before, view } };
+        scene.Show();
+        picker = view.GetVisualDescendants().OfType<DatePicker>().Single();
+        return scene;
+    }
+}

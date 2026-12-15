@@ -1,0 +1,132 @@
+using Asv.Modeling;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using R3;
+using Xunit;
+
+namespace Asv.Avalonia.Test;
+
+public sealed class HistoricalDatePickerPropertyTest
+{
+    private static readonly DateTimeOffset LeapDay = new(
+        new DateTime(2024, 2, 29),
+        TimeSpan.FromHours(14)
+    );
+
+    [AvaloniaFact]
+    public void Model_WithExternalChange_UpdatesViewWithoutPublishing()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>();
+        using var property = new HistoricalDatePickerProperty("date", model);
+        var publications = 0;
+        using var subscription = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+
+        // Act
+        model.Value = LeapDay.AddDays(-1);
+
+        // Assert
+        Assert.Equal(model.Value, property.ViewValue.Value);
+        Assert.Equal(0, publications);
+    }
+
+    [AvaloniaFact]
+    public void ViewValue_WithSelectedDate_UpdatesModelAndPublishesOnce()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>();
+        using var property = new HistoricalDatePickerProperty("date", model);
+        var publications = 0;
+        using var subscription = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+
+        // Act
+        property.ViewValue.Value = LeapDay;
+
+        // Assert
+        Assert.Equal(LeapDay, model.Value);
+        Assert.Equal(1, publications);
+    }
+
+    [AvaloniaFact]
+    public void ViewValue_WhenCleared_UpdatesModelAndPublishesAgain()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>();
+        using var property = new HistoricalDatePickerProperty("date", model);
+        var publications = 0;
+        using var subscription = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+        property.ViewValue.Value = LeapDay;
+
+        // Act
+        property.ViewValue.Value = null;
+
+        // Assert
+        Assert.Null(model.Value);
+        Assert.Equal(2, publications);
+    }
+
+    [AvaloniaFact]
+    public async Task Undo_AfterClearingDate_RestoresDateAndOffset()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>();
+        using var property = new HistoricalDatePickerProperty("date", model);
+        using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
+        var publications = 0;
+        using var subscription = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+        property.ViewValue.Value = LeapDay;
+        property.ViewValue.Value = null;
+
+        // Act
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        var restoredDate = model.Value;
+        ArgumentNullException.ThrowIfNull(restoredDate);
+        Assert.True(LeapDay.EqualsExact(restoredDate.Value));
+        Assert.Equal(LeapDay, property.ViewValue.Value);
+        Assert.Equal(2, publications);
+    }
+
+    [AvaloniaFact]
+    public async Task Redo_AfterUndoingClear_ClearsDateWithoutPublishing()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>();
+        using var property = new HistoricalDatePickerProperty("date", model);
+        using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
+        var publications = 0;
+        using var subscription = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+        property.ViewValue.Value = LeapDay;
+        property.ViewValue.Value = null;
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+
+        // Act
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Null(property.ViewValue.Value);
+        Assert.Null(model.Value);
+        Assert.Equal(2, publications);
+    }
+
+    [AvaloniaFact]
+    public async Task Model_BackgroundChange_UpdatesViewOnDispatcher()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>();
+        using var property = new HistoricalDatePickerProperty("date", model);
+        var changes = new List<bool>();
+        using var subscription = property
+            .ViewValue.Skip(1)
+            .Subscribe(_ => changes.Add(Dispatcher.UIThread.CheckAccess()));
+
+        // Act
+        await Task.Run(() => model.Value = LeapDay, TestContext.Current.CancellationToken);
+        Dispatcher.UIThread.RunJobs();
+
+        // Assert
+        Assert.Equal([true], changes);
+        Assert.Equal(LeapDay, property.ViewValue.Value);
+    }
+}
