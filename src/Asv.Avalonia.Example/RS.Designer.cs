@@ -141,6 +141,366 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Abbreviated month.
+        /// </summary>
+        public static string DateFormats_Abbreviated {
+            get {
+                return ResourceManager.GetString("DateFormats_Abbreviated", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to The month name is abbreviated and the year has four digits..
+        /// </summary>
+        public static string DateFormats_Abbreviated_Description {
+            get {
+                return ResourceManager.GetString("DateFormats_Abbreviated_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Type a date and press Enter, or pick a day from the calendar. All three fields show the same date..
+        /// </summary>
+        public static string DateFormats_CalendarHint {
+            get {
+                return ResourceManager.GetString("DateFormats_CalendarHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Custom (ISO).
+        /// </summary>
+        public static string DateFormats_Custom {
+            get {
+                return ResourceManager.GetString("DateFormats_Custom", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to The custom pattern yyyy-MM-dd shows the year, month and day in that order, as in 2004-04-05..
+        /// </summary>
+        public static string DateFormats_Custom_Description {
+            get {
+                return ResourceManager.GetString("DateFormats_Custom_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Day only.
+        /// </summary>
+        public static string DateFormats_Day {
+            get {
+                return ResourceManager.GetString("DateFormats_Day", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Choose a day by its number and full weekday name..
+        /// </summary>
+        public static string DateFormats_Day_Description {
+            get {
+                return ResourceManager.GetString("DateFormats_Day_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Day and month.
+        /// </summary>
+        public static string DateFormats_DayMonth {
+            get {
+                return ResourceManager.GetString("DateFormats_DayMonth", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to The day includes a short weekday name. The year is hidden..
+        /// </summary>
+        public static string DateFormats_DayMonth_Description {
+            get {
+                return ResourceManager.GetString("DateFormats_DayMonth_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Day and year.
+        /// </summary>
+        public static string DateFormats_DayYear {
+            get {
+                return ResourceManager.GetString("DateFormats_DayYear", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Only the day of the month and the four-digit year are visible..
+        /// </summary>
+        public static string DateFormats_DayYear_Description {
+            get {
+                return ResourceManager.GetString("DateFormats_DayYear_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Full month name.
+        /// </summary>
+        public static string DateFormats_Full {
+            get {
+                return ResourceManager.GetString("DateFormats_Full", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Compare the full month name for your region with the abbreviation above..
+        /// </summary>
+        public static string DateFormats_Full_Description {
+            get {
+                return ResourceManager.GetString("DateFormats_Full_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Change any date in this group to compare formats. Your regional settings determine the order of the columns..
+        /// </summary>
+        public static string DateFormats_Hint {
+            get {
+                return ResourceManager.GetString("DateFormats_Hint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Long date.
+        /// </summary>
+        public static string DateFormats_Long {
+            get {
+                return ResourceManager.GetString("DateFormats_Long", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Depending on your regional settings, the long date may include the day of the week..
+        /// </summary>
+        public static string DateFormats_Long_Description {
+            get {
+                return ResourceManager.GetString("DateFormats_Long_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Month only.
+        /// </summary>
+        public static string DateFormats_Month {
+            get {
+                return ResourceManager.GetString("DateFormats_Month", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Choose a month by its full name. The day and year are hidden..
+        /// </summary>
+        public static string DateFormats_Month_Description {
+            get {
+                return ResourceManager.GetString("DateFormats_Month_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Month and year.
+        /// </summary>
+        public static string DateFormats_MonthYear {
+            get {
+                return ResourceManager.GetString("DateFormats_MonthYear", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Select a month and year without displaying the day..
+        /// </summary>
+        public static string DateFormats_MonthYear_Description {
+            get {
+                return ResourceManager.GetString("DateFormats_MonthYear_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Numeric date.
+        /// </summary>
+        public static string DateFormats_Numeric {
+            get {
+                return ResourceManager.GetString("DateFormats_Numeric", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Each part uses two digits. For example, 2004 appears as 04..
+        /// </summary>
+        public static string DateFormats_Numeric_Description {
+            get {
+                return ResourceManager.GetString("DateFormats_Numeric_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Partial dates.
+        /// </summary>
+        public static string DateFormats_Parts {
+            get {
+                return ResourceManager.GetString("DateFormats_Parts", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to %d.
+        /// </summary>
+        public static string DateFormats_Pattern_Day {
+            get {
+                return ResourceManager.GetString("DateFormats_Pattern_Day", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to dd.
+        /// </summary>
+        public static string DateFormats_Pattern_DayPadded {
+            get {
+                return ResourceManager.GetString("DateFormats_Pattern_DayPadded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to dddd d.
+        /// </summary>
+        public static string DateFormats_Pattern_DayWithFullWeekday {
+            get {
+                return ResourceManager.GetString("DateFormats_Pattern_DayWithFullWeekday", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to ddd d.
+        /// </summary>
+        public static string DateFormats_Pattern_DayWithShortWeekday {
+            get {
+                return ResourceManager.GetString("DateFormats_Pattern_DayWithShortWeekday", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to %M.
+        /// </summary>
+        public static string DateFormats_Pattern_Month {
+            get {
+                return ResourceManager.GetString("DateFormats_Pattern_Month", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to MMM.
+        /// </summary>
+        public static string DateFormats_Pattern_MonthAbbreviated {
+            get {
+                return ResourceManager.GetString("DateFormats_Pattern_MonthAbbreviated", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to MMMM.
+        /// </summary>
+        public static string DateFormats_Pattern_MonthFull {
+            get {
+                return ResourceManager.GetString("DateFormats_Pattern_MonthFull", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to MM.
+        /// </summary>
+        public static string DateFormats_Pattern_MonthPadded {
+            get {
+                return ResourceManager.GetString("DateFormats_Pattern_MonthPadded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to %y.
+        /// </summary>
+        public static string DateFormats_Pattern_Year {
+            get {
+                return ResourceManager.GetString("DateFormats_Pattern_Year", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to yyyy.
+        /// </summary>
+        public static string DateFormats_Pattern_YearFull {
+            get {
+                return ResourceManager.GetString("DateFormats_Pattern_YearFull", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to yy.
+        /// </summary>
+        public static string DateFormats_Pattern_YearPadded {
+            get {
+                return ResourceManager.GetString("DateFormats_Pattern_YearPadded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Short date.
+        /// </summary>
+        public static string DateFormats_Short {
+            get {
+                return ResourceManager.GetString("DateFormats_Short", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Enter a date in your region’s short format and press Enter to update all the calendars..
+        /// </summary>
+        public static string DateFormats_Short_Description {
+            get {
+                return ResourceManager.GetString("DateFormats_Short_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to No leading zeros.
+        /// </summary>
+        public static string DateFormats_Unpadded {
+            get {
+                return ResourceManager.GetString("DateFormats_Unpadded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to A single digit needs no leading zero, even in the year. For example, 2004 appears as 4..
+        /// </summary>
+        public static string DateFormats_Unpadded_Description {
+            get {
+                return ResourceManager.GetString("DateFormats_Unpadded_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Year only.
+        /// </summary>
+        public static string DateFormats_Year {
+            get {
+                return ResourceManager.GetString("DateFormats_Year", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Change the four-digit year. Check the full date in the rows above..
+        /// </summary>
+        public static string DateFormats_Year_Description {
+            get {
+                return ResourceManager.GetString("DateFormats_Year_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///     Looks up a localized string similar to Primary / Secondary:.
         /// </summary>
         public static string DialogControlsPageView_ContentDialog_Buttons {
@@ -780,7 +1140,16 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Calendar:.
+        ///   Looks up a localized string similar to yyyy-MM-dd.
+        /// </summary>
+        public static string CalendarDatePicker_IsoDatePlaceholder {
+            get {
+                return ResourceManager.GetString("CalendarDatePicker_IsoDatePlaceholder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Date input and calendar.
         /// </summary>
         public static string HistoricalControlsPageView_CalendarDate {
             get {
@@ -789,7 +1158,7 @@ namespace Asv.Avalonia.Example {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Date:.
+        ///     Looks up a localized string similar to Date picker.
         /// </summary>
         public static string HistoricalControlsPageView_Date {
             get {
@@ -798,7 +1167,7 @@ namespace Asv.Avalonia.Example {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Examples of historical properties with simple editing..
+        ///     Looks up a localized string similar to Edit a field, then try undo and redo. The page remembers your values when you return..
         /// </summary>
         public static string HistoricalControlsPageView_Description {
             get {
@@ -907,7 +1276,7 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Historical fields.
+        ///     Looks up a localized string similar to Fields with undo history.
         /// </summary>
         public static string HistoricalControlsPageViewModel_Title {
             get {
@@ -1474,7 +1843,7 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to PropertyEditor.
+        ///     Looks up a localized string similar to Property editor.
         /// </summary>
         public static string PropertyEditorPageView_Editor_Title {
             get {
@@ -1483,7 +1852,7 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to PropertyEditor copy.
+        ///     Looks up a localized string similar to Second editor.
         /// </summary>
         public static string PropertyEditorPageView_EditorCopy_Title {
             get {
@@ -1492,7 +1861,7 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to ExtendedPropertyEditor.
+        ///     Looks up a localized string similar to Extended property editor.
         /// </summary>
         public static string PropertyEditorPageView_ExtendedEditor_Title {
             get {
@@ -1699,7 +2068,7 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to Type a date or pick one from the calendar. All three editors show the same date in different formats..
+        ///     Looks up a localized string similar to Type a date or select one in any calendar to update this value in all three editors..
         /// </summary>
         public static string PropertyEditorPageViewModel_CalendarDate_Description {
             get {
@@ -1717,7 +2086,7 @@ namespace Asv.Avalonia.Example {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Choose a date to update all three editors..
+        ///     Looks up a localized string similar to The date pickers in all three editors share this value. The calendars use a separate date..
         /// </summary>
         public static string PropertyEditorPageViewModel_Date_Description {
             get {

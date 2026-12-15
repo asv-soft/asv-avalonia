@@ -33,7 +33,7 @@
         <value>InfoBox</value>
     </data>
     <data name="HistoricalControlsPageViewModel_Title" xml:space="preserve">
-        <value>Historical fields</value>
+        <value>Fields with undo history</value>
     </data>
     <data name="MarkdownPageViewModel_Title" xml:space="preserve">
         <value>Markdown</value>
@@ -87,7 +87,7 @@
         <value>System dialogs are available on desktop platforms. Some options depend on OS capabilities.</value>
     </data>
     <data name="HistoricalControlsPageView_Description" xml:space="preserve">
-        <value>Examples of historical properties with simple editing.</value>
+        <value>Edit a field, then try undo and redo. The page remembers your values when you return.</value>
     </data>
     <data name="InfoBoxControlsPageView_Description" xml:space="preserve">
         <value>Inline notification for app-wide messages. Examples below show basic usage, action button, and closable variants.</value>
@@ -147,10 +147,133 @@
         <value>Speed:</value>
     </data>
     <data name="HistoricalControlsPageView_Date" xml:space="preserve">
-        <value>Date:</value>
+        <value>Date picker</value>
+    </data>
+    <data name="CalendarDatePicker_IsoDatePlaceholder" xml:space="preserve">
+        <value>yyyy-MM-dd</value>
+    </data>
+    <data name="DateFormats_Short" xml:space="preserve">
+        <value>Short date</value>
+    </data>
+    <data name="DateFormats_Long" xml:space="preserve">
+        <value>Long date</value>
+    </data>
+    <data name="DateFormats_Custom" xml:space="preserve">
+        <value>Custom (ISO)</value>
+    </data>
+    <data name="DateFormats_Parts" xml:space="preserve">
+        <value>Partial dates</value>
+    </data>
+    <data name="DateFormats_Hint" xml:space="preserve">
+        <value>Change any date in this group to compare formats. Your regional settings determine the order of the columns.</value>
+    </data>
+    <data name="DateFormats_CalendarHint" xml:space="preserve">
+        <value>Type a date and press Enter, or pick a day from the calendar. All three fields show the same date.</value>
+    </data>
+    <data name="DateFormats_Short_Description" xml:space="preserve">
+        <value>Enter a date in your region’s short format and press Enter to update all the calendars.</value>
+    </data>
+    <data name="DateFormats_Long_Description" xml:space="preserve">
+        <value>Depending on your regional settings, the long date may include the day of the week.</value>
+    </data>
+    <data name="DateFormats_Custom_Description" xml:space="preserve">
+        <value>The custom pattern yyyy-MM-dd shows the year, month and day in that order, as in 2004-04-05.</value>
+    </data>
+    <data name="DateFormats_Pattern_Day" xml:space="preserve">
+        <value>%d</value>
+    </data>
+    <data name="DateFormats_Pattern_DayPadded" xml:space="preserve">
+        <value>dd</value>
+    </data>
+    <data name="DateFormats_Pattern_DayWithShortWeekday" xml:space="preserve">
+        <value>ddd d</value>
+    </data>
+    <data name="DateFormats_Pattern_DayWithFullWeekday" xml:space="preserve">
+        <value>dddd d</value>
+    </data>
+    <data name="DateFormats_Pattern_Month" xml:space="preserve">
+        <value>%M</value>
+    </data>
+    <data name="DateFormats_Pattern_MonthPadded" xml:space="preserve">
+        <value>MM</value>
+    </data>
+    <data name="DateFormats_Pattern_MonthAbbreviated" xml:space="preserve">
+        <value>MMM</value>
+    </data>
+    <data name="DateFormats_Pattern_MonthFull" xml:space="preserve">
+        <value>MMMM</value>
+    </data>
+    <data name="DateFormats_Pattern_Year" xml:space="preserve">
+        <value>%y</value>
+    </data>
+    <data name="DateFormats_Pattern_YearPadded" xml:space="preserve">
+        <value>yy</value>
+    </data>
+    <data name="DateFormats_Pattern_YearFull" xml:space="preserve">
+        <value>yyyy</value>
+    </data>
+    <data name="DateFormats_Numeric" xml:space="preserve">
+        <value>Numeric date</value>
+    </data>
+    <data name="DateFormats_Numeric_Description" xml:space="preserve">
+        <value>Each part uses two digits. For example, 2004 appears as 04.</value>
+    </data>
+    <data name="DateFormats_Unpadded" xml:space="preserve">
+        <value>No leading zeros</value>
+    </data>
+    <data name="DateFormats_Unpadded_Description" xml:space="preserve">
+        <value>A single digit needs no leading zero, even in the year. For example, 2004 appears as 4.</value>
+    </data>
+    <data name="DateFormats_Abbreviated" xml:space="preserve">
+        <value>Abbreviated month</value>
+    </data>
+    <data name="DateFormats_Abbreviated_Description" xml:space="preserve">
+        <value>The month name is abbreviated and the year has four digits.</value>
+    </data>
+    <data name="DateFormats_Full" xml:space="preserve">
+        <value>Full month name</value>
+    </data>
+    <data name="DateFormats_Full_Description" xml:space="preserve">
+        <value>Compare the full month name for your region with the abbreviation above.</value>
+    </data>
+    <data name="DateFormats_DayMonth" xml:space="preserve">
+        <value>Day and month</value>
+    </data>
+    <data name="DateFormats_DayMonth_Description" xml:space="preserve">
+        <value>The day includes a short weekday name. The year is hidden.</value>
+    </data>
+    <data name="DateFormats_MonthYear" xml:space="preserve">
+        <value>Month and year</value>
+    </data>
+    <data name="DateFormats_MonthYear_Description" xml:space="preserve">
+        <value>Select a month and year without displaying the day.</value>
+    </data>
+    <data name="DateFormats_DayYear" xml:space="preserve">
+        <value>Day and year</value>
+    </data>
+    <data name="DateFormats_DayYear_Description" xml:space="preserve">
+        <value>Only the day of the month and the four-digit year are visible.</value>
+    </data>
+    <data name="DateFormats_Day" xml:space="preserve">
+        <value>Day only</value>
+    </data>
+    <data name="DateFormats_Day_Description" xml:space="preserve">
+        <value>Choose a day by its number and full weekday name.</value>
+    </data>
+    <data name="DateFormats_Month" xml:space="preserve">
+        <value>Month only</value>
+    </data>
+    <data name="DateFormats_Month_Description" xml:space="preserve">
+        <value>Choose a month by its full name. The day and year are hidden.</value>
+    </data>
+    <data name="DateFormats_Year" xml:space="preserve">
+        <value>Year only</value>
+    </data>
+    <data name="DateFormats_Year_Description" xml:space="preserve">
+        <value>Change the four-digit year. Check the full date in the rows above.</value>
     </data>
     <data name="HistoricalControlsPageView_CalendarDate" xml:space="preserve">
-        <value>Calendar:</value>
+        <value>Date input and calendar</value>
     </data>
     <data name="HistoricalControlsPageView_Time" xml:space="preserve">
         <value>Time:</value>
@@ -690,13 +813,13 @@ Used to confirm saving information.
         <value>Date</value>
     </data>
     <data name="PropertyEditorPageViewModel_Date_Description" xml:space="preserve">
-        <value>Choose a date to update all three editors.</value>
+        <value>The date pickers in all three editors share this value. The calendars use a separate date.</value>
     </data>
     <data name="PropertyEditorPageViewModel_CalendarDate_Header" xml:space="preserve">
         <value>Calendar</value>
     </data>
     <data name="PropertyEditorPageViewModel_CalendarDate_Description" xml:space="preserve">
-        <value>Type a date or pick one from the calendar. All three editors show the same date in different formats.</value>
+        <value>Type a date or select one in any calendar to update this value in all three editors.</value>
     </data>
     <data name="PropertyEditorPageViewModel_Time_Header" xml:space="preserve">
         <value>Time</value>
@@ -879,13 +1002,13 @@ Used to confirm saving information.
         <value>Advanced left scope</value>
     </data>
     <data name="PropertyEditorPageView_Editor_Title" xml:space="preserve">
-        <value>PropertyEditor</value>
+        <value>Property editor</value>
     </data>
     <data name="PropertyEditorPageView_EditorCopy_Title" xml:space="preserve">
-        <value>PropertyEditor copy</value>
+        <value>Second editor</value>
     </data>
     <data name="PropertyEditorPageView_ExtendedEditor_Title" xml:space="preserve">
-        <value>ExtendedPropertyEditor</value>
+        <value>Extended property editor</value>
     </data>
     <data name="PropertyEditorPageView_ModelValues_Title" xml:space="preserve">
         <value>Model values</value>

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -115,6 +116,40 @@ public sealed class PropertyDatePickerViewTest
         Assert.False(picker.DayVisible);
         Assert.Equal(property.MinYear, picker.MinYear);
         Assert.Equal(property.MaxYear, picker.MaxYear);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("ru", "день", "месяц", "год")]
+    [InlineData("en", "day", "month", "year")]
+    public void ClearDate_WithUiLanguage_RestoresLocalizedPlaceholders(
+        string language,
+        string day,
+        string month,
+        string year
+    )
+    {
+        // Arrange
+        var original = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+            using var model = new ReactiveProperty<DateTimeOffset?>(LeapDay);
+            using var property = new PropertyDatePickerReactive("date", model);
+            using var scene = ShowPicker(property, out _, out var picker);
+            var parts = picker.GetVisualDescendants().OfType<TextBlock>().ToArray();
+
+            // Act
+            picker.Clear();
+
+            // Assert
+            Assert.Equal(day, parts.Single(x => x.Name == "PART_DayTextBlock").Text);
+            Assert.Equal(month, parts.Single(x => x.Name == "PART_MonthTextBlock").Text);
+            Assert.Equal(year, parts.Single(x => x.Name == "PART_YearTextBlock").Text);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = original;
+        }
     }
 
     private static UiTestScene ShowPicker(

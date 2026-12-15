@@ -38,6 +38,7 @@
     <Styles.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <asvavalonia:DatePickerResources />
                 <MergeResourceInclude Source="avares://Asv.Avalonia/Styles/Palette/Brushes.axaml" />
                 <MergeResourceInclude Source="avares://Asv.Avalonia/Styles/Styles/TransparentButtonStyles.axaml" />
                 <MergeResourceInclude Source="avares://Asv.Avalonia/Styles/Styles/TabStyles.axaml" />

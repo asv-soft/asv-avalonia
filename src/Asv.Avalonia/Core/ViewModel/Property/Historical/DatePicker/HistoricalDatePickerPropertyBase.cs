@@ -25,17 +25,17 @@ public abstract class HistoricalDatePickerPropertyBase<T>
             .AddTo(ref DisposableBag);
     }
 
-    public override ReactiveProperty<T?> ModelValue => _core.Model;
-    public override BindableReactiveProperty<T?> ViewValue => _core.Value;
+    public sealed override ReactiveProperty<T?> ModelValue => _core.Model;
+    public sealed override BindableReactiveProperty<T?> ViewValue => _core.Value;
 
-    protected override Exception? ValidateUserValue(T? userValue) => null;
+    protected sealed override Exception? ValidateUserValue(T? userValue) => null;
 
-    protected override ValueTask OnChangedByUser(T? userValue, CancellationToken cancel)
+    protected sealed override ValueTask OnChangedByUser(T? userValue, CancellationToken cancel)
     {
         _core.Edit(userValue);
         return ValueTask.CompletedTask;
     }
 
-    protected override void OnChangeByModel(T? modelValue) =>
+    protected sealed override void OnChangeByModel(T? modelValue) =>
         _core.Dispatch(() => _core.UpdateView(modelValue));
 }

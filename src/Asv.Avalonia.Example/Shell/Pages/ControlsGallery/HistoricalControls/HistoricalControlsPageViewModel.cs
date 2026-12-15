@@ -14,8 +14,9 @@ public sealed class HistoricalControlsPageViewModelConfig
 {
     public double Speed { get; set; } = -1;
     public double Time { get; set; } = -1;
-    public DateOnly? Date { get; set; }
-    public DateOnly? CalendarDate { get; set; }
+    public DateOnly? Date { get; set; } = DateOnly.FromDateTime(DatePickerExample.SampleDate);
+    public DateOnly? CalendarDate { get; set; } =
+        DateOnly.FromDateTime(DatePickerExample.SampleDate);
     public bool IsTurnedOn { get; set; } = false;
     public string StringPropWithoutValidation { get; set; } = string.Empty;
     public string StringPropWithOneValidation { get; set; } = string.Empty;
@@ -94,14 +95,16 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
 
         Date = new HistoricalDatePickerProperty(
             "date",
-            new ReactiveProperty<DateTimeOffset?>().AddTo(ref DisposableBag)
+            new ReactiveProperty<DateTimeOffset?>(DatePickerExample.SampleDate).AddTo(
+                ref DisposableBag
+            )
         )
             .SetRoutableParent(this)
             .DisposeItWith(Disposable);
 
         CalendarDate = new HistoricalCalendarDatePickerProperty(
             "calendar-date",
-            new ReactiveProperty<DateTime?>().AddTo(ref DisposableBag)
+            new ReactiveProperty<DateTime?>(DatePickerExample.SampleDate).AddTo(ref DisposableBag)
         )
             .SetRoutableParent(this)
             .DisposeItWith(Disposable);
@@ -227,6 +230,8 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
     public HistoricalGeoPointProperty GeoPointProperty { get; }
     public HistoricalEnumProperty<AsvColorKind> TagTypeProp { get; }
     public HistoricalEnumProperty<AsvColorKind> AsvColorKindProp { get; }
+
+    public void ClearDate() => Date.ViewValue.Value = null;
 
     public override IEnumerable<IViewModel> GetChildren()
     {

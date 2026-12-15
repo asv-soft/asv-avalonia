@@ -30,8 +30,12 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
     )
         : base(PageId, context)
     {
-        SelectedDate = new BindableReactiveProperty<DateTimeOffset?>().AddTo(ref DisposableBag);
-        SelectedCalendarDate = new BindableReactiveProperty<DateTime?>().AddTo(ref DisposableBag);
+        SelectedDate = new BindableReactiveProperty<DateTimeOffset?>(
+            DatePickerExample.SampleDate
+        ).AddTo(ref DisposableBag);
+        SelectedCalendarDate = new BindableReactiveProperty<DateTime?>(
+            DatePickerExample.SampleDate
+        ).AddTo(ref DisposableBag);
         DisplayNameProperty = CreateDisplayNameProperty();
         OperationProfileProperty = CreateOperationProfileProperty();
         OptimizationModeProperty = CreateOptimizationModeProperty();
@@ -66,6 +70,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         );
         PropertyEditor = CreatePropertyEditor(
                 "editor",
+                DatePickerExample.Numeric,
                 CalendarDatePickerFormat.Short,
                 unit,
                 DisplayNameProperty,
@@ -83,6 +88,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         ConfigureLeftEditorScopes();
         PropertyEditorCopy = CreatePropertyEditor(
                 "editor-copy",
+                DatePickerExample.Abbreviated,
                 CalendarDatePickerFormat.Custom,
                 unit,
                 CreateDisplayNameProperty(),
@@ -159,6 +165,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
 
     private PropertyEditorViewModel CreatePropertyEditor(
         string id,
+        DatePickerExample dateFormat,
         CalendarDatePickerFormat calendarDateFormat,
         IUnitService unit,
         PropertyTextBoxViewModel displayNameProperty,
@@ -174,7 +181,8 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
     {
         return FillPropertyEditor(
             new PropertyEditorViewModel(id),
-            calendarDateFormat,
+            [dateFormat],
+            [("calendar-date", calendarDateFormat)],
             unit,
             displayNameProperty,
             operationProfileProperty,
@@ -204,7 +212,12 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
     {
         return FillPropertyEditor(
             new ExtendedPropertyEditorViewModel(id),
-            CalendarDatePickerFormat.Long,
+            DatePickerExample.FullDates.Concat(DatePickerExample.PartialDates),
+            [
+                ("calendar-short", CalendarDatePickerFormat.Short),
+                ("calendar-date", CalendarDatePickerFormat.Long),
+                ("calendar-iso", CalendarDatePickerFormat.Custom),
+            ],
             unit,
             displayNameProperty,
             operationProfileProperty,
@@ -218,9 +231,64 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         );
     }
 
+    private PropertyDatePickerReactive CreateDatePicker(DatePickerExample format, bool isPrimary)
+    {
+        return AddExampleErrorMenu(
+            new PropertyDatePickerReactive(isPrimary ? "date" : format.Id, SelectedDate)
+            {
+                Header = $"{format.Title} ({format.Label})",
+                ShortHeader = RS.PropertyEditorPageViewModel_Date_Header,
+                Description = format.Description,
+                Icon = MaterialIconKind.Calendar,
+                DayFormat = format.DayFormat,
+                MonthFormat = format.MonthFormat,
+                YearFormat = format.YearFormat,
+                DayVisible = format.DayVisible,
+                MonthVisible = format.MonthVisible,
+                YearVisible = format.YearVisible,
+            }
+        );
+    }
+
+    private PropertyCalendarDatePickerReactive CreateCalendarDatePicker(
+        string id,
+        CalendarDatePickerFormat format
+    )
+    {
+        var (title, description) = format switch
+        {
+            CalendarDatePickerFormat.Short => (
+                RS.DateFormats_Short,
+                RS.DateFormats_Short_Description
+            ),
+            CalendarDatePickerFormat.Long => (RS.DateFormats_Long, RS.DateFormats_Long_Description),
+            CalendarDatePickerFormat.Custom => (
+                RS.DateFormats_Custom,
+                RS.DateFormats_Custom_Description
+            ),
+            _ => throw new ArgumentOutOfRangeException(nameof(format)),
+        };
+        return AddExampleErrorMenu(
+            new PropertyCalendarDatePickerReactive(id, SelectedCalendarDate)
+            {
+                Header = $"{RS.PropertyEditorPageViewModel_CalendarDate_Header} · {title}",
+                ShortHeader = RS.PropertyEditorPageViewModel_CalendarDate_Header,
+                Description = description,
+                Icon = MaterialIconKind.Calendar,
+                SelectedDateFormat = format,
+                CustomDateFormatString = "yyyy-MM-dd",
+                PlaceholderText =
+                    format == CalendarDatePickerFormat.Custom
+                        ? RS.CalendarDatePicker_IsoDatePlaceholder
+                        : null,
+            }
+        );
+    }
+
     private TEditor FillPropertyEditor<TEditor>(
         TEditor editor,
-        CalendarDatePickerFormat calendarDateFormat,
+        IEnumerable<DatePickerExample> dateFormats,
+        IEnumerable<(string Id, CalendarDatePickerFormat Format)> calendarFormats,
         IUnitService unit,
         PropertyTextBoxViewModel displayNameProperty,
         PropertyComboBoxViewModel operationProfileProperty,
@@ -239,30 +307,16 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         editor.ItemsSource.Add(optimizationModeProperty);
         editor.ItemsSource.Add(actionButtonProperty);
         editor.ItemsSource.Add(toggleSwitchProperty);
-        editor.ItemsSource.Add(
-            AddExampleErrorMenu(
-                new PropertyDatePickerReactive("date", SelectedDate)
-                {
-                    Header = RS.PropertyEditorPageViewModel_Date_Header,
-                    ShortHeader = RS.PropertyEditorPageViewModel_Date_Header,
-                    Description = RS.PropertyEditorPageViewModel_Date_Description,
-                    Icon = MaterialIconKind.Calendar,
-                }
-            )
-        );
-        editor.ItemsSource.Add(
-            AddExampleErrorMenu(
-                new PropertyCalendarDatePickerReactive("calendar-date", SelectedCalendarDate)
-                {
-                    Header = RS.PropertyEditorPageViewModel_CalendarDate_Header,
-                    ShortHeader = RS.PropertyEditorPageViewModel_CalendarDate_Header,
-                    Description = RS.PropertyEditorPageViewModel_CalendarDate_Description,
-                    Icon = MaterialIconKind.Calendar,
-                    SelectedDateFormat = calendarDateFormat,
-                    CustomDateFormatString = "yyyy-MM-dd",
-                }
-            )
-        );
+        foreach (var (index, format) in dateFormats.Index())
+        {
+            editor.ItemsSource.Add(CreateDatePicker(format, isPrimary: index == 0));
+        }
+
+        foreach (var (id, format) in calendarFormats)
+        {
+            editor.ItemsSource.Add(CreateCalendarDatePicker(id, format));
+        }
+
         editor.ItemsSource.Add(throttleSliderProperty);
         editor.ItemsSource.Add(altitudeUnitProperty);
         editor.ItemsSource.Add(throttleUnitProperty);

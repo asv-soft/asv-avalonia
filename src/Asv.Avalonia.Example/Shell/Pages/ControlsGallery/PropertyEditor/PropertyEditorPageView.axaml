@@ -147,6 +147,7 @@
                                 Grid.Column="0"
                                 Classes="description value-label"
                                 Text="{x:Static example:RS.PropertyEditorPageViewModel_Date_Header}"
+                                ToolTip.Tip="{x:Static example:RS.PropertyEditorPageViewModel_Date_Description}"
                             />
                             <TextBlock
                                 Grid.Row="5"
@@ -160,6 +161,7 @@
                                 Grid.Column="0"
                                 Classes="description value-label"
                                 Text="{x:Static example:RS.PropertyEditorPageViewModel_CalendarDate_Header}"
+                                ToolTip.Tip="{x:Static example:RS.PropertyEditorPageViewModel_CalendarDate_Description}"
                             />
                             <TextBlock
                                 Grid.Row="6"
