@@ -15,6 +15,7 @@ public sealed class HistoricalControlsPageViewModelConfig
     public double Speed { get; set; } = -1;
     public double Time { get; set; } = -1;
     public DateOnly? Date { get; set; }
+    public DateOnly? CalendarDate { get; set; }
     public bool IsTurnedOn { get; set; } = false;
     public string StringPropWithoutValidation { get; set; } = string.Empty;
     public string StringPropWithOneValidation { get; set; } = string.Empty;
@@ -94,6 +95,13 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
         Date = new HistoricalDatePickerProperty(
             "date",
             new ReactiveProperty<DateTimeOffset?>().AddTo(ref DisposableBag)
+        )
+            .SetRoutableParent(this)
+            .DisposeItWith(Disposable);
+
+        CalendarDate = new HistoricalCalendarDatePickerProperty(
+            "calendar-date",
+            new ReactiveProperty<DateTime?>().AddTo(ref DisposableBag)
         )
             .SetRoutableParent(this)
             .DisposeItWith(Disposable);
@@ -188,6 +196,7 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
         TrackLayout(_speed);
         TrackLayout(_time);
         TrackLayout(Date.ModelValue);
+        TrackLayout(CalendarDate.ModelValue);
         TrackLayout(_isTurnedOn);
         TrackLayout(_stringWithoutValidation);
         TrackLayout(_stringWithOneValidation);
@@ -209,6 +218,7 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
     public HistoricalUnitProperty<VelocityUnit> Speed { get; }
     public HistoricalUnitProperty<TimeSpanUnit> Time { get; }
     public HistoricalDatePickerProperty Date { get; }
+    public HistoricalCalendarDatePickerProperty CalendarDate { get; }
     public HistoricalUnitProperty<TimeSpanUnit> ReadOnlyTime { get; }
     public HistoricalBoolProperty IsTurnedOn { get; }
     public HistoricalStringProperty StringPropWithoutValidation { get; }
@@ -224,6 +234,7 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
         yield return Speed;
         yield return Time;
         yield return Date;
+        yield return CalendarDate;
         yield return StringPropWithoutValidation;
         yield return StringPropWithOneValidation;
         yield return StringPropWithManyValidations;
@@ -255,6 +266,9 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
             Speed = double.IsFinite(speed) ? speed : -1,
             Time = double.IsFinite(time) ? time : -1,
             Date = Date.ModelValue.Value is { } date ? DateOnly.FromDateTime(date.Date) : null,
+            CalendarDate = CalendarDate.ModelValue.Value is { } calendarDate
+                ? DateOnly.FromDateTime(calendarDate)
+                : null,
             StringPropWithoutValidation =
                 StringPropWithoutValidation.ViewValue.Value ?? string.Empty,
             StringPropWithOneValidation =
@@ -271,6 +285,7 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
     {
         IsTurnedOn.ModelValue.Value = config.IsTurnedOn;
         Date.ModelValue.Value = config.Date?.ToDateTime(TimeOnly.MinValue);
+        CalendarDate.ModelValue.Value = config.CalendarDate?.ToDateTime(TimeOnly.MinValue);
         if (config.Speed >= 0)
         {
             Speed.ModelValue.Value = config.Speed;

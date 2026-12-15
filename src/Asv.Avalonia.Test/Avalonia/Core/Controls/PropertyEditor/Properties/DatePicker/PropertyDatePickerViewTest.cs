@@ -90,6 +90,33 @@ public sealed class PropertyDatePickerViewTest
         Assert.Equal(LeapDay, model.Value);
     }
 
+    [AvaloniaFact]
+    public void Show_WithCustomFormatsAndBounds_ConfiguresNativePicker()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>(LeapDay);
+        using var property = new PropertyDatePickerReactive("date", model)
+        {
+            DayFormat = "dd",
+            MonthFormat = "MM",
+            YearFormat = "yy",
+            DayVisible = false,
+            MinYear = LeapDay.AddYears(-4),
+            MaxYear = LeapDay.AddYears(4),
+        };
+
+        // Act
+        using var scene = ShowPicker(property, out _, out var picker);
+
+        // Assert
+        Assert.Equal("dd", picker.DayFormat);
+        Assert.Equal("MM", picker.MonthFormat);
+        Assert.Equal("yy", picker.YearFormat);
+        Assert.False(picker.DayVisible);
+        Assert.Equal(property.MinYear, picker.MinYear);
+        Assert.Equal(property.MaxYear, picker.MaxYear);
+    }
+
     private static UiTestScene ShowPicker(
         PropertyDatePickerReactive property,
         out PropertyDatePickerView view,

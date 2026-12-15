@@ -16,6 +16,10 @@ public static class PropertyEditorRegistrations
                 .RegisterViewFor<PropertyComboBoxViewModel, PropertyComboBoxView>()
                 .RegisterViewFor<PropertyDatePickerReactive, PropertyDatePickerView>()
                 .RegisterViewFor<
+                    PropertyCalendarDatePickerReactive,
+                    PropertyCalendarDatePickerView
+                >()
+                .RegisterViewFor<
                     PropertyToggleButtonGroupViewModel,
                     PropertyToggleButtonGroupView
                 >()

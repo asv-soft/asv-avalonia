@@ -1,0 +1,51 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:avalonia="clr-namespace:Asv.Avalonia"
+    xmlns:avalonia1="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    mc:Ignorable="d"
+    d:DesignWidth="320"
+    d:DesignHeight="80"
+    x:Class="Asv.Avalonia.PropertyCalendarDatePickerView"
+    x:DataType="avalonia:PropertyCalendarDatePickerReactive"
+>
+    <UserControl.Styles>
+        <StyleInclude Source="avares://Asv.Avalonia/Core/Controls/PropertyEditor/Properties/DatePicker/DatePickerPropertyRow.axaml" />
+    </UserControl.Styles>
+    <ContentControl Classes="date-picker-row">
+        <Grid ColumnDefinitions="*,Auto">
+            <CalendarDatePicker
+                x:Name="PART_DatePicker"
+                MinWidth="0"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Stretch"
+                avalonia:NavigationHelper.IsFocused="{Binding IsFocused, Mode=OneWay}"
+                avalonia:CalendarDatePickerHelper.CommitOnClose="True"
+                SelectedDateFormat="{Binding SelectedDateFormat}"
+                CustomDateFormatString="{Binding CustomDateFormatString}"
+                TextConverter="{Binding TextConverter}"
+                PlaceholderText="{Binding PlaceholderText}"
+                UseFloatingPlaceholder="{Binding UseFloatingPlaceholder}"
+                FirstDayOfWeek="{Binding FirstDayOfWeek}"
+                IsTodayHighlighted="{Binding IsTodayHighlighted}"
+                DisplayDateStart="{Binding DisplayDateStart}"
+                DisplayDateEnd="{Binding DisplayDateEnd}"
+                SelectedDate="{Binding SelectedDate, Mode=TwoWay, UpdateSourceTrigger=Explicit}"
+            />
+            <Button
+                x:Name="PART_ClearDate"
+                Grid.Column="1"
+                Padding="4"
+                Theme="{StaticResource TransparentButton}"
+                Command="{Binding #PART_DatePicker.Clear}"
+                IsEnabled="{Binding SelectedDate, Converter={x:Static ObjectConverters.IsNotNull}}"
+                ToolTip.Tip="{x:Static avalonia:RS.ClearCommand_CommandInfo_Name}"
+                AutomationProperties.Name="{x:Static avalonia:RS.ClearCommand_CommandInfo_Name}"
+            >
+                <avalonia1:MaterialIcon Kind="Close" Classes="smallest" />
+            </Button>
+        </Grid>
+    </ContentControl>
+</UserControl>

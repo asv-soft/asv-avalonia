@@ -92,7 +92,8 @@ prefix through `PropertyEditorDisplayOptions.ShowPrefixIcon`.
 | `PropertyToggleSwitchReactive` | Edit a reactive Boolean. |
 | `PropertySliderReactive` | Edit a reactive number with explicit minimum and maximum. |
 | `PropertyComboBoxReactive` | Select an `IHeadlinedViewModel` from `ItemsSource`. |
-| `PropertyDatePickerReactive` | Select or clear a date in a `ReactiveProperty<DateTimeOffset?>`. |
+| `PropertyDatePickerReactive` | Select a date with the native scrolling picker using a `ReactiveProperty<DateTimeOffset?>`. |
+| `PropertyCalendarDatePickerReactive` | Type a date or select it from a drop-down calendar using a `ReactiveProperty<DateTime?>`. |
 | `PropertyToggleButtonGroupReactive` | Present selection items as a button group. |
 | `PropertyUnitReactive` | Edit a numeric model value through an `IUnit`. |
 | `PropertyButtonViewModel` | Run an asynchronous action with optional reactive availability. |
@@ -108,13 +109,54 @@ unit's numeric model representation and validates the SI value. Obtain units fro
 do not implement display conversion by changing the stored model value. See [Unit Service](unit-service.md)
 for unit registration and conversion rules.
 
-For a standalone date picker, use `HistoricalDatePickerProperty` and bind `DatePicker.SelectedDate`
-to `ViewValue.Value` in two-way mode. Both date adapters record user edits, including clearing the
-selection. Updating the shared model directly leaves the undo history unchanged.
-
 Text adapters enable text undo by default through `enableUndo`. Unit properties use separate value
 and unit undo entries; avoid adding a second text history layer. Attach the editor to the application's
 view-model tree so routed operations reach the appropriate controller. See [Undo and Redo](undo-redo.md).
+
+## Choose a date picker
+
+Choose the adapter that matches the native control's `SelectedDate` type. Configure the display
+when constructing the property. Both editors accept `null` and include a clear button.
+
+```c#
+new PropertyDatePickerReactive("month", monthModel)
+{
+    DayVisible = false,
+    MonthFormat = "MMMM",
+    YearFormat = "yyyy",
+};
+
+new PropertyCalendarDatePickerReactive("deadline", deadlineModel)
+{
+    SelectedDateFormat = CalendarDatePickerFormat.Custom,
+    CustomDateFormatString = "yyyy-MM-dd",
+    FirstDayOfWeek = DayOfWeek.Monday,
+};
+```
+
+The scrolling picker supports `DayFormat`, `MonthFormat`, `YearFormat`, the corresponding
+visibility flags, and `MinYear` and `MaxYear`. Hiding part of the date only changes its display.
+The calendar supports `Short`, `Long`, and `Custom` formats, `DisplayDateStart`, `DisplayDateEnd`,
+and `BlackoutDates`. The calendar editor enforces these limits for typed dates too. If a shared
+model supplies a date that this editor excludes, the editor shows an empty selection and leaves
+the model and history intact. A custom `TextConverter` takes precedence over the format string.
+
+For standalone historical properties, use `HistoricalDatePickerProperty` for `DateTimeOffset?`
+and `HistoricalCalendarDatePickerProperty` for `DateTime?`. Configure the native controls directly.
+Pair `CommitOnClose` with an explicit binding trigger so navigating the calendar with the arrow
+keys previews a date and Escape cancels the preview.
+
+```xml
+<DatePicker SelectedDate="{Binding Date.ViewValue.Value, Mode=TwoWay}" />
+<CalendarDatePicker
+    asv:CalendarDatePickerHelper.CommitOnClose="True"
+    SelectedDate="{Binding CalendarDate.ViewValue.Value, Mode=TwoWay, UpdateSourceTrigger=Explicit}"
+/>
+```
+
+Changing an existing day preserves its time of day and its offset or `DateTime.Kind`.
+Confirming a change or clearing the selection creates one undo entry. Updating the model
+directly leaves history unchanged. Pass `enableUndo: false` to disable history in the editor.
 
 ## Filter advanced properties
 

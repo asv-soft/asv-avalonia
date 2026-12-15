@@ -2,6 +2,7 @@ using Asv.Avalonia.GeoMap;
 using Asv.Common;
 using Material.Icons;
 using R3;
+using CalendarDatePickerFormat = Avalonia.Controls.CalendarDatePickerFormat;
 
 namespace Asv.Avalonia.Example;
 
@@ -30,6 +31,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         : base(PageId, context)
     {
         SelectedDate = new BindableReactiveProperty<DateTimeOffset?>().AddTo(ref DisposableBag);
+        SelectedCalendarDate = new BindableReactiveProperty<DateTime?>().AddTo(ref DisposableBag);
         DisplayNameProperty = CreateDisplayNameProperty();
         OperationProfileProperty = CreateOperationProfileProperty();
         OptimizationModeProperty = CreateOptimizationModeProperty();
@@ -64,6 +66,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         );
         PropertyEditor = CreatePropertyEditor(
                 "editor",
+                CalendarDatePickerFormat.Short,
                 unit,
                 DisplayNameProperty,
                 OperationProfileProperty,
@@ -80,6 +83,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         ConfigureLeftEditorScopes();
         PropertyEditorCopy = CreatePropertyEditor(
                 "editor-copy",
+                CalendarDatePickerFormat.Custom,
                 unit,
                 CreateDisplayNameProperty(),
                 CreateOperationProfileProperty(),
@@ -155,6 +159,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
 
     private PropertyEditorViewModel CreatePropertyEditor(
         string id,
+        CalendarDatePickerFormat calendarDateFormat,
         IUnitService unit,
         PropertyTextBoxViewModel displayNameProperty,
         PropertyComboBoxViewModel operationProfileProperty,
@@ -169,6 +174,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
     {
         return FillPropertyEditor(
             new PropertyEditorViewModel(id),
+            calendarDateFormat,
             unit,
             displayNameProperty,
             operationProfileProperty,
@@ -198,6 +204,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
     {
         return FillPropertyEditor(
             new ExtendedPropertyEditorViewModel(id),
+            CalendarDatePickerFormat.Long,
             unit,
             displayNameProperty,
             operationProfileProperty,
@@ -213,6 +220,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
 
     private TEditor FillPropertyEditor<TEditor>(
         TEditor editor,
+        CalendarDatePickerFormat calendarDateFormat,
         IUnitService unit,
         PropertyTextBoxViewModel displayNameProperty,
         PropertyComboBoxViewModel operationProfileProperty,
@@ -239,6 +247,19 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
                     ShortHeader = RS.PropertyEditorPageViewModel_Date_Header,
                     Description = RS.PropertyEditorPageViewModel_Date_Description,
                     Icon = MaterialIconKind.Calendar,
+                }
+            )
+        );
+        editor.ItemsSource.Add(
+            AddExampleErrorMenu(
+                new PropertyCalendarDatePickerReactive("calendar-date", SelectedCalendarDate)
+                {
+                    Header = RS.PropertyEditorPageViewModel_CalendarDate_Header,
+                    ShortHeader = RS.PropertyEditorPageViewModel_CalendarDate_Header,
+                    Description = RS.PropertyEditorPageViewModel_CalendarDate_Description,
+                    Icon = MaterialIconKind.Calendar,
+                    SelectedDateFormat = calendarDateFormat,
+                    CustomDateFormatString = "yyyy-MM-dd",
                 }
             )
         );
@@ -725,6 +746,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
     public BindableReactiveProperty<IHeadlinedViewModel?> OptimizationMode { get; } = new();
     public BindableReactiveProperty<bool> TelemetryEnabled { get; } = new(true);
     public BindableReactiveProperty<DateTimeOffset?> SelectedDate { get; }
+    public BindableReactiveProperty<DateTime?> SelectedCalendarDate { get; }
     public BindableReactiveProperty<double> AltitudeUnitValue { get; } = new(1250);
     public BindableReactiveProperty<double> ThrottleUnitValue { get; } = new(65);
 

@@ -180,7 +180,12 @@
                             </ComboBox>
                         </Grid>
                     </Grid>
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <Grid
+                        ColumnDefinitions="Auto,*,Auto"
+                        RowDefinitions="Auto,Auto"
+                        ColumnSpacing="8"
+                        RowSpacing="8"
+                    >
                         <TextBlock
                             Text="{x:Static example:RS.HistoricalControlsPageView_Date}"
                             VerticalAlignment="Center"
@@ -200,6 +205,37 @@
                             Theme="{StaticResource TransparentButton}"
                             Command="{Binding #PART_DatePicker.Clear}"
                             IsEnabled="{Binding Date.ViewValue.Value, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            ToolTip.Tip="{x:Static asv:RS.ClearCommand_CommandInfo_Name}"
+                            AutomationProperties.Name="{x:Static asv:RS.ClearCommand_CommandInfo_Name}"
+                        >
+                            <icons:MaterialIcon Kind="Close" Classes="smallest" />
+                        </Button>
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Text="{x:Static example:RS.HistoricalControlsPageView_CalendarDate}"
+                            VerticalAlignment="Center"
+                        />
+                        <CalendarDatePicker
+                            x:Name="PART_CalendarDatePicker"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            MinWidth="0"
+                            HorizontalAlignment="Stretch"
+                            SelectedDateFormat="Custom"
+                            CustomDateFormatString="yyyy-MM-dd"
+                            PlaceholderText="yyyy-MM-dd"
+                            asv:CalendarDatePickerHelper.CommitOnClose="True"
+                            SelectedDate="{Binding CalendarDate.ViewValue.Value, Mode=TwoWay, UpdateSourceTrigger=Explicit}"
+                        />
+                        <Button
+                            x:Name="PART_ClearCalendarDate"
+                            Grid.Row="1"
+                            Grid.Column="2"
+                            Padding="4"
+                            Theme="{StaticResource TransparentButton}"
+                            Command="{Binding #PART_CalendarDatePicker.Clear}"
+                            IsEnabled="{Binding CalendarDate.ViewValue.Value, Converter={x:Static ObjectConverters.IsNotNull}}"
                             ToolTip.Tip="{x:Static asv:RS.ClearCommand_CommandInfo_Name}"
                             AutomationProperties.Name="{x:Static asv:RS.ClearCommand_CommandInfo_Name}"
                         >

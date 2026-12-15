@@ -780,6 +780,15 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Calendar:.
+        /// </summary>
+        public static string HistoricalControlsPageView_CalendarDate {
+            get {
+                return ResourceManager.GetString("HistoricalControlsPageView_CalendarDate", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///     Looks up a localized string similar to Date:.
         /// </summary>
         public static string HistoricalControlsPageView_Date {
@@ -1689,6 +1698,24 @@ namespace Asv.Avalonia.Example {
             }
         }
         
+        /// <summary>
+        ///     Looks up a localized string similar to Type a date or pick one from the calendar. All three editors show the same date in different formats..
+        /// </summary>
+        public static string PropertyEditorPageViewModel_CalendarDate_Description {
+            get {
+                return ResourceManager.GetString("PropertyEditorPageViewModel_CalendarDate_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Calendar.
+        /// </summary>
+        public static string PropertyEditorPageViewModel_CalendarDate_Header {
+            get {
+                return ResourceManager.GetString("PropertyEditorPageViewModel_CalendarDate_Header", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///     Looks up a localized string similar to Choose a date to update all three editors..
         /// </summary>
