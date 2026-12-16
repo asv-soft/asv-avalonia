@@ -1,0 +1,56 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Asv.Avalonia"
+    xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+>
+    <Design.PreviewWith>
+        <StackPanel Width="260" Spacing="8" Background="{DynamicResource SystemRegionBrush}">
+            <controls:DatePickerForDateOnly />
+            <controls:DatePickerForDateOnly Value="2026-04-14" />
+            <controls:DatePickerForDateOnly Value="2024-02-29" IsClearable="False" />
+        </StackPanel>
+    </Design.PreviewWith>
+
+    <Styles.Resources>
+        <ControlTheme x:Key="{x:Type controls:DatePickerBase}" TargetType="controls:DatePickerBase">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <TextBox
+                        x:Name="PART_TextBox"
+                        PlaceholderText="{x:Static controls:RS.DatePicker_Placeholder}"
+                    >
+                        <TextBox.InnerRightContent>
+                            <Panel IsVisible="{Binding $parent[controls:DatePickerBase].IsClearable}">
+                                <Button
+                                    x:Name="PART_ClearButton"
+                                    Height="24"
+                                    Padding="3"
+                                    Focusable="False"
+                                    Theme="{StaticResource TransparentButton}"
+                                    Command="{Binding $parent[controls:DatePickerBase].Clear}"
+                                    IsVisible="{Binding #PART_TextBox.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                    ToolTip.Tip="{x:Static controls:RS.ClearCommand_CommandInfo_Name}"
+                                    AutomationProperties.Name="{x:Static controls:RS.ClearCommand_CommandInfo_Name}"
+                                >
+                                    <icons:MaterialIcon
+                                        Kind="Close"
+                                        Width="14"
+                                        Height="14"
+                                        Opacity="0.7"
+                                    />
+                                </Button>
+                            </Panel>
+                        </TextBox.InnerRightContent>
+                    </TextBox>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+        <ControlTheme
+            x:Key="{x:Type controls:DatePickerForDateOnly}"
+            TargetType="controls:DatePickerForDateOnly"
+            BasedOn="{StaticResource {x:Type controls:DatePickerBase}}"
+        />
+    </Styles.Resources>
+</Styles>

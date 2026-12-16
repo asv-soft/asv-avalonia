@@ -12,6 +12,12 @@
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
 
+    <data name="DatePicker_Placeholder" xml:space="preserve">
+        <value>Введите дату</value>
+    </data>
+    <data name="DatePicker_InvalidDate" xml:space="preserve">
+        <value>Введите корректную дату, например {0:d}.</value>
+    </data>
     <data name="DatePicker_Day" xml:space="preserve">
         <value>день</value>
     </data>
