@@ -60,7 +60,11 @@
                         Margin="0,0,0,12"
                         Text="{x:Static example:RS.PropertyEditorPageView_Editor_Title}"
                     />
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer
+                        Grid.Row="1"
+                        VerticalScrollBarVisibility="Auto"
+                        AllowAutoHide="False"
+                    >
                         <ContentControl Content="{Binding PropertyEditor}" />
                     </ScrollViewer>
                 </Grid>
@@ -314,7 +318,11 @@
                         Margin="0,0,0,12"
                         Text="{x:Static example:RS.PropertyEditorPageView_EditorCopy_Title}"
                     />
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer
+                        Grid.Row="1"
+                        VerticalScrollBarVisibility="Auto"
+                        AllowAutoHide="False"
+                    >
                         <ContentControl Content="{Binding PropertyEditorCopy}" />
                     </ScrollViewer>
                 </Grid>

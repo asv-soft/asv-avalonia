@@ -83,7 +83,6 @@
                             <ColumnDefinition SharedSizeGroup="PrefixIcon" Width="Auto" />
                             <ColumnDefinition SharedSizeGroup="PrefixName" Width="Auto" />
                             <ColumnDefinition />
-                            <ColumnDefinition SharedSizeGroup="PostfixStatus" Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <avalonia1:MaterialIcon
                             Grid.Column="0"
@@ -129,13 +128,11 @@
                         <ContentPresenter
                             Name="PART_ContentPresenter"
                             Grid.Column="2"
-                            Margin="4,0"
+                            Margin="4,0,0,0"
                             IsEnabled="{Binding !IsBusy}"
                             Content="{TemplateBinding Content}"
                             HorizontalContentAlignment="Stretch"
                         />
-
-                        <avalonia:PropertyStatusView Grid.Column="3" VerticalAlignment="Center" />
 
                         <Border
                             Background="Transparent"

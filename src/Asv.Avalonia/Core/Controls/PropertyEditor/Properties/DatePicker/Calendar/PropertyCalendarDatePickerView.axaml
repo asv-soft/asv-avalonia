@@ -21,7 +21,12 @@
         <StyleInclude Source="avares://Asv.Avalonia/Core/Controls/PropertyEditor/Properties/DatePicker/DatePickerPropertyRow.axaml" />
     </UserControl.Styles>
     <ContentControl Classes="date-picker-row">
-        <Grid x:Name="PART_Editor" ColumnDefinitions="*,Auto,Auto">
+        <Grid x:Name="PART_Editor">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition SharedSizeGroup="PostfixStatus" Width="Auto" />
+            </Grid.ColumnDefinitions>
             <CalendarDatePicker
                 x:Name="PART_DatePicker"
                 MinWidth="0"
@@ -43,6 +48,7 @@
             <Button
                 x:Name="PART_ClearDate"
                 Grid.Column="1"
+                Margin="0,0,4,0"
                 Padding="4"
                 Theme="{StaticResource TransparentButton}"
                 Command="{Binding #PART_DatePicker.Clear}"
@@ -52,17 +58,32 @@
             >
                 <avalonia1:MaterialIcon Kind="Close" Classes="smallest" />
             </Button>
+            <avalonia:PropertyStatusView
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                IsVisible="{Binding !#PART_ApplyDate.IsVisible}"
+            />
             <Button
                 x:Name="PART_ApplyDate"
                 Grid.Column="2"
-                Padding="4,2"
+                Padding="0,2"
                 VerticalAlignment="Stretch"
+                HorizontalAlignment="Stretch"
                 Theme="{DynamicResource TransparentButton}"
-                IsVisible="{Binding !IsSync}"
                 Command="{Binding ApplyFromUserCommand}"
                 ToolTip.Tip="{x:Static avalonia:RS.HotKeyEditor_Apply}"
                 AutomationProperties.Name="{x:Static avalonia:RS.HotKeyEditor_Apply}"
             >
+                <Button.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="!IsSync" />
+                        <Binding Path="!IsBusy" />
+                        <Binding
+                            Path="ErrorMessage"
+                            Converter="{x:Static StringConverters.IsNullOrEmpty}"
+                        />
+                    </MultiBinding>
+                </Button.IsVisible>
                 <avalonia1:MaterialIcon
                     Width="20"
                     Height="20"

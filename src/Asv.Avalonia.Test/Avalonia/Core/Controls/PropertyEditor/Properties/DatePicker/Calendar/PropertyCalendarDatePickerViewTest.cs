@@ -54,6 +54,53 @@ public sealed class PropertyCalendarDatePickerViewTest
     }
 
     [AvaloniaFact]
+    public void Pencil_DuringEditing_ReplacesStatusUntilCancelled()
+    {
+        // Arrange
+        using var scene = new Scene();
+        var statusCenter = scene.Status.Bounds.Center.X;
+        var initial = (scene.Picker.Bounds, scene.Clear.Bounds);
+
+        // Act
+        scene.TypeDate("2024-03-01");
+        scene.Flush();
+        var statusVisible = scene.Status.IsVisible;
+        var pencilCenter = scene.Pencil.Bounds.Center.X;
+        var editing = (scene.Picker.Bounds, scene.Clear.Bounds);
+        scene.Escape();
+        scene.Flush();
+
+        // Assert
+        Assert.False(statusVisible);
+        Assert.Equal(statusCenter, pencilCenter);
+        Assert.Equal(initial, editing);
+        Assert.True(scene.Status.IsVisible);
+        Assert.False(scene.Pencil.IsVisible);
+        Assert.Equal(statusCenter, scene.Status.Bounds.Center.X);
+        Assert.Equal(initial, (scene.Picker.Bounds, scene.Clear.Bounds));
+    }
+
+    [AvaloniaFact]
+    public void Pencil_WithModelError_ShowsStatusWithoutLosingDraft()
+    {
+        // Arrange
+        using var scene = new Scene();
+        scene.TypeDate("2024-03-01");
+        scene.Flush();
+
+        // Act
+        scene.Model.OnErrorResume(new InvalidOperationException("Date unavailable"));
+        scene.Flush();
+
+        // Assert
+        Assert.True(scene.Status.IsVisible);
+        Assert.False(scene.Pencil.IsVisible);
+        Assert.False(scene.Property.IsSync);
+        Assert.Equal("2024-03-01", scene.Input.Text);
+        Assert.Equal(LeapDay, scene.Model.Value);
+    }
+
+    [AvaloniaFact]
     public void Pencil_AfterDeletingAndCancellingText_TracksPendingInput()
     {
         // Arrange
@@ -652,6 +699,7 @@ public sealed class PropertyCalendarDatePickerViewTest
             Input = Picker.GetTemplateDescendants().OfType<TextBox>().Single();
             Clear = View.GetControl<Button>("PART_ClearDate");
             Pencil = View.GetControl<Button>("PART_ApplyDate");
+            Status = View.GetVisualDescendants().OfType<PropertyStatusView>().Single();
         }
 
         public ReactiveProperty<DateTime?> Model { get; }
@@ -661,6 +709,7 @@ public sealed class PropertyCalendarDatePickerViewTest
         public TextBox Input { get; }
         public Button Clear { get; }
         public Button Pencil { get; }
+        public PropertyStatusView Status { get; }
         public Button After { get; } = new() { Content = "After" };
         public Border Background { get; } = new() { Height = 40, Background = Brushes.Transparent };
         public int Publications { get; private set; }
