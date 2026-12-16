@@ -32,7 +32,6 @@ public partial class PropertyCalendarDatePickerView : UserControl
             _pointerPressed?.Dispose();
             _modelChanges?.Dispose();
         };
-        PART_ClearDate.Click += (_, _) => Focus();
         AddHandler(KeyDownEvent, OnEditorKeyDown, RoutingStrategies.Bubble, true);
         LostFocus += OnEditorLostFocus;
         PART_DatePicker.AddHandler(TextBox.TextChangedEvent, OnTextChanged);
@@ -40,6 +39,8 @@ public partial class PropertyCalendarDatePickerView : UserControl
             (DataContext as PropertyCalendarDatePickerReactive)?.Cancel();
         PART_DatePicker.TemplateApplied += (_, _) => ApplyBlackoutDates();
     }
+
+    private void OnClearDateClick(object? sender, RoutedEventArgs e) => Focus();
 
     private void ObserveModel()
     {
@@ -99,7 +100,7 @@ public partial class PropertyCalendarDatePickerView : UserControl
         {
             property.Cancel();
         }
-        else if (e.Key == Key.Enter && e.Source != PART_ClearDate)
+        else if (e.Key == Key.Enter && e.Source is not Button { Name: "PART_ClearDate" })
         {
             ApplyAfterInput(property, false);
         }

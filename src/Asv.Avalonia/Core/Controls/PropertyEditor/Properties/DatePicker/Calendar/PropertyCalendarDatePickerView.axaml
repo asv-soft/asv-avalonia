@@ -19,12 +19,30 @@
 
     <UserControl.Styles>
         <StyleInclude Source="avares://Asv.Avalonia/Core/Controls/PropertyEditor/Properties/DatePicker/DatePickerPropertyRow.axaml" />
+        <Style Selector="CalendarDatePicker /template/ TextBox#PART_TextBox">
+            <Setter Property="InnerRightContent">
+                <Template>
+                    <Button
+                        x:Name="PART_ClearDate"
+                        Height="24"
+                        Padding="3"
+                        Theme="{StaticResource TransparentButton}"
+                        Command="{Binding $parent[CalendarDatePicker].Clear}"
+                        Click="OnClearDateClick"
+                        IsVisible="{Binding SelectedDate, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        ToolTip.Tip="{x:Static avalonia:RS.ClearCommand_CommandInfo_Name}"
+                        AutomationProperties.Name="{x:Static avalonia:RS.ClearCommand_CommandInfo_Name}"
+                    >
+                        <avalonia1:MaterialIcon Kind="Close" Width="14" Height="14" Opacity="0.7" />
+                    </Button>
+                </Template>
+            </Setter>
+        </Style>
     </UserControl.Styles>
     <ContentControl Classes="date-picker-row">
         <Grid x:Name="PART_Editor">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition />
-                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition SharedSizeGroup="PostfixStatus" Width="Auto" />
             </Grid.ColumnDefinitions>
             <CalendarDatePicker
@@ -45,27 +63,14 @@
                 DisplayDateEnd="{Binding DisplayDateEnd}"
                 SelectedDate="{Binding SelectedDate, Mode=TwoWay, UpdateSourceTrigger=Explicit}"
             />
-            <Button
-                x:Name="PART_ClearDate"
-                Grid.Column="1"
-                Margin="0,0,4,0"
-                Padding="4"
-                Theme="{StaticResource TransparentButton}"
-                Command="{Binding #PART_DatePicker.Clear}"
-                IsEnabled="{Binding SelectedDate, Converter={x:Static ObjectConverters.IsNotNull}}"
-                ToolTip.Tip="{x:Static avalonia:RS.ClearCommand_CommandInfo_Name}"
-                AutomationProperties.Name="{x:Static avalonia:RS.ClearCommand_CommandInfo_Name}"
-            >
-                <avalonia1:MaterialIcon Kind="Close" Classes="smallest" />
-            </Button>
             <avalonia:PropertyStatusView
-                Grid.Column="2"
+                Grid.Column="1"
                 VerticalAlignment="Center"
                 IsVisible="{Binding !#PART_ApplyDate.IsVisible}"
             />
             <Button
                 x:Name="PART_ApplyDate"
-                Grid.Column="2"
+                Grid.Column="1"
                 Padding="0,2"
                 VerticalAlignment="Stretch"
                 HorizontalAlignment="Stretch"

@@ -1,0 +1,172 @@
+# Unified date picker requirements
+
+These requirements describe a future family of date controls. The binding
+approach is agreed. Control and configuration names remain provisional.
+
+## Binding approaches
+
+**Option C (selected)** gives each control one two-way `Value` property with
+a fixed nullable type. All four controls share a field template and editing
+workflow. Clearing the value preserves the binding type.
+
+| Proposed control | Type of `Value` | Selection |
+| --- | --- | --- |
+| `DatePickerForDateOnly` | `DateOnly?` | Any combination of date parts |
+| `DatePickerForDateTime` | `DateTime?` | Any combination of date parts |
+| `DatePickerForDateTimeOffset` | `DateTimeOffset?` | Any combination of date parts |
+| `DatePartPicker` | `int?` | One day, month or year |
+
+All four edit calendar components only. The following examples distinguish
+editing the year of an existing date from storing a year as a number.
+
+```xml
+<asv:DatePickerForDateTime Value="{Binding RegistrationDate}" Parts="Year" />
+<asv:DatePartPicker Value="{Binding ManufactureYear}" Part="Year" />
+```
+
+The extra control names keep the binding type explicit. A single control
+with several typed properties would require rules for conflicting bindings.
+A shared `object?` value with a `ValueKind` selector would defer type checks
+to runtime.
+
+## Compatibility baseline
+
+Every use case supported by Avalonia's `DatePicker` or `CalendarDatePicker`
+must remain possible. This applies to standalone use, Historical properties
+and the compact and extended Property Editors. The gallery illustrates a
+subset of those use cases.
+
+Before replacing either picker, map each supported behavior in the project's
+Avalonia version to an equivalent interaction or configuration and a verification
+case. A missing scenario blocks replacement. Keep existing integrations working
+until a migration path has been agreed.
+
+## Presentation and interaction
+
+Use one compact, themeable editor inspired by Apple's date fields. The existing
+two native views expose different editing workflows. A shared field with manual
+input and a calendar popup can serve both workflows without scroll wheels.
+Keep the control independent of the property framework and its undo history.
+
+- Provide localized empty text, keyboard input, pointer selection, focus
+  navigation, accessible labels, validation and cancellation.
+- Offer direct day, month and year grids. Open at the relevant level, so a
+  year selection takes no detour through months and days.
+- Support clearing to `null`, a current-date shortcut, date limits, excluded
+  dates, the first day of the week and highlighting today. Apply the same
+  constraints to typed values, shortcuts and popup selections.
+
+## Input modes
+
+All four controls inherit `InputMode` from `DatePickerBase`. The mode selects
+how users enter a value. The control and its `Parts` or `Part` setting determine
+what they can select. Both kinds of picker use the same `DateInputMode`.
+
+| Mode | Full-date controls | `DatePartPicker` |
+| --- | --- | --- |
+| `TextAndPicker` (default) | Type or use the calendar | Type or use the part grid |
+| `TextOnly` | Type without a calendar | Type without a grid |
+| `PickerOnly` | Select in the calendar | Select in the part grid |
+
+`TextOnly` must work with no popup or opener in the template. In `PickerOnly`,
+the field opens the picker and supports keyboard selection with no free text
+entry. Clearing remains governed by `IsClearable` in every mode.
+
+`DatePartPicker` reads and writes an `int?` directly. Its opener uses a
+downward chevron. Depending on `Part`, its popup offers days 1–31,
+localized months 1–12 or a grid of years. Apply
+the same `Minimum` and `Maximum` to typing and grid selection. Verify that
+day 31 remains available in February and selecting April stores `4`.
+
+## Manual input without a calendar
+
+The three full-date pickers must support a text-only template that omits
+the calendar button, `PART_Popup` and `PART_Calendar`. Typing, validation,
+clearing, confirmation and cancellation must work without creating a
+`CalendarEditor`. Delegating text validation to the popup would break this
+contract.
+
+Each typed picker implements the following hook on `CalendarPickerBase`.
+
+```csharp
+protected abstract (DateOnly? Selected, DateOnly? Default) GetCalendarDates();
+```
+
+The hook reads `Value` and `DefaultValue` on demand. The AXAML converters
+and the hook use the same date conversion functions. The base class needs
+no public copies of these values or manual synchronization with the popup.
+
+`DatePickerFormatter` parses the supplied components. Both typing and calendar
+selection use `DatePickerValidator.TryResolve` and `IsAllowed`. Only components
+excluded by `Parts` use the fallback date, in order of precedence from
+`Value` to `DefaultValue` to today. A default alone leaves the field empty.
+The typed picker applies the resolved day to the original typed value or
+its default, preserving time, kind and offset where applicable.
+
+Verify both templates with the same inputs. For example, with `Parts="Year"`
+and a value of `2026-04-14T15:30:00+03:00`, entering `2030` must produce
+`2030-04-14T15:30:00+03:00`. Excluding that day must prevent the update.
+Repeat with an empty value and the original timestamp as `DefaultValue`.
+Check that both templates follow the same draft and undo rules below.
+
+## Display and selection are independent
+
+The selectable parts determine what users can change. Display formatting
+determines what they see. Preserve culture-aware ordering, localized short
+and long dates, individual part formats, custom .NET patterns and custom
+text conversion. Supply a localized default when no format is specified.
+
+**Relative display must be optional per control.** When disabled, always use
+the configured or culture-derived absolute format, even for today, yesterday
+and tomorrow. For example, with `dd.MM.yyyy`, April 14, 2026 must still read
+`14.04.2026` on that day. When enabled, a full date can use a localized relative
+label in the resting state. Editing always exposes the actual value. Changing
+display policy must never change the model or create an undo entry.
+
+The recommended default is absolute display. A partial value without a complete
+calendar date must never acquire invented components for relative formatting.
+
+## Values and selection modes
+
+| Selectable parts | Example use |
+| --- | --- |
+| Day, month and year | Appointment date |
+| Month and year | Reporting period |
+| Day and month | Annual anniversary |
+| Day and year | Change the day and year while keeping the model's month |
+| Year | Year of manufacture |
+| Month | Recurring seasonal month |
+| Day | Monthly payment day, including day 31 |
+
+Support nullable `DateOnly`, `DateTime` and `DateTimeOffset` models. A partial
+edit of a full date preserves every unedited part when the result is valid.
+For example, changing only the year of April 14, 2026 to 2028 yields April 14,
+2028. Reject impossible combinations and leave the original value unchanged.
+For example, changing only the year of February 29, 2024 to 2025 or only
+the month of January 31 to February must fail without adjusting the day.
+
+Preserve the time of day, `DateTime.Kind` and the original offset where
+applicable. Support standalone numeric values such as an `int?` year, month
+or day without requiring callers to supply a fictitious date.
+
+## Property integrations and verification
+
+Historical properties commit accepted user selections directly. In the
+Property Editor, selection, typing and clearing create a draft. The pencil
+occupies the status position. The pencil, Enter or leaving the editor confirms
+a valid change. Escape restores the current model. Moving focus into the popup
+is part of editing.
+
+Verify that each distinct confirmed edit creates exactly one undo entry when
+history is enabled. Cancellation, model refresh, formatting, undo and redo
+create none. Exercise shared models, background updates, clearing and restoration,
+the seven part combinations, English and Russian display, and both relative
+display settings. Include a date rollover without a model change.
+
+## Decisions still open
+
+- Final control names and representation of standalone multi-part values.
+- Initial time, kind and offset when both `Value` and `DefaultValue` are empty.
+- How date restrictions affect intermediate month and year navigation.
+- Default relative-display policy, reference time zone, label range and refresh
+  at the calendar-day boundary.

@@ -304,6 +304,33 @@ public sealed class PropertyCalendarDatePickerViewTest
     }
 
     [AvaloniaFact]
+    public void ClearDate_InsideTextBox_StagesClearUntilCancelled()
+    {
+        // Arrange
+        using var scene = new Scene();
+        var initial = scene.Picker.Bounds;
+
+        // Act
+        scene.Click(scene.Clear);
+        var cleared = scene.Picker.SelectedDate;
+        var pending = scene.Pencil.IsVisible;
+        var clearVisible = scene.Clear.IsVisible;
+        scene.Escape();
+        scene.Flush();
+
+        // Assert
+        Assert.Same(scene.Clear, scene.Input.InnerRightContent);
+        Assert.Null(cleared);
+        Assert.True(pending);
+        Assert.False(clearVisible);
+        Assert.True(scene.Clear.IsVisible);
+        Assert.Equal(initial, scene.Picker.Bounds);
+        Assert.Equal(LeapDay, scene.Picker.SelectedDate);
+        Assert.Equal(LeapDay, scene.Model.Value);
+        Assert.Equal(0, scene.Publications);
+    }
+
+    [AvaloniaFact]
     public void ClickOutside_AfterClearing_CommitsEmptyDateOnce()
     {
         // Arrange
@@ -697,7 +724,9 @@ public sealed class PropertyCalendarDatePickerViewTest
             Show();
             Picker = View.GetVisualDescendants().OfType<CalendarDatePicker>().Single();
             Input = Picker.GetTemplateDescendants().OfType<TextBox>().Single();
-            Clear = View.GetControl<Button>("PART_ClearDate");
+            Clear = View.GetVisualDescendants()
+                .OfType<Button>()
+                .Single(x => x.Name == "PART_ClearDate");
             Pencil = View.GetControl<Button>("PART_ApplyDate");
             Status = View.GetVisualDescendants().OfType<PropertyStatusView>().Single();
         }
