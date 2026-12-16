@@ -10,6 +10,32 @@ public sealed class PropertyCalendarDatePickerReactiveTest
 {
     private static readonly DateTime LeapDay = new(2024, 2, 29);
 
+    [AvaloniaTheory]
+    [InlineData(-1, false)]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    public void SelectedDate_WithInitialDisplayBounds_ShowsOnlyAllowedDates(
+        int offset,
+        bool visible
+    )
+    {
+        // Arrange
+        var initial = LeapDay.AddDays(offset).AddHours(14);
+        using var model = new ReactiveProperty<DateTime?>(initial);
+
+        // Act
+        using var property = new PropertyCalendarDatePickerReactive("date", model)
+        {
+            DisplayDateStart = LeapDay,
+            DisplayDateEnd = LeapDay,
+        };
+
+        // Assert
+        Assert.Equal(visible ? initial : null, property.SelectedDate);
+        Assert.True(property.IsSync);
+        Assert.Equal(initial, model.Value);
+    }
+
     [AvaloniaFact]
     public async Task Model_BackgroundClear_UpdatesViewOnDispatcherWithoutPublishing()
     {

@@ -13,6 +13,8 @@ public sealed class PropertyCalendarDatePickerReactive
     : PropertyDatePickerReactiveBase<DateTime>,
         ISupportCancel
 {
+    private DateTime? _selectedDate;
+
     public PropertyCalendarDatePickerReactive()
         : this(new ReactiveProperty<DateTime?>(DateTime.Today))
     {
@@ -37,7 +39,8 @@ public sealed class PropertyCalendarDatePickerReactive
         : base(id, enableUndo, undo => DatePickerPropertyCore.Create(model, undo, "Value"))
     {
         ApplyFromUserCommand = new ReactiveCommand(_ => ApplyFromUser()).AddTo(ref DisposableBag);
-        Value.Subscribe(_ => Cancel()).AddTo(ref DisposableBag);
+        Value.Skip(1).Subscribe(_ => Cancel()).AddTo(ref DisposableBag);
+        _selectedDate = Value.Value;
     }
 
     public CalendarDatePickerFormat SelectedDateFormat { get; init; } =
@@ -68,16 +71,16 @@ public sealed class PropertyCalendarDatePickerReactive
     /// can appear empty without clearing the model shared with another editor.
     /// </summary>
     /// <remarks>
-    /// Check for an exact match first. The initial model update runs before the
-    /// object initializer sets the ranges cached by <see cref="ExcludedDates"/>.
+    /// The constructor initializes the backing field directly so the setter does
+    /// not cache excluded dates before the object initializer supplies the ranges.
     /// </remarks>
     internal DateTime? SelectedDate
     {
-        get => GetVisibleDate(field);
+        get => GetVisibleDate(_selectedDate);
         set
         {
-            SetField(ref field, value);
-            IsSync = value == Value.Value || !HasPendingDate;
+            SetField(ref _selectedDate, value);
+            IsSync = !HasPendingDate;
         }
     }
 
