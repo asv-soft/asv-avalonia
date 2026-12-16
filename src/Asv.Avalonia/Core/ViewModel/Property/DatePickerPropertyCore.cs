@@ -37,16 +37,13 @@ internal static class DatePickerPropertyCore
             model,
             undo,
             changeId,
-            ChangeDay,
+            static (current, selected) =>
+                current is { } date && selected is { } day
+                    ? DateTime.SpecifyKind(day.Date, date.Kind).Add(date.TimeOfDay)
+                    : selected,
             static value => (value.Ticks, value.Kind),
             static value => new DateTime(value.Ticks, value.Kind)
         );
-
-    /// <summary>Preserves the original time and kind for both draft and committed calendar dates.</summary>
-    internal static DateTime? ChangeDay(DateTime? current, DateTime? selected) =>
-        current is { } date && selected is { } day
-            ? DateTime.SpecifyKind(day.Date, date.Kind).Add(date.TimeOfDay)
-            : selected;
 }
 
 internal sealed class DatePickerPropertyCore<T> : IDisposable

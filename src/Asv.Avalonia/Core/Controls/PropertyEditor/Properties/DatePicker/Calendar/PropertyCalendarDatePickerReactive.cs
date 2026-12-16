@@ -64,32 +64,24 @@ public sealed class PropertyCalendarDatePickerReactive
     public ReactiveCommand ApplyFromUserCommand { get; }
 
     /// <summary>
-    /// Gets or sets the local selection. An excluded date can appear empty without
-    /// clearing the model shared with another editor.
+    /// Keeps the picker's selection as a draft until confirmation. An excluded date
+    /// can appear empty without clearing the model shared with another editor.
     /// </summary>
+    /// <remarks>
+    /// Check for an exact match first. The initial model update runs before the
+    /// object initializer sets the ranges cached by <see cref="ExcludedDates"/>.
+    /// </remarks>
     internal DateTime? SelectedDate
     {
         get => GetVisibleDate(field);
         set
         {
-            if (value == Value.Value)
-            {
-                SetField(ref field, value);
-                IsSync = true;
-                return;
-            }
-
-            if (value == SelectedDate)
-            {
-                return;
-            }
-
-            SetField(ref field, DatePickerPropertyCore.ChangeDay(Value.Value, value));
-            UpdateEditState(false);
+            SetField(ref field, value);
+            IsSync = value == Value.Value || !HasPendingDate;
         }
     }
 
-    private bool HasPendingDate => SelectedDate != GetVisibleDate(Value.Value);
+    private bool HasPendingDate => SelectedDate?.Date != GetVisibleDate(Value.Value)?.Date;
 
     internal void UpdateEditState(bool pendingText) => IsSync = !pendingText && !HasPendingDate;
 

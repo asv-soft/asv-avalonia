@@ -34,10 +34,11 @@ public sealed class PropertyCalendarDatePickerReactiveTest
     }
 
     [AvaloniaFact]
-    public void SelectedDate_WithExistingTime_NotifiesOnceWithoutCommitting()
+    public void SelectedDate_WithExistingTime_NotifiesRawSelectionWithoutCommitting()
     {
         // Arrange
         var original = DateTime.SpecifyKind(LeapDay.AddHours(14), DateTimeKind.Local);
+        var selected = LeapDay.AddDays(1);
         using var model = new ReactiveProperty<DateTime?>(original);
         using var property = new PropertyCalendarDatePickerReactive("date", model);
         var changes = new List<DateTime?>();
@@ -50,20 +51,38 @@ public sealed class PropertyCalendarDatePickerReactiveTest
         };
 
         // Act
-        property.SelectedDate = LeapDay.AddDays(1);
+        property.SelectedDate = selected;
 
         // Assert
         Assert.Equal(original, model.Value);
-        Assert.Equal([original.AddDays(1)], changes);
-        Assert.Equal(original.Kind, property.SelectedDate?.Kind);
+        Assert.Equal([selected], changes);
+        Assert.Equal(selected.Kind, property.SelectedDate?.Kind);
         Assert.False(property.IsSync);
+    }
+
+    [AvaloniaFact]
+    public void SelectedDate_WithSameDayAtMidnight_KeepsEditorInSync()
+    {
+        // Arrange
+        var original = LeapDay.AddHours(14);
+        using var model = new ReactiveProperty<DateTime?>(original);
+        using var property = new PropertyCalendarDatePickerReactive("date", model);
+
+        // Act
+        property.SelectedDate = LeapDay;
+
+        // Assert
+        Assert.True(property.IsSync);
+        Assert.Equal(LeapDay, property.SelectedDate);
+        Assert.Equal(original, model.Value);
     }
 
     [AvaloniaFact]
     public async Task ApplyFromUser_WithMultipleSelections_RecordsOnlyFinalDay()
     {
         // Arrange
-        using var model = new ReactiveProperty<DateTime?>(LeapDay);
+        var original = DateTime.SpecifyKind(LeapDay.AddHours(14).AddTicks(1), DateTimeKind.Utc);
+        using var model = new ReactiveProperty<DateTime?>(original);
         using var property = new PropertyCalendarDatePickerReactive("date", model);
         using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
         var publications = 0;
@@ -81,10 +100,13 @@ public sealed class PropertyCalendarDatePickerReactiveTest
         await history.RedoAsync(TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Equal(LeapDay, before);
-        Assert.Equal(LeapDay.AddDays(2), committed);
-        Assert.Equal(LeapDay, restored);
+        Assert.Equal(original, before);
+        Assert.Equal(original.AddDays(2), committed);
+        Assert.Equal(original.Kind, committed?.Kind);
+        Assert.Equal(original, restored);
+        Assert.Equal(original.Kind, restored?.Kind);
         Assert.Equal(committed, property.SelectedDate);
+        Assert.Equal(original.Kind, property.SelectedDate?.Kind);
         Assert.True(property.IsSync);
         Assert.Equal(1, publications);
     }
