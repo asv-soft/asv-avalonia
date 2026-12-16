@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
+using Material.Icons;
 using R3;
 
 namespace Asv.Avalonia;
@@ -8,6 +9,22 @@ namespace Asv.Avalonia;
 public sealed class PropertyCalendarDatePickerReactive : PropertyDatePickerReactiveBase<DateTime>
 {
     private DateTime? _date;
+
+    public PropertyCalendarDatePickerReactive()
+        : this(new ReactiveProperty<DateTime?>(DateTime.Today))
+    {
+        DesignTime.ThrowIfNotDesignMode();
+        Header = "Calendar date picker";
+        ShortHeader = "Calendar";
+        Icon = MaterialIconKind.Calendar;
+        IconColor = AsvColorKind.Info3;
+    }
+
+    private PropertyCalendarDatePickerReactive(ReactiveProperty<DateTime?> designValue)
+        : this(DesignTime.Id.TypeId, designValue, enableUndo: false)
+    {
+        designValue.AddTo(ref DisposableBag);
+    }
 
     public PropertyCalendarDatePickerReactive(
         string id,

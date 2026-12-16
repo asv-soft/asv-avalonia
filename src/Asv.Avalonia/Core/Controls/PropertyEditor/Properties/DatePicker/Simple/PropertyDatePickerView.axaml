@@ -7,10 +7,14 @@
     xmlns:avalonia1="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     mc:Ignorable="d"
     d:DesignWidth="320"
-    d:DesignHeight="80"
+    d:DesignHeight="400"
     x:Class="Asv.Avalonia.PropertyDatePickerView"
     x:DataType="avalonia:PropertyDatePickerReactive"
 >
+    <Design.DataContext>
+        <avalonia:PropertyDatePickerReactive />
+    </Design.DataContext>
+
     <UserControl.Styles>
         <StyleInclude Source="avares://Asv.Avalonia/Core/Controls/PropertyEditor/Properties/DatePicker/DatePickerPropertyRow.axaml" />
         <Style Selector="DatePicker /template/ Button#PART_FlyoutButton">

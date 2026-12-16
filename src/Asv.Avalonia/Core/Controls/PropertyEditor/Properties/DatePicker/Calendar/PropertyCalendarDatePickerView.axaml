@@ -7,10 +7,14 @@
     xmlns:avalonia1="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     mc:Ignorable="d"
     d:DesignWidth="320"
-    d:DesignHeight="80"
+    d:DesignHeight="400"
     x:Class="Asv.Avalonia.PropertyCalendarDatePickerView"
     x:DataType="avalonia:PropertyCalendarDatePickerReactive"
 >
+    <Design.DataContext>
+        <avalonia:PropertyCalendarDatePickerReactive />
+    </Design.DataContext>
+
     <UserControl.Styles>
         <StyleInclude Source="avares://Asv.Avalonia/Core/Controls/PropertyEditor/Properties/DatePicker/DatePickerPropertyRow.axaml" />
     </UserControl.Styles>

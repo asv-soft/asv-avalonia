@@ -39,6 +39,18 @@ public class NullUnitService : IUnitService
         DesignTime.Configuration,
         [new DistanceMeterUnitItem(), new DistanceNauticalMileUnitItem()]
     );
+    private readonly IUnit _velocity = new VelocityUnit(
+        DesignTime.Configuration,
+        [new VelocityMetersPerSecondUnitItem(), new VelocityKilometersPerHourUnitItem()]
+    );
+    private readonly IUnit _timeSpan = new TimeSpanUnit(
+        DesignTime.Configuration,
+        [new TimeSpanSecondUnitItem(), new TimeSpanHourMinuteSecondUnitItem()]
+    );
+    private readonly IUnit _throttle = new ThrottleUnit(
+        DesignTime.Configuration,
+        [new ThrottlePercentUnitItem(), new ThrottleNormalizedUnitItem()]
+    );
     private readonly IUnit _dataSize = new DataSizeUnit(
         DesignTime.Configuration,
         [
@@ -71,6 +83,9 @@ public class NullUnitService : IUnitService
             new(_angle.UnitId, _angle),
             new(_frequency.UnitId, _frequency),
             new(_meter.UnitId, _meter),
+            new(_velocity.UnitId, _velocity),
+            new(_timeSpan.UnitId, _timeSpan),
+            new(_throttle.UnitId, _throttle),
             new(_dataSize.UnitId, _dataSize),
             new(_dataRate.UnitId, _dataRate),
         ]);

@@ -21,6 +21,8 @@ public class PropertyEditorViewModel : ViewModel
         _itemsSource.Add(new PropertyUnitDesign { ShortHeader = "Abc" });
         _itemsSource.Add(new PropertyToggleSwitchDesign { ShortHeader = "Abcd" });
         _itemsSource.Add(new PropertyButtonViewModel() { ShortHeader = "Abcd" });
+        _itemsSource.Add(new PropertyDatePickerReactive());
+        _itemsSource.Add(new PropertyCalendarDatePickerReactive());
 
         SetParent(DesignTime.Shell);
     }

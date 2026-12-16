@@ -7,6 +7,21 @@
     xmlns:avalonia1="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     x:DataType="avalonia:PropertyViewModel"
 >
+    <Design.PreviewWith>
+        <StackPanel Width="320" Spacing="4">
+            <avalonia:PropertyDatePickerView>
+                <avalonia:PropertyDatePickerView.DataContext>
+                    <avalonia:PropertyDatePickerReactive />
+                </avalonia:PropertyDatePickerView.DataContext>
+            </avalonia:PropertyDatePickerView>
+            <avalonia:PropertyCalendarDatePickerView>
+                <avalonia:PropertyCalendarDatePickerView.DataContext>
+                    <avalonia:PropertyCalendarDatePickerReactive />
+                </avalonia:PropertyCalendarDatePickerView.DataContext>
+            </avalonia:PropertyCalendarDatePickerView>
+        </StackPanel>
+    </Design.PreviewWith>
+
     <Styles.Resources>
         <ControlTheme
             x:Key="PropertyMenuNodeTheme"
