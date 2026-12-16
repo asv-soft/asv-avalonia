@@ -34,6 +34,107 @@ public sealed class PropertyCalendarDatePickerReactiveTest
     }
 
     [AvaloniaFact]
+    public void SelectedDate_WithExistingTime_NotifiesOnceWithoutCommitting()
+    {
+        // Arrange
+        var original = DateTime.SpecifyKind(LeapDay.AddHours(14), DateTimeKind.Local);
+        using var model = new ReactiveProperty<DateTime?>(original);
+        using var property = new PropertyCalendarDatePickerReactive("date", model);
+        var changes = new List<DateTime?>();
+        property.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(property.SelectedDate))
+            {
+                changes.Add(property.SelectedDate);
+            }
+        };
+
+        // Act
+        property.SelectedDate = LeapDay.AddDays(1);
+
+        // Assert
+        Assert.Equal(original, model.Value);
+        Assert.Equal([original.AddDays(1)], changes);
+        Assert.Equal(original.Kind, property.SelectedDate?.Kind);
+        Assert.False(property.IsSync);
+    }
+
+    [AvaloniaFact]
+    public async Task ApplyFromUser_WithMultipleSelections_RecordsOnlyFinalDay()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTime?>(LeapDay);
+        using var property = new PropertyCalendarDatePickerReactive("date", model);
+        using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
+        var publications = 0;
+        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+        property.SelectedDate = LeapDay.AddDays(1);
+        property.SelectedDate = LeapDay.AddDays(2);
+        var before = model.Value;
+
+        // Act
+        property.ApplyFromUser();
+        property.ApplyFromUser();
+        var committed = model.Value;
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+        var restored = property.SelectedDate;
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(LeapDay, before);
+        Assert.Equal(LeapDay.AddDays(2), committed);
+        Assert.Equal(LeapDay, restored);
+        Assert.Equal(committed, property.SelectedDate);
+        Assert.True(property.IsSync);
+        Assert.Equal(1, publications);
+    }
+
+    [AvaloniaFact]
+    public void Model_DuringDraft_ReplacesStaleSelectionWithoutPublishing()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTime?>(LeapDay);
+        using var property = new PropertyCalendarDatePickerReactive("date", model);
+        property.SelectedDate = null;
+        var publications = 0;
+        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+
+        // Act
+        model.Value = LeapDay.AddDays(1);
+        property.ApplyFromUser();
+
+        // Assert
+        Assert.Equal(LeapDay.AddDays(1), model.Value);
+        Assert.Equal(model.Value, property.SelectedDate);
+        Assert.True(property.IsSync);
+        Assert.Equal(0, publications);
+    }
+
+    [AvaloniaFact]
+    public void ApplyFromUser_WithQueuedModelChange_DiscardsStaleDraft()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTime?>(LeapDay);
+        using var property = new PropertyCalendarDatePickerReactive("date", model);
+        var publications = 0;
+        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+        property.SelectedDate = LeapDay.AddDays(1);
+        var worker = new Thread(() => model.Value = LeapDay.AddDays(2));
+        worker.Start();
+        worker.Join();
+
+        // Act
+        property.ApplyFromUser();
+        Dispatcher.UIThread.RunJobs();
+
+        // Assert
+        Assert.Equal(LeapDay.AddDays(2), model.Value);
+        Assert.Equal(model.Value, property.SelectedDate);
+        Assert.True(property.IsSync);
+        Assert.Equal(0, publications);
+    }
+
+    [AvaloniaFact]
     public void Value_WithSharedEditors_SynchronizesAndPublishesOnce()
     {
         // Arrange

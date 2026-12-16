@@ -1,8 +1,12 @@
 using System.Globalization;
+using Asv.Modeling;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using R3;
 using Xunit;
@@ -32,6 +36,44 @@ public sealed class PropertyDatePickerViewTest
         // Assert
         Assert.True(picker.IsKeyboardFocusWithin);
         Assert.Equal(LeapDay, picker.SelectedDate);
+    }
+
+    [AvaloniaFact]
+    public void Accept_WithNewDay_UpdatesModelOnceWithoutPencil()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>(LeapDay);
+        using var property = new PropertyDatePickerReactive("date", model);
+        using var scene = ShowPicker(property, out _, out var picker);
+        var publications = 0;
+        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+        var flyout = picker
+            .GetTemplateDescendants()
+            .OfType<Button>()
+            .Single(b => b.Name == "PART_FlyoutButton");
+        var popup = picker.GetTemplateDescendants().OfType<Popup>().Single();
+        flyout.Focus();
+        flyout.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        scene.Flush();
+        var presenter = Assert.IsType<DatePickerPresenter>(popup.Child);
+        presenter.Date = LeapDay.AddDays(1);
+        var accept = presenter
+            .GetVisualDescendants()
+            .OfType<Button>()
+            .Single(b => b.Name == "PART_AcceptButton");
+
+        // Act
+        accept.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        scene.Flush();
+
+        // Assert
+        Assert.False(popup.IsOpen);
+        Assert.Equal(LeapDay.AddDays(1), model.Value);
+        Assert.Equal(1, publications);
+        Assert.DoesNotContain(
+            scene.Window.GetVisualDescendants(),
+            x => x is Button { Name: "PART_ApplyDate" }
+        );
     }
 
     [AvaloniaFact]

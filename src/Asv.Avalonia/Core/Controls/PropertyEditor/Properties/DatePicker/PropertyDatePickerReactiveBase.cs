@@ -13,21 +13,20 @@ public abstract class PropertyDatePickerReactiveBase<T> : PropertyViewModel
     )
         : base(id)
     {
-        var core = create(enableUndo ? Undo : null).AddTo(ref DisposableBag);
-        Value = core.Value;
-        core.Model.Subscribe(OnDateChanged, OnError, OnCompleted).AddTo(ref DisposableBag);
-        Value.Skip(1).Subscribe(core.Edit).AddTo(ref DisposableBag);
+        Core = create(enableUndo ? Undo : null).AddTo(ref DisposableBag);
+        Core.Model.Subscribe(OnDateChanged, OnError, OnCompleted).AddTo(ref DisposableBag);
+        Value.Skip(1).Subscribe(Core.Edit).AddTo(ref DisposableBag);
         return;
 
         void OnDateChanged(T? date) =>
-            core.Dispatch(() =>
+            Core.Dispatch(() =>
             {
-                core.UpdateView(date);
+                Core.UpdateView(date);
                 ClearModelErrors();
                 MarkUpdated();
             });
 
-        void OnError(Exception error) => core.Dispatch(() => ApplyErrorFromModel(error));
+        void OnError(Exception error) => Core.Dispatch(() => ApplyErrorFromModel(error));
 
         void OnCompleted(Result result)
         {
@@ -38,5 +37,8 @@ public abstract class PropertyDatePickerReactiveBase<T> : PropertyViewModel
         }
     }
 
-    public BindableReactiveProperty<T?> Value { get; }
+    private protected DatePickerPropertyCore<T> Core { get; }
+
+    /// <summary>Gets the committed date. Programmatic writes apply immediately.</summary>
+    public BindableReactiveProperty<T?> Value => Core.Value;
 }

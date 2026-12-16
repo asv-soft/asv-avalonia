@@ -8,6 +8,8 @@
     mc:Ignorable="d"
     d:DesignWidth="320"
     d:DesignHeight="400"
+    Focusable="True"
+    IsTabStop="False"
     x:Class="Asv.Avalonia.PropertyCalendarDatePickerView"
     x:DataType="avalonia:PropertyCalendarDatePickerReactive"
 >
@@ -19,7 +21,7 @@
         <StyleInclude Source="avares://Asv.Avalonia/Core/Controls/PropertyEditor/Properties/DatePicker/DatePickerPropertyRow.axaml" />
     </UserControl.Styles>
     <ContentControl Classes="date-picker-row">
-        <Grid ColumnDefinitions="*,Auto">
+        <Grid x:Name="PART_Editor" ColumnDefinitions="*,Auto,Auto">
             <CalendarDatePicker
                 x:Name="PART_DatePicker"
                 MinWidth="0"
@@ -49,6 +51,24 @@
                 AutomationProperties.Name="{x:Static avalonia:RS.ClearCommand_CommandInfo_Name}"
             >
                 <avalonia1:MaterialIcon Kind="Close" Classes="smallest" />
+            </Button>
+            <Button
+                x:Name="PART_ApplyDate"
+                Grid.Column="2"
+                Padding="4,2"
+                VerticalAlignment="Stretch"
+                Theme="{DynamicResource TransparentButton}"
+                IsVisible="{Binding !IsSync}"
+                Command="{Binding ApplyFromUserCommand}"
+                ToolTip.Tip="{x:Static avalonia:RS.HotKeyEditor_Apply}"
+                AutomationProperties.Name="{x:Static avalonia:RS.HotKeyEditor_Apply}"
+            >
+                <avalonia1:MaterialIcon
+                    Width="20"
+                    Height="20"
+                    Kind="Pencil"
+                    Foreground="{DynamicResource AsvForegroundSuccessBrush}"
+                />
             </Button>
         </Grid>
     </ContentControl>

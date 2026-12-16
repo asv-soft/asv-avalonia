@@ -6,10 +6,13 @@ using R3;
 
 namespace Asv.Avalonia;
 
-public sealed class PropertyCalendarDatePickerReactive : PropertyDatePickerReactiveBase<DateTime>
+/// <summary>
+/// Edits a nullable date with a <see cref="CalendarDatePicker"/> and optional undo history.
+/// </summary>
+public sealed class PropertyCalendarDatePickerReactive
+    : PropertyDatePickerReactiveBase<DateTime>,
+        ISupportCancel
 {
-    private DateTime? _date;
-
     public PropertyCalendarDatePickerReactive()
         : this(new ReactiveProperty<DateTime?>(DateTime.Today))
     {
@@ -33,9 +36,8 @@ public sealed class PropertyCalendarDatePickerReactive : PropertyDatePickerReact
     )
         : base(id, enableUndo, undo => DatePickerPropertyCore.Create(model, undo, "Value"))
     {
-        Value
-            .Subscribe(_ => SetField(ref _date, Value.Value, nameof(SelectedDate)))
-            .AddTo(ref DisposableBag);
+        ApplyFromUserCommand = new ReactiveCommand(_ => ApplyFromUser()).AddTo(ref DisposableBag);
+        Value.Subscribe(_ => Cancel()).AddTo(ref DisposableBag);
     }
 
     public CalendarDatePickerFormat SelectedDateFormat { get; init; } =
@@ -51,30 +53,83 @@ public sealed class PropertyCalendarDatePickerReactive : PropertyDatePickerReact
     public DateTime? DisplayDateEnd { get; init; }
     public IReadOnlyList<CalendarDateRange> BlackoutDates { get; init; } = [];
 
-    // Editors sharing a model may have different selectable days.
+    /// <summary>Gets a value indicating whether the picker has no unconfirmed changes.</summary>
+    public bool IsSync
+    {
+        get;
+        private set => SetField(ref field, value);
+    } = true;
+
+    /// <summary>Confirms the draft when the user clicks the pencil.</summary>
+    public ReactiveCommand ApplyFromUserCommand { get; }
+
+    /// <summary>
+    /// Gets or sets the local selection. An excluded date can appear empty without
+    /// clearing the model shared with another editor.
+    /// </summary>
     internal DateTime? SelectedDate
     {
-        get =>
-            _date is { } date
-            && ExcludedDates.Any(range =>
-                date.Date >= range.Start.Date && date.Date <= range.End.Date
-            )
-                ? null
-                : _date;
+        get => GetVisibleDate(field);
         set
         {
-            if (value != SelectedDate)
+            if (value == Value.Value)
             {
-                Value.Value = value;
+                SetField(ref field, value);
+                IsSync = true;
+                return;
             }
+
+            if (value == SelectedDate)
+            {
+                return;
+            }
+
+            SetField(ref field, DatePickerPropertyCore.ChangeDay(Value.Value, value));
+            UpdateEditState(false);
         }
     }
 
+    private bool HasPendingDate => SelectedDate != GetVisibleDate(Value.Value);
+
+    internal void UpdateEditState(bool pendingText) => IsSync = !pendingText && !HasPendingDate;
+
+    /// <summary>
+    /// Commits the final day once. Earlier model updates must run first so a stale
+    /// draft cannot overwrite a newer value waiting for the UI thread.
+    /// </summary>
+    public void ApplyFromUser() => Core.Dispatch(CommitDraft);
+
+    private void CommitDraft()
+    {
+        if (IsSync || IsBusy || IsDisposed)
+        {
+            return;
+        }
+
+        if (HasPendingDate)
+        {
+            Core.Edit(SelectedDate);
+        }
+        Cancel();
+    }
+
+    /// <summary>Restores the latest committed value without adding an undo entry.</summary>
+    public void Cancel() => SelectedDate = Value.Value;
+
+    private DateTime? GetVisibleDate(DateTime? value) =>
+        value is { } date
+        && ExcludedDates.Any(range => date.Date >= range.Start.Date && date.Date <= range.End.Date)
+            ? null
+            : value;
+
+    /// <summary>
+    /// Gets the blackout ranges, including days outside the display bounds.
+    /// The native picker can expand those bounds when the user types a date.
+    /// </summary>
     internal IReadOnlyList<CalendarDateRange> ExcludedDates => field ??= GetExcludedDates();
 
     private IReadOnlyList<CalendarDateRange> GetExcludedDates()
     {
-        // Native display bounds expand on text input. Blackouts also constrain parsing.
         var ranges = new List<CalendarDateRange>(BlackoutDates);
         if (DisplayDateStart is { } start && start.Date > DateTime.MinValue)
         {

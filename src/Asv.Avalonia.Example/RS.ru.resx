@@ -805,13 +805,13 @@
         <value>Дата</value>
     </data>
     <data name="PropertyEditorPageViewModel_Date_Description" xml:space="preserve">
-        <value>Поля выбора даты по частям во всех трёх редакторах показывают это значение. У календарей своя дата.</value>
+        <value>Подтвердите дату в окне выбора или очистите поле. Дата сразу обновится во всех трёх редакторах. У календарей своя дата.</value>
     </data>
     <data name="PropertyEditorPageViewModel_CalendarDate_Header" xml:space="preserve">
         <value>Календарь</value>
     </data>
     <data name="PropertyEditorPageViewModel_CalendarDate_Description" xml:space="preserve">
-        <value>Введите дату или выберите её в любом календаре. Значение обновится во всех трёх редакторах.</value>
+        <value>Введите дату или выберите её в календаре. Подтвердите правку карандашом, клавишей Enter или переходом к другой строке. Дата обновится во всех трёх редакторах. Escape отменяет правку.</value>
     </data>
     <data name="PropertyEditorPageViewModel_Time_Header" xml:space="preserve">
         <value>Время</value>

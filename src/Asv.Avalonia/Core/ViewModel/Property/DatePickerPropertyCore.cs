@@ -17,12 +17,17 @@ internal static class DatePickerPropertyCore
             undo,
             changeId,
             static (current, selected) =>
-                new DateTimeOffset(selected.Date, current.Offset).Add(current.TimeOfDay),
+                current is { } date && selected is { } day
+                    ? new DateTimeOffset(day.Date, date.Offset).Add(date.TimeOfDay)
+                    : selected,
             static value => value,
             static value => value
         );
 
-    // MessagePack normalizes DateTime to UTC, which can change the calendar day.
+    /// <summary>
+    /// Creates a date binding that stores ticks and kind separately in undo history
+    /// so MessagePack's UTC conversion cannot change the calendar day.
+    /// </summary>
     public static DatePickerPropertyCore<DateTime> Create(
         ReactiveProperty<DateTime?> model,
         IUndoController? undo,
@@ -32,23 +37,28 @@ internal static class DatePickerPropertyCore
             model,
             undo,
             changeId,
-            static (current, selected) =>
-                DateTime.SpecifyKind(selected.Date, current.Kind).Add(current.TimeOfDay),
+            ChangeDay,
             static value => (value.Ticks, value.Kind),
             static value => new DateTime(value.Ticks, value.Kind)
         );
+
+    /// <summary>Preserves the original time and kind for both draft and committed calendar dates.</summary>
+    internal static DateTime? ChangeDay(DateTime? current, DateTime? selected) =>
+        current is { } date && selected is { } day
+            ? DateTime.SpecifyKind(day.Date, date.Kind).Add(date.TimeOfDay)
+            : selected;
 }
 
 internal sealed class DatePickerPropertyCore<T> : IDisposable
     where T : struct
 {
     private readonly ConcurrentQueue<Action> _pending = new();
-    private readonly Func<T, T, T> _changeDay;
+    private readonly Func<T?, T?, T?> _changeDay;
     private IDisposable? _undo;
     private Action<T?, T?>? _publish;
     private bool _updatingView;
 
-    private DatePickerPropertyCore(ReactiveProperty<T?> model, Func<T, T, T> changeDay)
+    private DatePickerPropertyCore(ReactiveProperty<T?> model, Func<T?, T?, T?> changeDay)
     {
         ArgumentNullException.ThrowIfNull(model);
         Model = model;
@@ -59,7 +69,7 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
         ReactiveProperty<T?> model,
         IUndoController? undo,
         string changeId,
-        Func<T, T, T> changeDay,
+        Func<T?, T?, T?> changeDay,
         Func<T, TStored> save,
         Func<TStored, T> load
     )
@@ -81,7 +91,10 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
     public ReactiveProperty<T?> Model { get; }
     public BindableReactiveProperty<T?> Value { get; } = new();
 
-    // Synchronous UI notifications must not overtake pending background values or errors.
+    /// <summary>
+    /// Processes updates on the UI thread in the order they were queued, including
+    /// background values and errors that arrived before a synchronous UI update.
+    /// </summary>
     public void Dispatch(Action update)
     {
         _pending.Enqueue(update);
@@ -116,6 +129,10 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
         }
     }
 
+    /// <summary>
+    /// Applies a user selection, preserving the existing time when changing the day.
+    /// Only changes to the model are recorded in the optional undo history.
+    /// </summary>
     public void Edit(T? date)
     {
         var previous = Model.Value;
@@ -124,11 +141,7 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
             return;
         }
 
-        if (previous is { } current && date is { } selected)
-        {
-            date = _changeDay(current, selected);
-        }
-
+        date = _changeDay(previous, date);
         if (Nullable.Equals(previous, date))
         {
             UpdateView(previous);

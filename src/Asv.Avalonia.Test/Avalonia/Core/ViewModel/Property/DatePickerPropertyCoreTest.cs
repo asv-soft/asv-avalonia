@@ -165,6 +165,22 @@ public sealed class DatePickerPropertyCoreTest
     }
 
     [AvaloniaFact]
+    public void Edit_WithNewCalendarDay_PreservesTimeAndKind()
+    {
+        // Arrange
+        var initial = new DateTime(2024, 2, 29, 14, 30, 0, DateTimeKind.Utc).AddTicks(1);
+        using var model = new ReactiveProperty<DateTime?>(initial);
+        using var core = DatePickerPropertyCore.Create(model, null, "date");
+
+        // Act
+        core.Edit(new DateTime(2024, 3, 1));
+
+        // Assert
+        Assert.Equal(initial.AddDays(1), model.Value);
+        Assert.Equal(initial.Kind, model.Value?.Kind);
+    }
+
+    [AvaloniaFact]
     public async Task Undo_WithLocalCalendarDate_RestoresTicksAndKind()
     {
         // Arrange

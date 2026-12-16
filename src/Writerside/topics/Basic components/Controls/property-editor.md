@@ -118,6 +118,16 @@ view-model tree so routed operations reach the appropriate controller. See [Undo
 Choose the adapter that matches the native control's `SelectedDate` type. Configure the display
 when constructing the property. Both editors accept `null` and include a clear button.
 
+`PropertyDatePickerReactive` updates the model as soon as you confirm a selection in the
+native picker or clear the date.
+
+`PropertyCalendarDatePickerReactive` keeps typed, selected, and cleared dates as a local draft.
+Click the green pencil, press Enter, or move focus outside the row to apply it. Press Escape
+to discard it. Other editors sharing the model see only confirmed changes.
+
+Both editors record one undo entry per confirmed change when undo is enabled.
+Programmatic writes to `Value.Value` apply immediately.
+
 ```c#
 new PropertyDatePickerReactive("month", monthModel)
 {

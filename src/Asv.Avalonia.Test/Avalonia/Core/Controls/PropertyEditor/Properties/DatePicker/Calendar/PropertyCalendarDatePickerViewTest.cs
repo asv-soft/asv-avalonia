@@ -1,10 +1,12 @@
 using Asv.Modeling;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using R3;
 using Xunit;
@@ -52,6 +54,261 @@ public sealed class PropertyCalendarDatePickerViewTest
     }
 
     [AvaloniaFact]
+    public void Pencil_AfterDeletingAndCancellingText_TracksPendingInput()
+    {
+        // Arrange
+        using var scene = new Scene();
+        var initial = scene.Pencil.IsVisible;
+        scene.Input.Focus();
+        scene.Input.SelectAll();
+
+        // Act
+        scene.Window.KeyPress(Key.Back, RawInputModifiers.None, PhysicalKey.Backspace, null);
+        scene.Window.KeyRelease(Key.Back, RawInputModifiers.None, PhysicalKey.Backspace, null);
+        scene.Flush();
+        var pending = scene.Pencil.IsVisible;
+        scene.Escape();
+
+        // Assert
+        Assert.False(initial);
+        Assert.True(pending);
+        Assert.False(scene.Pencil.IsVisible);
+        Assert.Equal(LeapDay, scene.Model.Value);
+        Assert.Equal(0, scene.Publications);
+    }
+
+    [AvaloniaFact]
+    public void Open_WithPendingSelection_KeepsDraftWhileCalendarHasFocus()
+    {
+        // Arrange
+        using var scene = new Scene();
+        scene.Input.Focus();
+        scene.Picker.SelectedDate = LeapDay.AddDays(1);
+        scene.Flush();
+
+        // Act
+        scene.PreviewTwoDaysAhead();
+
+        // Assert
+        Assert.True(scene.Pencil.IsVisible);
+        Assert.Equal(LeapDay, scene.Model.Value);
+        Assert.Equal(0, scene.Publications);
+    }
+
+    [AvaloniaFact]
+    public void Close_AfterCalendarNavigation_StagesSelectionUntilConfirmed()
+    {
+        // Arrange
+        using var scene = new Scene();
+        scene.Input.Focus();
+        scene.PreviewTwoDaysAhead();
+
+        // Act
+        scene.Picker.IsDropDownOpen = false;
+        scene.Flush();
+
+        // Assert
+        Assert.Equal(LeapDay.AddDays(2), scene.Picker.SelectedDate);
+        Assert.True(scene.Pencil.IsVisible);
+        Assert.Equal(LeapDay, scene.Model.Value);
+        Assert.Equal(0, scene.Publications);
+    }
+
+    [AvaloniaFact]
+    public void Pencil_WithTypedDate_CommitsOnceOnClick()
+    {
+        // Arrange
+        using var scene = new Scene();
+        scene.TypeDate("2024-03-01");
+        scene.Flush();
+        var pencil = scene.Pencil;
+        var point = Assert.IsType<Point>(pencil.TranslatePoint(new Point(8, 8), scene.Window));
+        var wasVisible = pencil.IsVisible;
+
+        // Act
+        scene.Window.MouseDown(point, MouseButton.Left);
+        scene.Flush();
+        var beforeClick = scene.Model.Value;
+        scene.Window.MouseUp(point, MouseButton.Left);
+        scene.Flush();
+
+        // Assert
+        Assert.True(wasVisible);
+        Assert.Equal(LeapDay, beforeClick);
+        Assert.Equal(LeapDay.AddDays(1), scene.Model.Value);
+        Assert.Equal(1, scene.Publications);
+        Assert.False(pencil.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void Escape_AfterCalendarSelection_RestoresOriginalDate()
+    {
+        // Arrange
+        using var scene = new Scene();
+        scene.Input.Focus();
+        scene.Picker.SelectedDate = LeapDay.AddDays(1);
+        scene.Flush();
+        var before = scene.Model.Value;
+
+        // Act
+        scene.Escape();
+
+        // Assert
+        Assert.Equal(LeapDay, before);
+        Assert.Equal(LeapDay, scene.Picker.SelectedDate);
+        Assert.Equal(0, scene.Publications);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ClickOutside_WithTypedDate_CommitsOnce(bool clickHeader)
+    {
+        // Arrange
+        using var scene = new Scene();
+        scene.TypeDate("2024-03-01");
+        scene.Flush();
+        scene.Click(scene.Input);
+        var before = scene.Model.Value;
+
+        // Act
+        scene.Click(clickHeader ? scene.View : scene.Background);
+
+        // Assert
+        Assert.Equal(LeapDay, before);
+        Assert.Equal(LeapDay.AddDays(1), scene.Model.Value);
+        Assert.False(scene.Pencil.IsVisible);
+        Assert.Equal(1, scene.Publications);
+    }
+
+    [AvaloniaFact]
+    public void ClickOutside_AfterCalendarSelection_CommitsOnlyTheSelectedDay()
+    {
+        // Arrange
+        using var scene = new Scene();
+        scene.TypeDate("2024-02-20");
+        scene.Flush();
+        scene.Click(scene.Picker.GetTemplateDescendants().OfType<Button>().Single());
+        var popup = scene.Picker.GetTemplateDescendants().OfType<Popup>().Single();
+        var calendar = Assert.IsType<Calendar>(popup.Child);
+        var day = calendar
+            .GetVisualDescendants()
+            .OfType<CalendarDayButton>()
+            .Single(button => button.DataContext is DateTime date && date.Day == 17);
+        scene.Click(day);
+        var before = scene.Model.Value;
+
+        // Act
+        scene.Click(scene.Background);
+
+        // Assert
+        Assert.Equal(LeapDay, before);
+        Assert.Equal(new DateTime(2024, 2, 17), scene.Model.Value);
+        Assert.False(scene.Pencil.IsVisible);
+        Assert.Equal(1, scene.Publications);
+    }
+
+    [AvaloniaFact]
+    public void ClickInput_WithCalendarOpen_LeavesDraftCancellable()
+    {
+        // Arrange
+        using var scene = new Scene();
+        scene.TypeDate("2024-02-20");
+        scene.Flush();
+        scene.Click(scene.Picker.GetTemplateDescendants().OfType<Button>().Single());
+        var wasOpen = scene.Picker.IsDropDownOpen;
+
+        // Act
+        scene.Click(scene.Input);
+        var pending = scene.Pencil.IsVisible;
+        scene.Escape();
+
+        // Assert
+        Assert.True(wasOpen);
+        Assert.True(pending);
+        Assert.Equal(LeapDay, scene.Picker.SelectedDate);
+        Assert.Equal(LeapDay, scene.Model.Value);
+        Assert.Equal(0, scene.Publications);
+    }
+
+    [AvaloniaFact]
+    public void ClickOutside_WithTextEditedWhileCalendarOpen_CommitsOnlyFinalDate()
+    {
+        // Arrange
+        using var scene = new Scene();
+        scene.TypeDate("2024-02-20");
+        scene.Flush();
+        scene.Window.KeyPress(Key.Down, RawInputModifiers.Alt, PhysicalKey.ArrowDown, null);
+        scene.Window.KeyRelease(Key.Down, RawInputModifiers.Alt, PhysicalKey.ArrowDown, null);
+        scene.Flush();
+        scene.TypeDate("2024-02-24");
+        scene.Flush();
+        var wasOpen = scene.Picker.IsDropDownOpen;
+
+        // Act
+        scene.Click(scene.Background);
+
+        // Assert
+        Assert.True(wasOpen);
+        Assert.False(scene.Picker.IsDropDownOpen);
+        Assert.Equal(new DateTime(2024, 2, 24), scene.Model.Value);
+        Assert.False(scene.Pencil.IsVisible);
+        Assert.Equal(1, scene.Publications);
+    }
+
+    [AvaloniaFact]
+    public void ClickOutside_AfterClearing_CommitsEmptyDateOnce()
+    {
+        // Arrange
+        using var scene = new Scene();
+        scene.Click(scene.Clear);
+        var before = scene.Model.Value;
+
+        // Act
+        scene.Click(scene.Background);
+
+        // Assert
+        Assert.Equal(LeapDay, before);
+        Assert.Null(scene.Model.Value);
+        Assert.False(scene.Pencil.IsVisible);
+        Assert.Equal(1, scene.Publications);
+    }
+
+    [AvaloniaFact]
+    public void ClickOutside_WithInvalidDate_RestoresOriginalWithoutPublishing()
+    {
+        // Arrange
+        using var scene = new Scene();
+        scene.TypeDate("2024-02-31");
+        scene.Flush();
+
+        // Act
+        scene.Click(scene.Background);
+
+        // Assert
+        Assert.Equal("2024-02-29", scene.Input.Text);
+        Assert.Equal(LeapDay, scene.Model.Value);
+        Assert.False(scene.Pencil.IsVisible);
+        Assert.Equal(0, scene.Publications);
+    }
+
+    [AvaloniaFact]
+    public void LostFocus_AfterTyping_CommitsOnceOnLeavingRow()
+    {
+        // Arrange
+        using var scene = new Scene();
+        scene.TypeDate("2024-03-01");
+
+        // Act
+        scene.After.Focus();
+        scene.Flush();
+
+        // Assert
+        Assert.Equal(LeapDay.AddDays(1), scene.Model.Value);
+        Assert.Equal(1, scene.Publications);
+    }
+
+    [AvaloniaFact]
     public void Enter_WithCustomDateFormat_CommitsTypedDateOnce()
     {
         // Arrange
@@ -89,16 +346,69 @@ public sealed class PropertyCalendarDatePickerViewTest
     }
 
     [AvaloniaFact]
-    public void ClearDate_WithEnterKey_ClearsSelectionOnce()
+    public void Enter_WithInvalidTextAfterClearing_DiscardsDraftWithoutPublishing()
     {
         // Arrange
         using var scene = new Scene();
         scene.Clear.Focus();
+        scene.Enter();
+        scene.TypeDate("2024-02-31");
 
         // Act
         scene.Enter();
 
         // Assert
+        Assert.Equal(LeapDay, scene.Model.Value);
+        Assert.Equal("2024-02-29", scene.Input.Text);
+        Assert.False(scene.Pencil.IsVisible);
+        Assert.Equal(0, scene.Publications);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Model_WithEmptyVisibleSelection_DiscardsPendingText(bool useBlackoutDate)
+    {
+        // Arrange
+        using var scene = new Scene();
+        DateTime? external = useBlackoutDate ? new DateTime(2024, 3, 7) : null;
+        scene.Clear.Focus();
+        scene.Enter();
+        scene.TypeDate("2024-03-02");
+        scene.Flush();
+
+        // Act
+        scene.Model.Value = external;
+        scene.Flush();
+        var text = scene.Input.Text;
+        scene.After.Focus();
+        scene.Flush();
+
+        // Assert
+        Assert.True(string.IsNullOrEmpty(text));
+        Assert.Null(scene.Picker.SelectedDate);
+        Assert.Equal(external, scene.Model.Value);
+        Assert.False(scene.Pencil.IsVisible);
+        Assert.Equal(0, scene.Publications);
+    }
+
+    [AvaloniaFact]
+    public void Enter_AfterClearing_ConfirmsEmptyDateOnce()
+    {
+        // Arrange
+        using var scene = new Scene();
+        scene.Clear.Focus();
+        scene.Enter();
+        var before = scene.Model.Value;
+        var parentReceivedEnter = false;
+        scene.Window.KeyDown += (_, e) => parentReceivedEnter |= e.Key == Key.Enter;
+
+        // Act
+        scene.Enter();
+
+        // Assert
+        Assert.Equal(LeapDay, before);
+        Assert.False(parentReceivedEnter);
         Assert.Null(scene.Model.Value);
         Assert.Null(scene.Picker.SelectedDate);
         Assert.Equal(string.Empty, scene.Input.Text);
@@ -157,6 +467,7 @@ public sealed class PropertyCalendarDatePickerViewTest
 
         // Assert
         Assert.True(scene.After.IsFocused);
+        Assert.False(scene.Pencil.IsVisible);
         Assert.Equal(string.Empty, scene.Input.Text);
         Assert.Null(scene.Picker.SelectedDate);
         Assert.Null(scene.Model.Value);
@@ -322,6 +633,7 @@ public sealed class PropertyCalendarDatePickerViewTest
             Property = Track(
                 new PropertyCalendarDatePickerReactive("date", Model)
                 {
+                    ShortHeader = "Calendar",
                     SelectedDateFormat = CalendarDatePickerFormat.Custom,
                     CustomDateFormatString = "yyyy-MM-dd",
                     PlaceholderText = "Pick a day",
@@ -334,11 +646,12 @@ public sealed class PropertyCalendarDatePickerViewTest
             );
             Track(Property.Events.Catch<UndoEvent<IViewModel>>(_ => Publications++));
             View = new PropertyCalendarDatePickerView { DataContext = Property };
-            Window.Content = new StackPanel { Children = { View, After } };
+            Window.Content = new StackPanel { Children = { View, After, Background } };
             Show();
             Picker = View.GetVisualDescendants().OfType<CalendarDatePicker>().Single();
             Input = Picker.GetTemplateDescendants().OfType<TextBox>().Single();
             Clear = View.GetControl<Button>("PART_ClearDate");
+            Pencil = View.GetControl<Button>("PART_ApplyDate");
         }
 
         public ReactiveProperty<DateTime?> Model { get; }
@@ -347,8 +660,20 @@ public sealed class PropertyCalendarDatePickerViewTest
         public CalendarDatePicker Picker { get; }
         public TextBox Input { get; }
         public Button Clear { get; }
+        public Button Pencil { get; }
         public Button After { get; } = new() { Content = "After" };
+        public Border Background { get; } = new() { Height = 40, Background = Brushes.Transparent };
         public int Publications { get; private set; }
+
+        public void Click(Control control)
+        {
+            var point = Assert.IsType<Point>(
+                control.TranslatePoint(new Point(10, control.Bounds.Height / 2), Window)
+            );
+            Window.MouseDown(point, MouseButton.Left);
+            Window.MouseUp(point, MouseButton.Left);
+            Flush();
+        }
 
         public void TypeDate(string text)
         {

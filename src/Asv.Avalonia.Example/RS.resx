@@ -813,13 +813,13 @@ Used to confirm saving information.
         <value>Date</value>
     </data>
     <data name="PropertyEditorPageViewModel_Date_Description" xml:space="preserve">
-        <value>The date pickers in all three editors share this value. The calendars use a separate date.</value>
+        <value>Confirm a date in the picker or clear the field. All three editors update immediately. The calendars use a separate date.</value>
     </data>
     <data name="PropertyEditorPageViewModel_CalendarDate_Header" xml:space="preserve">
         <value>Calendar</value>
     </data>
     <data name="PropertyEditorPageViewModel_CalendarDate_Description" xml:space="preserve">
-        <value>Type a date or select one in any calendar to update this value in all three editors.</value>
+        <value>Type a date or select one in the calendar. Click the pencil, press Enter, or leave the row to update all three editors. Press Escape to cancel.</value>
     </data>
     <data name="PropertyEditorPageViewModel_Time_Header" xml:space="preserve">
         <value>Time</value>

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -7,6 +8,10 @@ using Avalonia.Threading;
 
 namespace Asv.Avalonia;
 
+/// <summary>
+/// Commits typed dates and confirmed calendar selections for a two-way
+/// <see cref="CalendarDatePicker.SelectedDate"/> binding with an explicit source update trigger.
+/// </summary>
 public static class CalendarDatePickerHelper
 {
     private static readonly AttachedProperty<string?> CommittedTextProperty =
@@ -56,6 +61,29 @@ public static class CalendarDatePickerHelper
     public static void SetCommitOnClose(CalendarDatePicker picker, bool value) =>
         picker.SetValue(CommitOnCloseProperty, value);
 
+    /// <summary>The native Text property can be empty until the typed date is parsed.</summary>
+    internal static bool HasPendingText(CalendarDatePicker picker, TextBox input) =>
+        (input.Text ?? string.Empty) != (picker.GetValue(CommittedTextProperty) ?? string.Empty);
+
+    /// <summary>
+    /// A model update can leave the visible selection unchanged, for example when
+    /// a blocked day appears empty. Discard stale input before focus leaves the row.
+    /// </summary>
+    internal static void DiscardPendingText(CalendarDatePicker picker)
+    {
+        var input = picker.GetTemplateDescendants().OfType<TextBox>().FirstOrDefault();
+        if (input is not null && HasPendingText(picker, input))
+        {
+            RestoreText(picker, input);
+        }
+    }
+
+    private static void RestoreText(CalendarDatePicker picker, TextBox input) =>
+        input.SetCurrentValue(
+            TextBox.TextProperty,
+            picker.GetValue(CommittedTextProperty) ?? string.Empty
+        );
+
     private static void OnPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
         if (
@@ -67,11 +95,14 @@ public static class CalendarDatePickerHelper
         }
     }
 
+    /// <summary>
+    /// Defers the commit because the native picker closes its popup before restoring
+    /// the previous selection on Escape.
+    /// </summary>
     private static void OnCalendarClosed(object? sender, EventArgs e)
     {
         if (sender is CalendarDatePicker picker)
         {
-            // The native picker closes its popup before restoring the selection on Escape.
             Dispatcher.UIThread.Post(() => Commit(picker));
         }
     }
@@ -86,6 +117,10 @@ public static class CalendarDatePickerHelper
         }
     }
 
+    /// <summary>
+    /// Cancels a calendar preview or restores the last committed text on Escape.
+    /// The input can contain pending text even when the selected date is still empty.
+    /// </summary>
     private static void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key != Key.Escape || sender is not CalendarDatePicker picker)
@@ -102,18 +137,17 @@ public static class CalendarDatePickerHelper
                 .GetBindingExpressionBase(picker, CalendarDatePicker.SelectedDateProperty)
                 ?.UpdateTarget();
         }
-        else if (e.Source is TextBox input)
+        else if (e.Source is TextBox input && HasPendingText(picker, input))
         {
-            // Uncommitted input can differ from CalendarDatePicker.Text even when both dates are null.
-            var committed = picker.GetValue(CommittedTextProperty) ?? string.Empty;
-            if (input.Text != committed)
-            {
-                e.Handled = true;
-                input.SetCurrentValue(TextBox.TextProperty, committed);
-            }
+            e.Handled = true;
+            RestoreText(picker, input);
         }
     }
 
+    /// <summary>
+    /// Discards stale text after a rapid clear. Avalonia queues text updates for
+    /// a selection but clears the text synchronously.
+    /// </summary>
     private static void OnSelectedDateChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (sender is not CalendarDatePicker picker)
@@ -121,7 +155,6 @@ public static class CalendarDatePickerHelper
             return;
         }
 
-        // Avalonia queues text updates for a selection but clears the text synchronously.
         if (picker.SelectedDate is null && e.AddedItems.Count > 0)
         {
             picker.SetCurrentValue(CalendarDatePicker.TextProperty, string.Empty);
