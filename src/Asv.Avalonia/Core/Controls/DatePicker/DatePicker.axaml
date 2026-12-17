@@ -9,6 +9,14 @@
             <controls:DatePickerForDateOnly />
             <controls:DatePickerForDateOnly Value="2026-04-14" />
             <controls:DatePickerForDateOnly Value="2024-02-29" IsClearable="False" />
+            <controls:DatePickerForDateOnly Value="2026-04-14" Parts="Year" />
+            <controls:DatePickerForDateOnly
+                Value="2026-04-14"
+                Parts="MonthYear"
+                DisplayFormat="MMMM yyyy"
+                EditFormat="MM/yyyy"
+            />
+            <controls:DatePickerForDateOnly Value="2026-04-14" Parts="DayMonth" DisplayFormat="M" />
         </StackPanel>
     </Design.PreviewWith>
 

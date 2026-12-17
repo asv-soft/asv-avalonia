@@ -115,6 +115,15 @@ The selectable parts determine what users can change. Display formatting
 determines what they see. Preserve culture-aware ordering, localized short
 and long dates, individual part formats, custom .NET patterns and custom
 text conversion. Supply a localized default when no format is specified.
+Use the selected culture's calendar for both editable and hidden parts.
+When the input format omits the era, retain the source date's era. Reject
+dates that fall outside the implied or explicitly entered era.
+Keep the resolved date as a `DateOnly` when exchanging it with the calendar.
+For values outside that calendar's range, display a localized unavailable
+message and preserve the value. Allow replacement with a supported full date.
+Use `EditFormat` on focus when supplied, otherwise retain `DisplayFormat`.
+Discard pending input and validation errors when the data context changes,
+even if the next object has the same date.
 
 **Relative display must be optional per control.** When disabled, always use
 the configured or culture-derived absolute format, even for today, yesterday

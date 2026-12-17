@@ -22,7 +22,10 @@
         <value>Enter a date</value>
     </data>
     <data name="DatePicker_InvalidDate" xml:space="preserve">
-        <value>Enter a valid date, for example {0:d}.</value>
+        <value>Enter a valid date, for example {0}.</value>
+    </data>
+    <data name="DatePicker_DateUnavailable" xml:space="preserve">
+        <value>Date unavailable</value>
     </data>
     <data name="DatePicker_Day" xml:space="preserve">
         <value>day</value>

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
@@ -11,6 +12,44 @@ namespace Asv.Avalonia;
 public abstract class DatePickerBase : TemplatedControl
 {
     private TextBox? _input;
+    private string? _committedText;
+
+    public static readonly StyledProperty<CultureInfo?> CultureProperty = AvaloniaProperty.Register<
+        DatePickerBase,
+        CultureInfo?
+    >(nameof(Culture));
+
+    public static readonly StyledProperty<string?> DisplayFormatProperty =
+        AvaloniaProperty.Register<DatePickerBase, string?>(nameof(DisplayFormat));
+
+    public static readonly StyledProperty<string?> EditFormatProperty = AvaloniaProperty.Register<
+        DatePickerBase,
+        string?
+    >(nameof(EditFormat));
+
+    /// <summary>Overrides the current culture for both formatting and parsing.</summary>
+    public CultureInfo? Culture
+    {
+        get => GetValue(CultureProperty);
+        set => SetValue(CultureProperty, value);
+    }
+
+    /// <summary>The .NET date format to display. By default the editable parts determine the format.</summary>
+    public string? DisplayFormat
+    {
+        get => GetValue(DisplayFormatProperty);
+        set => SetValue(DisplayFormatProperty, value);
+    }
+
+    /// <summary>
+    /// The format used while editing. Falls back to <see cref="DisplayFormat"/>.
+    /// The input format must include all editable components.
+    /// </summary>
+    public string? EditFormat
+    {
+        get => GetValue(EditFormatProperty);
+        set => SetValue(EditFormatProperty, value);
+    }
 
     public static readonly StyledProperty<bool> IsClearableProperty = AvaloniaProperty.Register<
         DatePickerBase,
@@ -35,7 +74,10 @@ public abstract class DatePickerBase : TemplatedControl
     }
 
     /// <summary>Formats the committed value, returning null for an empty field.</summary>
-    protected abstract string? FormatValue();
+    protected abstract string? FormatValue(bool editing);
+
+    /// <summary>Explains invalid input in the current editing context.</summary>
+    protected abstract string GetInputError();
 
     /// <summary>Applies nonempty input only if it represents a valid value.</summary>
     protected abstract bool TryApplyText(string text);
@@ -52,7 +94,31 @@ public abstract class DatePickerBase : TemplatedControl
         }
 
         DataValidationErrors.ClearErrors(_input);
-        _input.Text = FormatValue();
+        _committedText = FormatValue(_input.IsFocused);
+        _input.Text = _committedText;
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (
+            change.Property == DataContextProperty
+            || change.Property == CultureProperty
+            || change.Property == DisplayFormatProperty
+            || change.Property == EditFormatProperty
+        )
+        {
+            RefreshText();
+        }
+    }
+
+    protected override void OnGotFocus(FocusChangedEventArgs e)
+    {
+        base.OnGotFocus(e);
+        if (_input is not null && e.Source == _input && !DataValidationErrors.GetHasErrors(_input))
+        {
+            RefreshText();
+        }
     }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -99,6 +165,12 @@ public abstract class DatePickerBase : TemplatedControl
         }
 
         var text = _input.Text;
+        if (text == _committedText)
+        {
+            RefreshText();
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(text))
         {
             if (IsClearable)
@@ -106,12 +178,9 @@ public abstract class DatePickerBase : TemplatedControl
                 ClearValue();
             }
         }
-        else if (text != FormatValue() && !TryApplyText(text))
+        else if (!TryApplyText(text))
         {
-            DataValidationErrors.SetErrors(
-                _input,
-                [string.Format(RS.DatePicker_InvalidDate, DateTime.Today)]
-            );
+            DataValidationErrors.SetErrors(_input, [GetInputError()]);
             return;
         }
 

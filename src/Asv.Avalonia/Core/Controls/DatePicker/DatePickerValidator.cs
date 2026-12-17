@@ -1,8 +1,52 @@
+using System.Globalization;
+
 namespace Asv.Avalonia;
 
 /// <summary>Shared calendar rules for typed input and picker selections.</summary>
 internal static class DatePickerValidator
 {
+    /// <summary>Shares the same hidden components between exact parsing and date resolution.</summary>
+    public static DateOnly GetSourceDate(
+        (DateOnly? Selected, DateOnly? Default) dates,
+        DateOnly? today = null
+    ) => dates.Selected ?? dates.Default ?? today ?? DateOnly.FromDateTime(DateTime.Today);
+
+    /// <summary>Checks the calendar's representable range before reading its components.</summary>
+    public static bool IsSupported(DateOnly date, Calendar calendar)
+    {
+        var value = date.ToDateTime(TimeOnly.MinValue);
+        return value >= calendar.MinSupportedDateTime && value <= calendar.MaxSupportedDateTime;
+    }
+
+    /// <summary>
+    /// Applies a parsed date or converter result in the calendar used to display it.
+    /// A single calendar month can span two Gregorian months.
+    /// </summary>
+    public static bool TryResolve(
+        DateOnly source,
+        DateOnly input,
+        DateParts parts,
+        Calendar calendar,
+        out DateOnly result
+    )
+    {
+        if (!IsSupported(input, calendar))
+        {
+            result = default;
+            return false;
+        }
+
+        var value = input.ToDateTime(TimeOnly.MinValue);
+        return TryResolve(
+            source,
+            parts,
+            (calendar.GetDayOfMonth(value), calendar.GetMonth(value), calendar.GetYear(value)),
+            calendar,
+            calendar.GetEra(value),
+            out result
+        );
+    }
+
     /// <summary>
     /// Resolves editable components into a calendar date. Only hidden components
     /// fall back to the selection, the default date or today, in that order.
@@ -18,6 +62,23 @@ internal static class DatePickerValidator
         (int? Day, int? Month, int? Year) components,
         out DateOnly result,
         DateOnly? today = null
+    ) =>
+        TryResolve(
+            GetSourceDate((selectedDate, defaultDate), today),
+            parts,
+            components,
+            CultureInfo.InvariantCulture.Calendar,
+            Calendar.CurrentEra,
+            out result
+        );
+
+    private static bool TryResolve(
+        DateOnly source,
+        DateParts parts,
+        (int? Day, int? Month, int? Year) components,
+        Calendar calendar,
+        int era,
+        out DateOnly result
     )
     {
         result = default;
@@ -26,23 +87,45 @@ internal static class DatePickerValidator
             return false;
         }
 
-        var source = selectedDate ?? defaultDate ?? today ?? DateOnly.FromDateTime(DateTime.Today);
-        var day = parts.HasFlag(DateParts.Day) ? components.Day : source.Day;
-        var month = parts.HasFlag(DateParts.Month) ? components.Month : source.Month;
-        var year = parts.HasFlag(DateParts.Year) ? components.Year : source.Year;
+        try
+        {
+            var basis = source.ToDateTime(TimeOnly.MinValue);
+            var day = parts.HasFlag(DateParts.Day) ? components.Day : calendar.GetDayOfMonth(basis);
+            var month = parts.HasFlag(DateParts.Month)
+                ? components.Month
+                : calendar.GetMonth(basis);
+            var year = parts.HasFlag(DateParts.Year) ? components.Year : calendar.GetYear(basis);
+            if (day is null || month is null || year is null)
+            {
+                return false;
+            }
 
-        if (year is null or < 1 or > 9999 || month is null or < 1 or > 12)
+            var yearEra = parts.HasFlag(DateParts.Year) ? era : calendar.GetEra(basis);
+            var resolved = calendar.ToDateTime(
+                year.Value,
+                month.Value,
+                day.Value,
+                0,
+                0,
+                0,
+                0,
+                yearEra
+            );
+            if (
+                calendar.GetYear(resolved) != year
+                || (yearEra != Calendar.CurrentEra && calendar.GetEra(resolved) != yearEra)
+            )
+            {
+                return false;
+            }
+
+            result = DateOnly.FromDateTime(resolved);
+            return true;
+        }
+        catch (ArgumentOutOfRangeException)
         {
             return false;
         }
-
-        if (day is null or < 1 || day > DateTime.DaysInMonth(year.Value, month.Value))
-        {
-            return false;
-        }
-
-        result = new DateOnly(year.Value, month.Value, day.Value);
-        return true;
     }
 
     /// <summary>

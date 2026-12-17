@@ -1,9 +1,31 @@
+using System.Globalization;
 using Xunit;
 
 namespace Asv.Avalonia.Test;
 
 public sealed class DatePickerValidatorTest
 {
+    [Theory]
+    [InlineData(DateParts.Month, "2019-04-15", "2019-05-15")]
+    [InlineData(DateParts.Day, "1989-01-15", "1989-01-02")]
+    public void TryResolve_WithHiddenYear_RejectsChangeOfJapaneseEra(
+        DateParts parts,
+        string selected,
+        string edited
+    )
+    {
+        // Arrange
+        var source = DateOnly.ParseExact(selected, "O", CultureInfo.InvariantCulture);
+        var input = DateOnly.ParseExact(edited, "O", CultureInfo.InvariantCulture);
+        var calendar = new JapaneseCalendar();
+
+        // Act
+        var success = DatePickerValidator.TryResolve(source, input, parts, calendar, out _);
+
+        // Assert
+        Assert.False(success);
+    }
+
     [Theory]
     [InlineData(DateParts.Day, 2026, 4, 20)]
     [InlineData(DateParts.Month, 2026, 8, 14)]

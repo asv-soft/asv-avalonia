@@ -57,6 +57,12 @@ namespace Asv.Avalonia {
             }
         }
 
+        public static string DatePicker_DateUnavailable {
+            get {
+                return ResourceManager.GetString("DatePicker_DateUnavailable", resourceCulture);
+            }
+        }
+
         public static string DatePicker_Day {
             get {
                 return ResourceManager.GetString("DatePicker_Day", resourceCulture);

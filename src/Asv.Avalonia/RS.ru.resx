@@ -16,7 +16,10 @@
         <value>Введите дату</value>
     </data>
     <data name="DatePicker_InvalidDate" xml:space="preserve">
-        <value>Введите корректную дату, например {0:d}.</value>
+        <value>Введите корректную дату, например {0}.</value>
+    </data>
+    <data name="DatePicker_DateUnavailable" xml:space="preserve">
+        <value>Дата недоступна</value>
     </data>
     <data name="DatePicker_Day" xml:space="preserve">
         <value>день</value>

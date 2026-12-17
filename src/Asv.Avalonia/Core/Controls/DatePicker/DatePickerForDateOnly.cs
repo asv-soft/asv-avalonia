@@ -1,11 +1,10 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Data;
 
 namespace Asv.Avalonia;
 
-/// <summary>Edits a nullable calendar date using the current culture.</summary>
-public sealed class DatePickerForDateOnly : DatePickerBase
+/// <summary>Edits the selected components of a nullable calendar date.</summary>
+public sealed class DatePickerForDateOnly : CalendarPickerBase
 {
     public static readonly StyledProperty<DateOnly?> ValueProperty = AvaloniaProperty.Register<
         DatePickerForDateOnly,
@@ -19,26 +18,20 @@ public sealed class DatePickerForDateOnly : DatePickerBase
         set => SetValue(ValueProperty, value);
     }
 
-    protected override string? FormatValue() => Value?.ToString("d", CultureInfo.CurrentCulture);
+    public static readonly StyledProperty<DateOnly?> DefaultValueProperty =
+        AvaloniaProperty.Register<DatePickerForDateOnly, DateOnly?>(nameof(DefaultValue));
 
-    protected override bool TryApplyText(string text)
+    /// <summary>Supplies hidden parts when the value is empty, without populating the field.</summary>
+    public DateOnly? DefaultValue
     {
-        if (
-            !DateOnly.TryParseExact(
-                text,
-                "d",
-                CultureInfo.CurrentCulture,
-                DateTimeStyles.AllowWhiteSpaces,
-                out var date
-            )
-        )
-        {
-            return false;
-        }
-
-        SetCurrentValue(ValueProperty, date);
-        return true;
+        get => GetValue(DefaultValueProperty);
+        set => SetValue(DefaultValueProperty, value);
     }
+
+    protected override (DateOnly? Selected, DateOnly? Default) GetCalendarDates() =>
+        (Value, DefaultValue);
+
+    protected override void ApplyDate(DateOnly date) => SetCurrentValue(ValueProperty, date);
 
     protected override void ClearValue() => SetCurrentValue(ValueProperty, null);
 
