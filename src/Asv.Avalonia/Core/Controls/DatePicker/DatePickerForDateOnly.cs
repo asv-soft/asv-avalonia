@@ -31,7 +31,11 @@ public sealed class DatePickerForDateOnly : CalendarPickerBase
     protected override (DateOnly? Selected, DateOnly? Default) GetCalendarDates() =>
         (Value, DefaultValue);
 
-    protected override void ApplyDate(DateOnly date) => SetCurrentValue(ValueProperty, date);
+    protected override bool TryApplyDate(DateOnly date)
+    {
+        SetCurrentValue(ValueProperty, date);
+        return true;
+    }
 
     protected override void ClearValue() => SetCurrentValue(ValueProperty, null);
 

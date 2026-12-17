@@ -129,6 +129,26 @@ internal static class DatePickerValidator
     }
 
     /// <summary>
+    /// Combines the day and clock time before applying the offset. At the UTC range
+    /// boundaries, midnight may be out of range even when the final instant is valid.
+    /// </summary>
+    /// <returns>Null if the resulting UTC instant cannot be represented.</returns>
+    public static DateTimeOffset? CreateDateTimeOffset(DateOnly day, DateTimeOffset? source)
+    {
+        var time = TimeOnly.FromTimeSpan(source?.TimeOfDay ?? TimeSpan.Zero);
+        var local = day.ToDateTime(time);
+        var offset = source?.Offset ?? TimeZoneInfo.Local.GetUtcOffset(local);
+        try
+        {
+            return new DateTimeOffset(local, offset);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
     /// Checks the inclusive date limits and excludes both endpoints of each blackout range.
     /// </summary>
     public static bool IsAllowed(

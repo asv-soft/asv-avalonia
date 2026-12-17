@@ -11,6 +11,25 @@ public sealed class HistoricalCalendarDatePickerPropertyTest
     private static readonly DateTime LeapDay = new(2024, 2, 29);
 
     [AvaloniaFact]
+    public void Model_WithKindOnlyChange_UpdatesPickerWithoutPublishing()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTime?>(LeapDay);
+        using var property = new HistoricalCalendarDatePickerProperty("date", model);
+        var picker = new DatePickerForDateTime();
+        using var binding = property.ViewValue.Subscribe(value => picker.Value = value);
+        var publications = 0;
+        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+
+        // Act
+        model.OnNext(DateTime.SpecifyKind(LeapDay, DateTimeKind.Utc));
+
+        // Assert
+        Assert.Equal(DateTimeKind.Utc, picker.Value?.Kind);
+        Assert.Equal(0, publications);
+    }
+
+    [AvaloniaFact]
     public async Task Model_BackgroundChange_UpdatesViewOnDispatcherWithoutPublishing()
     {
         // Arrange

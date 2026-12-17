@@ -16,9 +16,13 @@ internal static class DatePickerPropertyCore
             model,
             undo,
             changeId,
+            DatePickerComparers.DateTimeOffset,
             static (current, selected) =>
                 current is { } date && selected is { } day
-                    ? new DateTimeOffset(day.Date, date.Offset).Add(date.TimeOfDay)
+                    ? DatePickerValidator.CreateDateTimeOffset(
+                        DateOnly.FromDateTime(day.Date),
+                        date
+                    ) ?? date
                     : selected,
             static value => value,
             static value => value
@@ -37,6 +41,7 @@ internal static class DatePickerPropertyCore
             model,
             undo,
             changeId,
+            DatePickerComparers.DateTime,
             static (current, selected) =>
                 current is { } date && selected is { } day
                     ? DateTime.SpecifyKind(day.Date, date.Kind).Add(date.TimeOfDay)
@@ -55,10 +60,15 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
     private Action<T?, T?>? _publish;
     private bool _updatingView;
 
-    private DatePickerPropertyCore(ReactiveProperty<T?> model, Func<T?, T?, T?> changeDay)
+    private DatePickerPropertyCore(
+        ReactiveProperty<T?> model,
+        IEqualityComparer<T?> comparer,
+        Func<T?, T?, T?> changeDay
+    )
     {
         ArgumentNullException.ThrowIfNull(model);
         Model = model;
+        Value = new BindableReactiveProperty<T?>(null, comparer);
         _changeDay = changeDay;
     }
 
@@ -66,13 +76,14 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
         ReactiveProperty<T?> model,
         IUndoController? undo,
         string changeId,
+        IEqualityComparer<T?> comparer,
         Func<T?, T?, T?> changeDay,
         Func<T, TStored> save,
         Func<TStored, T> load
     )
         where TStored : struct
     {
-        var core = new DatePickerPropertyCore<T>(model, changeDay);
+        var core = new DatePickerPropertyCore<T>(model, comparer, changeDay);
         if (undo is not null)
         {
             var sink = undo.RegisterValue<TStored?>(changeId, Restore, Restore);
@@ -86,7 +97,7 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
     }
 
     public ReactiveProperty<T?> Model { get; }
-    public BindableReactiveProperty<T?> Value { get; } = new();
+    public BindableReactiveProperty<T?> Value { get; }
 
     /// <summary>
     /// Processes updates on the UI thread in the order they were queued, including

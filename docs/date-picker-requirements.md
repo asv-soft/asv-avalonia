@@ -158,6 +158,51 @@ Preserve the time of day, `DateTime.Kind` and the original offset where
 applicable. Support standalone numeric values such as an `int?` year, month
 or day without requiring callers to supply a fictitious date.
 
+### Time preservation
+
+Use the time of day, including fractional seconds, from `Value` or, when
+empty, from `DefaultValue`. Preserve `DateTime.Kind` and the exact
+`DateTimeOffset.Offset` across edits. Read the calendar day at the stored
+offset. Reject a date if combining it with the retained time and offset
+would put the UTC instant outside the supported range.
+
+When both values are empty, the first edit starts at midnight.
+`DatePickerForDateTime` uses `DateTimeKind.Unspecified` because a calendar
+selection alone supplies no time zone. `DatePickerForDateTimeOffset` uses
+the system's local offset at midnight on the selected date. Applications
+that require a specific offset or kind can supply a typed `DefaultValue`.
+
+Both timestamp controls expose `Value` as an Avalonia direct property with
+two-way binding by default. Direct assignments compare the kind or offset
+as well as the timestamp. Use the styled `DefaultValue` for style defaults.
+
+### Reactive updates
+
+When the data context changes, both timestamp pickers explicitly refresh
+the bound value after Avalonia finishes rebinding. This prevents a partial
+edit from copying the previous object's time, kind or offset into the new
+object, even when both timestamps compare equal.
+
+Within the same data context, Avalonia 12.1.4 can suppress a two-way binding
+update before it reaches the setter when only the kind changes or the same
+instant gets a new offset. For example, `2026-04-14T00:15:00+14:00` becomes
+April 13 in UTC.
+
+Historical and Property Editor properties subscribe to the R3 model and
+dispatch changes to the UI thread. Forward their exact values to the typed
+picker by subscription. Dispose the subscription when the view detaches
+or the property changes. The picker itself stays independent of R3.
+
+```csharp
+using var subscription = property.Value.Subscribe(value => picker.Value = value);
+model.OnNext(original.ToUniversalTime());
+```
+
+Use `ViewValue` for Historical properties. The source must emit the update.
+With the default R3 comparer, use `OnNext` for a change of kind or offset
+alone. For assignments through `model.Value`, configure the source with an
+exact comparer or pass `equalityComparer: null` to emit every assignment.
+
 ## Property integrations and verification
 
 Historical properties commit accepted user selections directly. In the
@@ -175,7 +220,6 @@ display settings. Include a date rollover without a model change.
 ## Decisions still open
 
 - Final control names and representation of standalone multi-part values.
-- Initial time, kind and offset when both `Value` and `DefaultValue` are empty.
 - How date restrictions affect intermediate month and year navigation.
 - Default relative-display policy, reference time zone, label range and refresh
   at the calendar-day boundary.

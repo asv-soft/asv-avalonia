@@ -11,6 +11,26 @@ public sealed class DatePickerPropertyCoreTest
     private static readonly DateTimeOffset Date = new(2024, 2, 29, 0, 0, 0, TimeSpan.Zero);
 
     [AvaloniaFact]
+    public void UpdateView_WithSameInstant_EmitsOnlyExactOffsetChanges()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>(Date);
+        using var core = DatePickerPropertyCore.Create(model, null, "date");
+        core.UpdateView(Date);
+        var updated = Date.ToOffset(TimeSpan.FromHours(-5));
+        var changes = new List<DateTimeOffset?>();
+        using var subscription = core.Value.Skip(1).Subscribe(changes.Add);
+
+        // Act
+        core.UpdateView(updated);
+        core.UpdateView(updated);
+
+        // Assert
+        Assert.Equal(updated.Offset, Assert.Single(changes)?.Offset);
+        Assert.Equal(Date.Offset, model.Value?.Offset);
+    }
+
+    [AvaloniaFact]
     public void UpdateView_WithStaleDate_PreservesLatestModelValue()
     {
         // Arrange
@@ -145,6 +165,49 @@ public sealed class DatePickerPropertyCoreTest
         Assert.False(wasCalled);
         Assert.True(core.Value.IsDisposed);
         Assert.Equal(Date, model.Value);
+    }
+
+    [AvaloniaFact]
+    public void Edit_WithFirstDayAndValidTime_PreservesOffsetAndTicks()
+    {
+        // Arrange
+        var initial = new DateTimeOffset(2024, 3, 1, 15, 15, 0, TimeSpan.FromHours(14)).AddTicks(1);
+        using var model = new ReactiveProperty<DateTimeOffset?>(initial);
+        using var core = DatePickerPropertyCore.Create(model, null, "date");
+
+        // Act
+        core.Edit(DateTimeOffset.MinValue);
+
+        // Assert
+        Assert.Equal(initial.TimeOfDay.Ticks, model.Value?.Ticks);
+        Assert.Equal(initial.Offset, model.Value?.Offset);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(14, 0)]
+    [InlineData(-14, 23)]
+    public void Edit_WithUnrepresentableUtcInstant_RestoresViewWithoutPublishing(
+        int offset,
+        int hour
+    )
+    {
+        // Arrange
+        var initial = new DateTimeOffset(2024, 3, 1, hour, 0, 0, TimeSpan.FromHours(offset));
+        using var model = new ReactiveProperty<DateTimeOffset?>(initial);
+        using var owner = new UndoOwner();
+        using var core = DatePickerPropertyCore.Create(model, owner.Undo, "date");
+        core.UpdateView(initial);
+        var publications = 0;
+        using var events = owner.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+        using var subscription = core.Value.Skip(1).Subscribe(core.Edit);
+
+        // Act
+        core.Value.Value = offset > 0 ? DateTimeOffset.MinValue : DateTimeOffset.MaxValue;
+
+        // Assert
+        Assert.Equal(initial, model.Value);
+        Assert.Equal(initial, core.Value.Value);
+        Assert.Equal(0, publications);
     }
 
     [AvaloniaFact]

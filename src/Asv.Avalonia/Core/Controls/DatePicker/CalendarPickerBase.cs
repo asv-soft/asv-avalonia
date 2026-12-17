@@ -35,8 +35,15 @@ public abstract class CalendarPickerBase : DatePickerBase
     /// <summary>Reads the calendar components of the typed value and its default on demand.</summary>
     protected abstract (DateOnly? Selected, DateOnly? Default) GetCalendarDates();
 
-    /// <summary>Writes the resolved calendar day while preserving any non-date components.</summary>
-    protected abstract void ApplyDate(DateOnly date);
+    /// <summary>Extracts the calendar day without converting the source to a different time zone.</summary>
+    internal static DateOnly? ToDateOnly(DateTime? value) =>
+        value is { } date ? DateOnly.FromDateTime(date) : null;
+
+    /// <summary>
+    /// Writes the resolved day while preserving the remaining components.
+    /// Returns false if the resulting timestamp cannot be represented.
+    /// </summary>
+    protected abstract bool TryApplyDate(DateOnly date);
 
     protected override string? FormatValue(bool editing) =>
         GetCalendarDates().Selected is { } date ? FormatDate(date, editing) : null;
@@ -80,8 +87,7 @@ public abstract class CalendarPickerBase : DatePickerBase
             return false;
         }
 
-        ApplyDate(date);
-        return true;
+        return TryApplyDate(date);
     }
 
     private DateOnly? ParseDate(string text, DateOnly source, CultureInfo culture)
