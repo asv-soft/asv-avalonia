@@ -165,15 +165,33 @@ Use `EditFormat` on focus when supplied, otherwise retain `DisplayFormat`.
 Discard pending input and validation errors when the data context changes,
 even if the next object has the same date.
 
-**Relative display must be optional per control.** When disabled, always use
-the configured or culture-derived absolute format, even for today, yesterday
-and tomorrow. For example, with `dd.MM.yyyy`, April 14, 2026 must still read
-`14.04.2026` on that day. When enabled, a full date can use a localized relative
-label in the resting state. Editing always exposes the actual value. Changing
-display policy must never change the model or create an undo entry.
+### Relative display
 
-The recommended default is absolute display. A partial value without a complete
-calendar date must never acquire invented components for relative formatting.
+`CalendarPickerBase.UseRelativeDates` defaults to `false`. Each full-date
+picker can opt in independently. A resting field with `Parts="All"` shows
+a localized label for yesterday, today or tomorrow. The configured `Culture`
+selects the label language, falling back to the application UI culture when
+unset. Other dates keep the absolute display format.
+
+```xml
+<asv:DatePickerForDateTimeOffset Value="{Binding Appointment}"
+                                 UseRelativeDates="True"
+                                 DisplayFormat="dd.MM.yyyy" />
+```
+
+Compare the day shown in the field to the system's local calendar day.
+Preserve the stored time, kind and offset. For example, when the system
+shows April 14 at 22:30 in UTC+03, an April 15 value with offset UTC+09
+reads “Tomorrow”. At local midnight it reads “Today”.
+
+The field refreshes at each local midnight and when reattached. While
+editing, show `EditFormat` or the absolute `DisplayFormat` when no edit
+format is set. Neither midnight nor switching the option replaces a draft
+or validation error, writes to the model or records history.
+
+An explicit `TextConverter` takes precedence. Partial selections retain
+their configured formatting. A default without a selected value leaves the
+field empty. `DatePartPicker` has no relative display option.
 
 ## Values and selection modes
 
@@ -273,5 +291,3 @@ display settings. Include a date rollover without a model change.
 ## Decisions still open
 
 - Final control names and representation of standalone multi-part values.
-- Default relative-display policy, reference time zone, label range and refresh
-  at the calendar-day boundary.

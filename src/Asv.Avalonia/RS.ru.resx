@@ -60,8 +60,14 @@
     <data name="DatePicker_ChooseYear" xml:space="preserve">
         <value>Выбрать год</value>
     </data>
+    <data name="DatePicker_Yesterday" xml:space="preserve">
+        <value>Вчера</value>
+    </data>
     <data name="DatePicker_Today" xml:space="preserve">
         <value>Сегодня</value>
+    </data>
+    <data name="DatePicker_Tomorrow" xml:space="preserve">
+        <value>Завтра</value>
     </data>
     <data name="DatePicker_Clear" xml:space="preserve">
         <value>Очистить</value>

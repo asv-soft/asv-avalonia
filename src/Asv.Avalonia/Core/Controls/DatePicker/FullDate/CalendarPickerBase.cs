@@ -4,6 +4,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data.Converters;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace Asv.Avalonia;
 
@@ -12,6 +14,23 @@ namespace Asv.Avalonia;
 public abstract class CalendarPickerBase : DatePickerBase
 {
     private CalendarEditor? _calendar;
+    private ITimer? _midnightTimer;
+
+    internal TimeProvider Clock { get; init; } = TimeProvider.System;
+
+    public static readonly StyledProperty<bool> UseRelativeDatesProperty =
+        AvaloniaProperty.Register<CalendarPickerBase, bool>(nameof(UseRelativeDates));
+
+    /// <summary>Shows yesterday, today and tomorrow relative to the system's local day. Off by default.</summary>
+    /// <remarks>Only applies to complete dates at rest. An explicit text converter takes precedence.</remarks>
+    public bool UseRelativeDates
+    {
+        get => GetValue(UseRelativeDatesProperty);
+        set => SetValue(UseRelativeDatesProperty, value);
+    }
+
+    private bool CanShowRelativeDates =>
+        UseRelativeDates && Parts == DateParts.All && TextConverter is null;
 
     public static readonly StyledProperty<DateParts> PartsProperty =
         CalendarEditor.PartsProperty.AddOwner<CalendarPickerBase>();
@@ -200,8 +219,68 @@ public abstract class CalendarPickerBase : DatePickerBase
         base.OnPropertyChanged(change);
         if (change.Property == PartsProperty || change.Property == TextConverterProperty)
         {
+            UpdateMidnightTimer();
             RefreshText();
         }
+        else if (change.Property == UseRelativeDatesProperty)
+        {
+            UpdateMidnightTimer();
+            RefreshDisplayText();
+        }
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        if (CanShowRelativeDates)
+        {
+            UpdateMidnightTimer();
+            RefreshDisplayText();
+        }
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _midnightTimer?.Dispose();
+        _midnightTimer = null;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <summary>Schedule each local midnight separately because a day need not last 24 hours.</summary>
+    private void UpdateMidnightTimer()
+    {
+        if (!CanShowRelativeDates || !this.IsAttachedToVisualTree())
+        {
+            _midnightTimer?.Dispose();
+            _midnightTimer = null;
+            return;
+        }
+
+        var now = Clock.GetLocalNow();
+        var midnight = now.Date.AddDays(1);
+        var zone = Clock.LocalTimeZone;
+        var offset = zone.IsAmbiguousTime(midnight)
+            ? zone.GetAmbiguousTimeOffsets(midnight).Max()
+            : zone.GetUtcOffset(midnight);
+        var delay = new DateTimeOffset(midnight, offset) - now;
+        _midnightTimer ??= Clock.CreateTimer(
+            _ => Dispatcher.UIThread.Post(OnMidnight),
+            null,
+            Timeout.InfiniteTimeSpan,
+            Timeout.InfiniteTimeSpan
+        );
+        _midnightTimer.Change(delay, Timeout.InfiniteTimeSpan);
+    }
+
+    private void OnMidnight()
+    {
+        if (_midnightTimer is null)
+        {
+            return;
+        }
+
+        UpdateMidnightTimer();
+        RefreshDisplayText();
     }
 
     private string FormatDate(DateOnly date, bool editing)
@@ -210,6 +289,15 @@ public abstract class CalendarPickerBase : DatePickerBase
         if (!DatePickerValidator.IsSupported(date, culture.DateTimeFormat.Calendar))
         {
             return RS.DatePicker_DateUnavailable;
+        }
+
+        if (!editing && CanShowRelativeDates)
+        {
+            var today = DateOnly.FromDateTime(Clock.GetLocalNow().DateTime);
+            if (DatePickerFormatter.GetRelativeLabel(date, today, Culture) is { } label)
+            {
+                return label;
+            }
         }
 
         return TextConverter?.Convert(date, typeof(string), null, culture) as string

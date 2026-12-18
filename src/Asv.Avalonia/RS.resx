@@ -66,8 +66,14 @@
     <data name="DatePicker_ChooseYear" xml:space="preserve">
         <value>Choose a year</value>
     </data>
+    <data name="DatePicker_Yesterday" xml:space="preserve">
+        <value>Yesterday</value>
+    </data>
     <data name="DatePicker_Today" xml:space="preserve">
         <value>Today</value>
+    </data>
+    <data name="DatePicker_Tomorrow" xml:space="preserve">
+        <value>Tomorrow</value>
     </data>
     <data name="DatePicker_Clear" xml:space="preserve">
         <value>Clear</value>

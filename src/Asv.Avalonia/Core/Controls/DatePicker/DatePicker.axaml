@@ -1,6 +1,7 @@
 <Styles
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:system="clr-namespace:System;assembly=System.Runtime"
     xmlns:controls="clr-namespace:Asv.Avalonia"
     xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
 >
@@ -26,6 +27,10 @@
             />
             <controls:DatePickerForDateOnly Value="2026-04-14" Parts="DayMonth" DisplayFormat="M" />
             <controls:DatePickerForDateTime Value="2026-04-14T15:30:00" DisplayFormat="D" />
+            <controls:DatePickerForDateTime
+                Value="{x:Static system:DateTime.Today}"
+                UseRelativeDates="True"
+            />
             <controls:DatePickerForDateTimeOffset
                 Value="2026-04-14T00:15:00+05:45"
                 DisplayFormat="yyyy-MM-dd"
@@ -358,4 +363,23 @@
             </Style>
         </ControlTheme>
     </Styles.Resources>
+    <Style Selector="controls|CalendarEditor /template/ UniformGrid > Button, controls|DatePartPicker /template/ UniformGrid > Button">
+        <Setter Property="FocusAdorner">
+            <Template>
+                <Border
+                    Margin="1"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseHighBrush}"
+                    BorderThickness="2"
+                    CornerRadius="16"
+                    IsHitTestVisible="False"
+                />
+            </Template>
+        </Setter>
+        <Style Selector="^:focus-visible">
+            <Setter
+                Property="Background"
+                Value="{DynamicResource SystemControlHighlightListAccentLowBrush}"
+            />
+        </Style>
+    </Style>
 </Styles>

@@ -114,6 +114,19 @@ public abstract class DatePickerBase : TemplatedControl
     /// <summary>Clears the typed value while retaining its binding.</summary>
     protected abstract void ClearValue();
 
+    /// <summary>Updates a resting field without replacing an edit or dismissing a validation error.</summary>
+    private protected void RefreshDisplayText()
+    {
+        if (
+            _input is not null
+            && (!_input.IsFocused || InputMode == DateInputMode.PickerOnly)
+            && !DataValidationErrors.GetHasErrors(_input)
+        )
+        {
+            RefreshText();
+        }
+    }
+
     /// <summary>Restores the committed value after cancellation or an external update.</summary>
     protected void RefreshText()
     {

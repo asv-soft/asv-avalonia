@@ -141,9 +141,21 @@ namespace Asv.Avalonia {
             }
         }
 
+        public static string DatePicker_Yesterday {
+            get {
+                return ResourceManager.GetString("DatePicker_Yesterday", resourceCulture);
+            }
+        }
+
         public static string DatePicker_Today {
             get {
                 return ResourceManager.GetString("DatePicker_Today", resourceCulture);
+            }
+        }
+
+        public static string DatePicker_Tomorrow {
+            get {
+                return ResourceManager.GetString("DatePicker_Tomorrow", resourceCulture);
             }
         }
 

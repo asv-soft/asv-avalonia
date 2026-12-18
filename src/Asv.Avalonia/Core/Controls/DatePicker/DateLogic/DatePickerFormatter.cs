@@ -6,6 +6,19 @@ namespace Asv.Avalonia;
 /// <summary>Formats and parses calendar dates independently of the picker template.</summary>
 internal static partial class DatePickerFormatter
 {
+    /// <summary>Compares calendar days without adding to a date at the edge of the supported range.</summary>
+    public static string? GetRelativeLabel(DateOnly date, DateOnly today, CultureInfo? culture)
+    {
+        var key = (date.DayNumber - today.DayNumber) switch
+        {
+            -1 => nameof(RS.DatePicker_Yesterday),
+            0 => nameof(RS.DatePicker_Today),
+            1 => nameof(RS.DatePicker_Tomorrow),
+            _ => null,
+        };
+        return key is null ? null : RS.ResourceManager.GetString(key, culture ?? RS.Culture);
+    }
+
     /// <summary>Uses the culture's short date order and separator for partial dates.</summary>
     public static string GetDefaultFormat(DateParts parts, CultureInfo culture)
     {
