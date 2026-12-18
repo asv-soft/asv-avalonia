@@ -14,11 +14,27 @@
                 <controls:Tag Value="only value" Icon="Tag" />
                 <controls:Tag Value="without icon" />
                 <controls:Tag Value="without icon" Icon="{x:Null}" />
-                <controls:Tag Classes="blink" Value="blink" Icon="{x:Null}" />
-                <controls:Tag Classes="blinkonce" Value="blink" Icon="{x:Null}" />
-                <controls:Tag Classes="fadein" Value="fadein" Icon="{x:Null}" />
-                <controls:Tag Classes="fadeout" Value="fadeout" Icon="{x:Null}" />
-                <controls:Tag Classes="fadeinblink" Value="fadeinblink" Icon="{x:Null}" />
+                <controls:Tag controls:AsvPalette.Animation="Blink" Value="blink" Icon="{x:Null}" />
+                <controls:Tag
+                    controls:AsvPalette.Animation="BlinkOnce"
+                    Value="blinkonce"
+                    Icon="{x:Null}"
+                />
+                <controls:Tag
+                    controls:AsvPalette.Animation="Fadein"
+                    Value="fadein"
+                    Icon="{x:Null}"
+                />
+                <controls:Tag
+                    controls:AsvPalette.Animation="Fadeout"
+                    Value="fadeout"
+                    Icon="{x:Null}"
+                />
+                <controls:Tag
+                    controls:AsvPalette.Animation="FadeinBlink"
+                    Value="fadeinblink"
+                    Icon="{x:Null}"
+                />
             </StackPanel>
             <WrapPanel Width="500" ItemSpacing="8" LineSpacing="8">
                 <!-- Status tags -->
@@ -60,99 +76,6 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Padding" Value="8,4" />
         <Setter Property="FontSize" Value="12"></Setter>
-        <!-- ===================================================== -->
-        <!-- UNIVERSAL ANIMATION CLASSES – works on any Avalonia control -->
-        <!-- Use with AsvPallete.Color = Blink | Fadein | etc.           -->
-        <!-- ===================================================== -->
-
-        <!-- Infinite blinking (on → off → on) -->
-        <Style Selector="^.blink">
-            <Style.Animations>
-                <Animation Duration="0:0:1" IterationCount="Infinite">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Opacity" Value="1.0" />
-                    </KeyFrame>
-                    <KeyFrame Cue="50%">
-                        <Setter Property="Opacity" Value="0.0" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Opacity" Value="1.0" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-
-        <!-- Blink 3 times quickly and stop -->
-        <Style Selector="^.blinkonce">
-            <Style.Animations>
-                <Animation Duration="0:0:0.5" IterationCount="3">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Opacity" Value="1.0" />
-                    </KeyFrame>
-                    <KeyFrame Cue="50%">
-                        <Setter Property="Opacity" Value="0.0" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Opacity" Value="1.0" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-
-        <!-- Smooth fade-in (from transparent → fully visible) -->
-        <Style Selector="^.fadein">
-            <Style.Animations>
-                <Animation Duration="0:0:0.6" FillMode="Forward">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Opacity" Value="0.0" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Opacity" Value="1.0" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-
-        <!-- Smooth fade-out (from visible → transparent) -->
-        <Style Selector="^.fadeout">
-            <Style.Animations>
-                <Animation Duration="0:0:0.6" FillMode="Forward">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Opacity" Value="1.0" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Opacity" Value="0.0" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-
-        <!-- Optional: fade-in + 3 soft blinks (great for notifications) -->
-        <Style Selector="^.fadeinblink">
-            <Style.Animations>
-                <!-- 1. Fade in -->
-                <Animation Duration="0:0:0.6" FillMode="Forward">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Opacity" Value="0.0" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Opacity" Value="1.0" />
-                    </KeyFrame>
-                </Animation>
-                <!-- 2. Then blink 3 times gently -->
-                <Animation Duration="0:0:0.5" IterationCount="3" Delay="0:0:0.6">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Opacity" Value="1.0" />
-                    </KeyFrame>
-                    <KeyFrame Cue="50%">
-                        <Setter Property="Opacity" Value="0.3" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Opacity" Value="1.0" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
         <!-- ============================================= -->
         <!-- UNIVERSAL COLOR CLASSES – apply to any control -->
         <!-- Sets Foreground + Background based on status/info -->

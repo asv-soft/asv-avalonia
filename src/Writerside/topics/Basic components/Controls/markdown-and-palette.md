@@ -60,6 +60,7 @@ The normal application theme must be loaded for heading classes and palette brus
 | `**important**` | Bold inline text. |
 | `[icon=CheckCircle;]` | A Material icon named by `MaterialIconKind`. |
 | `[icon=CheckCircle;color=Success;]` | A Material icon with palette classes. |
+| `[icon=AlertCircle;color=Error;animation=Blink;]` | A Material icon with a palette color and animation. |
 | `[color=Warning;]text[/color]` | Text colored through a palette foreground brush. |
 
 Adjacent ordinary lines form one paragraph with spaces between them. Lists are flat: indentation
@@ -71,8 +72,9 @@ lists expecting their usual Markdown behavior. This subset has no hyperlink navi
 loading. If an explanation requires those features, use an appropriate document or browser surface.
 
 Token attributes are semicolon-separated `key=value` pairs. Names are case-insensitive. Use the
-actual Material icon enum name, and use `AsvColorKind` names for colors. Malformed or unrecognized
-tokens can remain literal text; validate authored content in the running control.
+actual Material icon enum name, `AsvColorKind` names for colors, and `AsvAnimationKind` names for
+animations. Malformed or unrecognized tokens can remain literal text; validate authored content in
+the running control.
 
 ## Escaping literal syntax
 
@@ -126,29 +128,32 @@ instance in local resources instead of mutating the shared static `Instance`. Co
 ## Palette colors and effects
 
 `AsvColorKind` is a flags enum. Choose a semantic status (`Unknown`, `Error`, `Warning`, `Success`)
-or an informational color (`Info1` through `Info20`). Effects include `Blink`, `BlinkOnce`, `Fadein`,
-`FadeinBlink`, and `Fadeout`; size flags include `Smallest`, `Small`, `Medium`, and `Big`.
+or an informational color (`Info1` through `Info20`); size flags include `Smallest`, `Small`,
+`Medium`, and `Big`. Animations are defined separately by `AsvAnimationKind` (`Blink`, `BlinkOnce`,
+`Fadein`, `FadeinBlink`, and `Fadeout`).
 
-For a styled Avalonia element, `AsvPalette.Color` synchronizes flags to lowercase classes. For
-example, `Success | Blink` produces `success` and `blink`:
+For styled Avalonia elements, `AsvPalette.Color` synchronizes flags to lowercase classes, while
+`AsvPalette.Animation` is matched directly by `AnimationStyles` on supported controls
+(`MaterialIcon`, `Tag`, `RttBox`, `Ellipse`, `Path`, `Border`, `TextBlock`, `SelectableTextBlock`,
+`Button`, and `ProgressBar`). For example:
 
 ```c#
 using Asv.Avalonia;
 using Avalonia.Controls;
 
 var indicator = new TextBlock { Text = "Connection lost" };
-AsvPalette.SetColor(indicator, AsvColorKind.Error | AsvColorKind.Blink);
+AsvPalette.SetColor(indicator, AsvColorKind.Error);
+AsvPalette.SetAnimation(indicator, AsvAnimationKind.Blink);
 ```
 
-The attached property adds and removes classes; the loaded styles determine how those classes
-look for a particular control. Combine one base color with applicable effects rather than several
-competing status colors. Changing to `None` removes classes associated with the previous flags.
+The attached property adds and removes classes for colors, while `AnimationStyles` provides shared
+animations. Changing a value to `None` clears the palette classes or stops the animation. Add the
+`custom-animation` class to opt out of the default animation styles on a specific control.
 
-Markdown icon tokens apply these palette flags to the embedded `MaterialIcon`. Color spans behave
-differently: the viewer resolves the corresponding `AsvForeground...Brush` and assigns it to text
-runs. It strips animation and size flags when choosing that brush. Consequently,
-`[color=Error|Blink;]text[/color]` selects the error foreground but does **not** animate the text.
-Use an icon or a separately styled control when animation is required.
+Markdown icon tokens apply `color` and optional `animation` to the embedded `MaterialIcon`
+(e.g. `[icon=AlertCircle;color=Error;animation=Blink;]`). Color spans (`[color=Error;]text[/color]`)
+resolve the corresponding `AsvForeground...Brush` and assign it to text runs. Use an icon or a
+separately styled control when animation is required.
 
 ## Use descriptions consistently
 

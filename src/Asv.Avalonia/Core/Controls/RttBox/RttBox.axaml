@@ -333,14 +333,14 @@
                                     Fill="{DynamicResource AsvForegroundSuccessBrush}"
                                     IsVisible="{TemplateBinding IsUpdated, Converter={x:Static ObjectConverters.IsNotNull}}"
                                     Opacity="0"
-                                    Classes.fadeout="{TemplateBinding IsUpdated}"
+                                    controls:AsvPalette.Animation="{TemplateBinding IsUpdated, Converter={x:Static controls:BoolToAnimationConverter.Fadeout}}"
                                     Margin="4,3,3,0"
                                 />
                                 <avalonia:MaterialIcon
                                     ToolTip.Tip="{x:Static controls:RS.RttBox_NetworkError_ToolTip}"
                                     IsVisible="{TemplateBinding IsNetworkError, Converter={x:Static ObjectConverters.IsNotNull}}"
                                     Opacity="0"
-                                    Classes.blink="{TemplateBinding IsNetworkError}"
+                                    controls:AsvPalette.Animation="{TemplateBinding IsNetworkError, Converter={x:Static controls:BoolToAnimationConverter.Blink}}"
                                     Width="18"
                                     Height="18"
                                     Kind="CloseNetwork"

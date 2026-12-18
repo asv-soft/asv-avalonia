@@ -146,6 +146,7 @@
                 Grid.Column="0"
                 Margin="2"
                 avalonia:AsvPalette.Color="{Binding IconColor}"
+                avalonia:AsvPalette.Animation="{Binding IconAnimation}"
                 Kind="{Binding Icon}"
             >
                 <avalonia1:MaterialIcon.IsVisible>

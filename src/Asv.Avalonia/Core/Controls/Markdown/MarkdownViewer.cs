@@ -5,6 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Material.Icons;
 using Material.Icons.Avalonia;
 
@@ -336,7 +338,10 @@ public class MarkdownViewer : ContentControl
                     var iconColor = TryReadColor(attributes, out var parsedColor)
                         ? parsedColor
                         : color;
-                    AddIconInline(inlines, icon, iconColor);
+                    var iconAnimation = TryReadAnimation(attributes, out var parsedAnimation)
+                        ? parsedAnimation
+                        : AsvAnimationKind.None;
+                    AddIconInline(inlines, icon, iconColor, iconAnimation);
                     index = tokenEnd + 1;
                     continue;
                 }
@@ -368,7 +373,8 @@ public class MarkdownViewer : ContentControl
     private void AddIconInline(
         InlineCollection inlines,
         MaterialIconKind iconKind,
-        AsvColorKind color
+        AsvColorKind color,
+        AsvAnimationKind animation
     )
     {
         var icon = new MaterialIcon
@@ -382,6 +388,24 @@ public class MarkdownViewer : ContentControl
         if (color != AsvColorKind.None)
         {
             AsvPalette.SetColor(icon, color);
+        }
+
+        if (animation != AsvAnimationKind.None)
+        {
+            AsvPalette.SetAnimation(icon, animation);
+            icon.AttachedToVisualTree += (_, _) =>
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (
+                        icon.IsAttachedToVisualTree()
+                        && AsvPalette.GetAnimation(icon) == animation
+                        && !icon.IsAnimating(Visual.OpacityProperty)
+                    )
+                    {
+                        AsvPalette.SetAnimation(icon, AsvAnimationKind.None);
+                        AsvPalette.SetAnimation(icon, animation);
+                    }
+                });
         }
 
         inlines.Add(new InlineUIContainer(icon));
@@ -439,15 +463,7 @@ public class MarkdownViewer : ContentControl
         var paletteColor =
             color
             & ~(
-                AsvColorKind.Blink
-                | AsvColorKind.BlinkOnce
-                | AsvColorKind.Fadein
-                | AsvColorKind.FadeinBlink
-                | AsvColorKind.Fadeout
-                | AsvColorKind.Smallest
-                | AsvColorKind.Small
-                | AsvColorKind.Medium
-                | AsvColorKind.Big
+                AsvColorKind.Smallest | AsvColorKind.Small | AsvColorKind.Medium | AsvColorKind.Big
             );
 
         return paletteColor switch
@@ -646,6 +662,20 @@ public class MarkdownViewer : ContentControl
         }
 
         return hasAnyFlag;
+    }
+
+    private static bool TryReadAnimation(
+        IReadOnlyDictionary<string, string> attributes,
+        out AsvAnimationKind animation
+    )
+    {
+        animation = AsvAnimationKind.None;
+        return attributes.TryGetValue("animation", out var raw)
+            && raw.Length > 0
+            && char.IsAsciiLetter(raw[0])
+            && !raw.Contains(',')
+            && Enum.TryParse(raw, ignoreCase: true, out animation)
+            && Enum.IsDefined(animation);
     }
 
     private readonly record struct MarkdownListItem

@@ -22,6 +22,7 @@
         IsNetworkError="{Binding IsNetworkError}"
         SmallHeader="{Binding ShortHeader}"
         avalonia:AsvPalette.Color="{Binding Status}"
+        avalonia:AsvPalette.Animation="{Binding StatusAnimation}"
     >
         <avalonia:RttBox.SmallContent>
             <Grid HorizontalAlignment="Stretch" ColumnDefinitions="*,4,*">

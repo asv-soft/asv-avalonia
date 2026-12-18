@@ -260,6 +260,7 @@
                             >
                                 <avalonia1:MaterialIcon
                                     avalonia:AsvPalette.Color="{Binding Base.IconColor}"
+                                    avalonia:AsvPalette.Animation="{Binding Base.IconAnimation}"
                                     Kind="{Binding Base.Icon}"
                                 />
                                 <Button.Styles>
@@ -308,6 +309,7 @@
                             >
                                 <avalonia1:MaterialIcon
                                     avalonia:AsvPalette.Color="{Binding Base.IconColor}"
+                                    avalonia:AsvPalette.Animation="{Binding Base.IconAnimation}"
                                     Kind="{Binding Base.Icon}"
                                 />
                                 <Button.Styles>

@@ -389,7 +389,7 @@
                                                 Opacity="0"
                                                 VerticalAlignment="Center"
                                                 Fill="{DynamicResource AsvForegroundInfo3Brush}"
-                                                Classes.fadeout="{Binding UpdatedFlag}"
+                                                a:AsvPalette.Animation="{Binding UpdatedFlag, Converter={x:Static a:BoolToAnimationConverter.Fadeout}}"
                                             />
                                         </StackPanel>
                                     </DataTemplate>

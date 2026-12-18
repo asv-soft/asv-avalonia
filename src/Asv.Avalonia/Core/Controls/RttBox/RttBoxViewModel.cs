@@ -71,6 +71,12 @@ public class RttBoxViewModel : HeadlinedViewModel, IRttBoxViewModel
         set => SetField(ref field, value);
     }
 
+    public AsvAnimationKind StatusAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public double Progress
     {
         get;

@@ -26,6 +26,7 @@
         SmallContent="{Binding ShortStatusText}"
         SmallHeader="{Binding ShortHeader}"
         avalonia:AsvPalette.Color="{Binding Status}"
+        avalonia:AsvPalette.Animation="{Binding StatusAnimation}"
     >
         <Grid RowDefinitions="*,*,*,4,Auto,4,Auto" ColumnDefinitions="Auto,5,*">
             <TextBlock

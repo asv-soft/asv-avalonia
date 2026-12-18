@@ -6,23 +6,6 @@
     <!-- PATH STYLES – for custom vector icons & shapes -->
     <!-- ============================================= -->
     <Style Selector="Path">
-        <!-- =============== BLINK ANIMATION =============== -->
-        <Style Selector="^.blink">
-            <Style.Animations>
-                <Animation Duration="0:0:1" IterationCount="Infinite">
-                    <KeyFrame Cue="0%">
-                        <Setter Property="Opacity" Value="1.0" />
-                    </KeyFrame>
-                    <KeyFrame Cue="50%">
-                        <Setter Property="Opacity" Value="0.0" />
-                    </KeyFrame>
-                    <KeyFrame Cue="100%">
-                        <Setter Property="Opacity" Value="1.0" />
-                    </KeyFrame>
-                </Animation>
-            </Style.Animations>
-        </Style>
-
         <!-- =============== STATUS COLORS =============== -->
         <Style Selector="^.error">
             <Setter Property="Fill" Value="{DynamicResource AsvBackgroundErrorBrush}" />

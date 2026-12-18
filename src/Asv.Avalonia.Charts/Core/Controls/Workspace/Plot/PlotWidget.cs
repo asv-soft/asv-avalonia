@@ -29,6 +29,12 @@ public abstract class PlotWidget : PlotViewModel, IPlotWidget
         set => SetField(ref field, value);
     }
 
+    public AsvAnimationKind IconAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public string? Header
     {
         get;

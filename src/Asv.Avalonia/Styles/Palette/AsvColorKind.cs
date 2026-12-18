@@ -45,13 +45,6 @@ public enum AsvColorKind : ulong
     Info19 = 1ul << 22,
     Info20 = 1ul << 23,
 
-    // === animation ===
-    Blink = 1ul << 30,
-    BlinkOnce = 1ul << 31,
-    Fadein = 1ul << 32,
-    FadeinBlink = 1ul << 33,
-    Fadeout = 1ul << 34,
-
     // === sizes ===
     Smallest = 1ul << 39,
     Small = 1ul << 40,
@@ -66,6 +59,8 @@ public enum AsvColorKind : ulong
 /// </summary>
 public class AsvPalette
 {
+    public const string CustomAnimationClass = "custom-animation";
+
     public static readonly AttachedProperty<AsvColorKind> ColorProperty =
         AvaloniaProperty.RegisterAttached<AsvPalette, StyledElement, AsvColorKind>(
             "Color",
@@ -74,10 +69,24 @@ public class AsvPalette
             defaultBindingMode: BindingMode.OneWay
         );
 
+    public static readonly AttachedProperty<AsvAnimationKind> AnimationProperty =
+        AvaloniaProperty.RegisterAttached<AsvPalette, StyledElement, AsvAnimationKind>(
+            "Animation",
+            defaultValue: AsvAnimationKind.None,
+            inherits: false,
+            defaultBindingMode: BindingMode.OneWay
+        );
+
     public static void SetColor(AvaloniaObject target, AsvColorKind value) =>
         target.SetValue(ColorProperty, value);
 
     public static AsvColorKind GetColor(AvaloniaObject target) => target.GetValue(ColorProperty);
+
+    public static void SetAnimation(AvaloniaObject target, AsvAnimationKind value) =>
+        target.SetValue(AnimationProperty, value);
+
+    public static AsvAnimationKind GetAnimation(AvaloniaObject target) =>
+        target.GetValue(AnimationProperty);
 
     static AsvPalette()
     {

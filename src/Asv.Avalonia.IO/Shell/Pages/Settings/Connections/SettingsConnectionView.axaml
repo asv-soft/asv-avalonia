@@ -24,7 +24,8 @@
                 Margin="0,0,100,0"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Top"
-                Classes="warning blinkonce"
+                Classes="warning"
+                avalonia1:AsvPalette.Animation="BlinkOnce"
                 Kind="ArrowUpRightBold"
             />
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
@@ -78,6 +79,7 @@
                                     Property="Foreground"
                                     Value="{StaticResource AsvForegroundWarningBrush}"
                                 />
+                                <Setter Property="avalonia1:AsvPalette.Animation" Value="Blink" />
                             </Style>
                             <Style Selector="^ Ellipse">
                                 <Setter
@@ -88,6 +90,7 @@
                                     Property="Fill"
                                     Value="{StaticResource AsvBackgroundWarningBrush}"
                                 />
+                                <Setter Property="avalonia1:AsvPalette.Animation" Value="Blink" />
                             </Style>
                         </Style>
                         <Style Selector="^ Grid.connected">
@@ -140,7 +143,6 @@
                             Classes.disconnected="{Binding Status, Converter={x:Static avalonia1:EnumToBooleanConverter.Instance}, ConverterParameter=Disconnected}"
                         >
                             <Ellipse
-                                Classes.blink="{Binding Status, Converter={x:Static avalonia1:EnumToBooleanConverter.Instance}, ConverterParameter=InProgress}"
                                 Grid.RowSpan="2"
                                 Width="50"
                                 Height="50"
@@ -149,7 +151,6 @@
                             ></Ellipse>
                             <avalonia:MaterialIcon
                                 x:Name="PortIcon"
-                                Classes.blink="{Binding Status, Converter={x:Static avalonia1:EnumToBooleanConverter.Instance}, ConverterParameter=InProgress}"
                                 Margin="8"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
@@ -187,6 +188,7 @@
                                             Value="{Binding Value}"
                                             Icon="{Binding Icon}"
                                             avalonia1:AsvPalette.Color="{Binding Color}"
+                                            avalonia1:AsvPalette.Animation="{Binding Animation}"
                                         />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>

@@ -96,7 +96,6 @@
     <StyleInclude Source="avares://Asv.Avalonia/Styles/Styles/TreeViewStyles.axaml" />
     <StyleInclude Source="avares://Asv.Avalonia/Styles/Styles/DataGridStyles.axaml" />
     <StyleInclude Source="avares://Asv.Avalonia/Styles/Styles/BorderStyles.axaml" />
-    <StyleInclude Source="avares://Asv.Avalonia/Styles/Styles/EllipseStyles.axaml" />
     <StyleInclude Source="avares://Asv.Avalonia/Styles/Styles/MaterialIconStyles.axaml" />
     <StyleInclude Source="avares://Asv.Avalonia/Styles/Styles/ProgressBarStyles.axaml" />
     <StyleInclude Source="avares://Asv.Avalonia/Styles/Styles/TextBlockStyles.axaml" />
@@ -120,4 +119,5 @@
     <StyleInclude Source="avares://Asv.Avalonia/Core/Controls/RttBox/RttBox.axaml" />
     <StyleInclude Source="avares://Asv.Avalonia/Core/Controls/FrequencyScreen/FrequencyControl.axaml" />
     <StyleInclude Source="avares://Asv.Avalonia/Core/Controls/Dashboard/Tiles/Text/TextTile.axaml" />
+    <StyleInclude Source="avares://Asv.Avalonia/Styles/Styles/AnimationStyles.axaml" />
 </Styles>
