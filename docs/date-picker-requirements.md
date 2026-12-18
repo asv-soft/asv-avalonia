@@ -291,8 +291,26 @@ field commits text or a calendar selection, it applies queued model updates.
 The edit changes only the editable parts of the latest value. If the resulting
 date is impossible or blocked, the model and undo history stay unchanged.
 
-In the Property Editor, selection, typing and clearing create a draft. The pencil
-occupies the status position. The pencil, Enter or leaving the editor confirms
+In the Property Editor, selection, typing and clearing create a draft.
+Create the property with the same four model types as Historical. The caller
+owns the model. Use `enableUndo: false` to disable history for this property.
+
+```csharp
+using var model = new ReactiveProperty<DateOnly?>(new DateOnly(2026, 4, 15));
+using var date = PropertyDatePickerReactive.Create("date", model);
+date.Value.Value = new DateOnly(2030, 4, 15);
+date.ApplyFromUser();
+```
+
+`Value` holds the typed draft, including a pending clear to `null`.
+`IsSync` is false while the draft differs from the model or the field has
+unparsed text. Confirmation never commits an earlier selection while the
+field still has unparsed text. `Cancel()` restores the current model.
+A repeated model notification preserves the draft. A distinct value,
+including a change of kind or offset, replaces it even if the notification
+is still queued when the user confirms.
+
+The pencil occupies the status position. The pencil, Enter or leaving the editor confirms
 a valid change. Escape restores the current model. Moving focus into the popup
 is part of editing.
 

@@ -65,7 +65,6 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
     where T : struct
 {
     private readonly ConcurrentQueue<Action> _pending = new();
-    private readonly IEqualityComparer<T?> _comparer;
     private IDisposable? _undo;
     private Action<T?, T?>? _publish;
     private bool _updatingView;
@@ -75,7 +74,7 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
         ArgumentNullException.ThrowIfNull(model);
         Model = model;
         Value = new BindableReactiveProperty<T?>(null, comparer);
-        _comparer = comparer;
+        Comparer = comparer;
     }
 
     /// <summary>
@@ -124,6 +123,9 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
     public ReactiveProperty<T?> Model { get; }
     public BindableReactiveProperty<T?> Value { get; }
 
+    /// <summary>Compares drafts and history entries with the same precision as the picker.</summary>
+    public IEqualityComparer<T?> Comparer { get; }
+
     /// <summary>
     /// Processes updates on the UI thread in the order they were queued, including
     /// background values and errors that arrived before a synchronous UI update.
@@ -167,6 +169,7 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
     /// <summary>
     /// Applies one distinct user edit. The same exact comparison guards the view
     /// and history. OnNext prevents R3 from dropping a kind or offset change.
+    /// Synchronous model subscribers may normalize or reject the requested value.
     /// </summary>
     public void Edit(T? date)
     {
@@ -176,14 +179,22 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
             return;
         }
 
-        if (_comparer.Equals(previous, date))
+        if (Comparer.Equals(previous, date))
         {
             UpdateView(previous);
             return;
         }
 
         Model.OnNext(date);
-        _publish?.Invoke(previous, date);
+        var accepted = Model.Value;
+        if (!Comparer.Equals(date, accepted))
+        {
+            UpdateView(accepted);
+        }
+        if (!Comparer.Equals(previous, accepted))
+        {
+            _publish?.Invoke(previous, accepted);
+        }
     }
 
     public void Dispose()

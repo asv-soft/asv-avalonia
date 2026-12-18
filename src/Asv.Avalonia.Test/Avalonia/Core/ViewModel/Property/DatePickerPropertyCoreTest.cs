@@ -331,5 +331,49 @@ public sealed class DatePickerPropertyCoreTest
         Assert.Equal(edited, model.Value, DatePickerComparers.DateTimeOffset);
     }
 
+    [AvaloniaFact]
+    public async Task Edit_WhenModelNormalizesYear_RedoesAcceptedValue()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(2026);
+        using var owner = new UndoOwner();
+        using var core = DatePickerPropertyCore.Create(model, owner.Undo, "year");
+        using var history = new UndoHistory<IViewModel>(owner, new InMemoryUndoHistoryStore());
+
+        // Act
+        using (model.Where(year => year > 2030).Subscribe(_ => model.Value = 2030))
+        {
+            core.Edit(2031);
+        }
+        var accepted = model.Value;
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+        var restored = model.Value;
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(2030, accepted);
+        Assert.Equal(2026, restored);
+        Assert.Equal(2030, model.Value);
+    }
+
+    [AvaloniaFact]
+    public void Edit_WhenModelRestoresOriginalYear_SkipsHistory()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(2030);
+        using var owner = new UndoOwner();
+        using var core = DatePickerPropertyCore.Create(model, owner.Undo, "year");
+        using var limit = model.Where(year => year > 2030).Subscribe(_ => model.Value = 2030);
+        var publications = 0;
+        using var events = owner.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+
+        // Act
+        core.Edit(2031);
+
+        // Assert
+        Assert.Equal(2030, model.Value);
+        Assert.Equal(0, publications);
+    }
+
     private sealed class UndoOwner() : ViewModel("owner");
 }
