@@ -36,10 +36,11 @@ must remain possible. This applies to standalone use, Historical properties
 and the compact and extended Property Editors. The gallery illustrates a
 subset of those use cases.
 
-Before replacing either picker, map each supported behavior in the project's
-Avalonia version to an equivalent interaction or configuration and a verification
-case. A missing scenario blocks replacement. Keep existing integrations working
-until a migration path has been agreed.
+Map each supported behavior in the project's Avalonia version to an equivalent
+interaction or configuration and a verification case. The prototype adapters
+for Avalonia's native pickers were removed in step 11. The typed controls
+provide the Historical integration. Property Editor integration follows in
+steps 12 and 13.
 
 ## Presentation and interaction
 
@@ -259,25 +260,38 @@ update before it reaches the setter when only the kind changes or the same
 instant gets a new offset. For example, `2026-04-14T00:15:00+14:00` becomes
 April 13 in UTC.
 
-Historical and Property Editor properties subscribe to the R3 model and
-dispatch changes to the UI thread. Forward their exact values to the typed
-picker by subscription. Dispose the subscription when the view detaches
-or the property changes. The picker itself stays independent of R3.
+Historical properties subscribe to the R3 model and dispatch changes to the
+UI thread. Create the property with the matching nullable model type
+(`DateOnly?`, `DateTime?`, `DateTimeOffset?` or `int?`). The caller owns the
+model and the property. Set the routable parent to participate in page history.
 
 ```csharp
-using var subscription = property.Value.Subscribe(value => picker.Value = value);
-model.OnNext(original.ToUniversalTime());
+Date = HistoricalDatePickerProperty.Create("date", model)
+    .SetRoutableParent(this)
+    .DisposeItWith(Disposable);
 ```
 
-Use `ViewValue` for Historical properties. The source must emit the update.
+Bind the property itself in AXAML. The attached property connects both
+directions through `ViewValue` and releases the subscriptions when the picker
+detaches or the property changes. Do not bind `Value` separately.
+
+```xml
+<asv:DatePickerForDateTimeOffset asv:HistoricalDatePicker.Property="{Binding Date}" />
+```
+
+The source must emit the update.
 With the default R3 comparer, use `OnNext` for a change of kind or offset
 alone. For assignments through `model.Value`, configure the source with an
 exact comparer or pass `equalityComparer: null` to emit every assignment.
 
 ## Property integrations and verification
 
-Historical properties commit accepted user selections directly. In the
-Property Editor, selection, typing and clearing create a draft. The pencil
+Historical properties commit accepted user selections directly. Before a
+field commits text or a calendar selection, it applies queued model updates.
+The edit changes only the editable parts of the latest value. If the resulting
+date is impossible or blocked, the model and undo history stay unchanged.
+
+In the Property Editor, selection, typing and clearing create a draft. The pencil
 occupies the status position. The pencil, Enter or leaving the editor confirms
 a valid change. Escape restores the current model. Moving focus into the popup
 is part of editing.

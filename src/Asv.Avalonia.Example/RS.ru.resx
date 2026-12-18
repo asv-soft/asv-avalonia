@@ -144,11 +144,20 @@
     <data name="HistoricalControlsPageView_Unit" xml:space="preserve">
         <value>Скорость:</value>
     </data>
-    <data name="HistoricalControlsPageView_Date" xml:space="preserve">
-        <value>Выбор даты по частям</value>
+    <data name="HistoricalControlsPageView_Offset" xml:space="preserve">
+        <value>Дата со смещением UTC</value>
     </data>
-    <data name="CalendarDatePicker_IsoDatePlaceholder" xml:space="preserve">
-        <value>гггг-мм-дд</value>
+    <data name="HistoricalControlsPageView_OffsetHint" xml:space="preserve">
+        <value>Измените дату и проверьте время и смещение UTC под полем. Отмена восстанавливает значение целиком.</value>
+    </data>
+    <data name="HistoricalControlsPageView_Year" xml:space="preserve">
+        <value>Год как число</value>
+    </data>
+    <data name="HistoricalControlsPageView_YearHint" xml:space="preserve">
+        <value>Поле хранит только номер года. Изменения не затрагивают остальные даты.</value>
+    </data>
+    <data name="HistoricalControlsPageView_Date" xml:space="preserve">
+        <value>Форматы даты</value>
     </data>
     <data name="DateFormats_Short" xml:space="preserve">
         <value>Краткая дата</value>
@@ -163,16 +172,16 @@
         <value>Отдельные части даты</value>
     </data>
     <data name="DateFormats_Hint" xml:space="preserve">
-        <value>Измените дату в любой строке этой группы и сравните форматы. Порядок частей даты зависит от региональных настроек.</value>
+        <value>Все поля связаны с одной датой. Измените месяц или год внизу и проверьте, какие части даты сохранятся.</value>
     </data>
     <data name="DateFormats_CalendarHint" xml:space="preserve">
-        <value>Введите дату и нажмите Enter или выберите день в календаре. Все три поля покажут одну дату.</value>
+        <value>В первом поле введите дату, во втором выберите её в календаре. В третьем доступны оба способа. Все три поля меняют одну дату, сохраняя время.</value>
     </data>
     <data name="DateFormats_Short_Description" xml:space="preserve">
-        <value>Введите дату в кратком формате своего региона и нажмите Enter. Все календари обновятся.</value>
+        <value>Введите дату в региональном формате и нажмите Enter, чтобы обновить все три поля.</value>
     </data>
     <data name="DateFormats_Long_Description" xml:space="preserve">
-        <value>В зависимости от региональных настроек полная дата может включать день недели.</value>
+        <value>Выберите день в календаре, чтобы увидеть полную дату в региональном формате.</value>
     </data>
     <data name="DateFormats_Custom_Description" xml:space="preserve">
         <value>Шаблон гггг-мм-дд выводит год, месяц и день через дефис. Например, 2004-04-05.</value>
@@ -256,7 +265,7 @@
         <value>Только день</value>
     </data>
     <data name="DateFormats_Day_Description" xml:space="preserve">
-        <value>В списке рядом с числом указано полное название дня недели.</value>
+        <value>Рядом с числом указано полное название дня недели.</value>
     </data>
     <data name="DateFormats_Month" xml:space="preserve">
         <value>Только месяц</value>
@@ -271,7 +280,7 @@
         <value>Измените год и посмотрите, как обновится полная дата в строках выше.</value>
     </data>
     <data name="HistoricalControlsPageView_CalendarDate" xml:space="preserve">
-        <value>Ввод даты и календарь</value>
+        <value>Сохранение времени</value>
     </data>
     <data name="HistoricalControlsPageView_Time" xml:space="preserve">
         <value>Время:</value>
@@ -800,18 +809,6 @@
     </data>
     <data name="PropertyEditorPageViewModel_GeoPoint_Description" xml:space="preserve">
         <value>Описание геоточки</value>
-    </data>
-    <data name="PropertyEditorPageViewModel_Date_Header" xml:space="preserve">
-        <value>Дата</value>
-    </data>
-    <data name="PropertyEditorPageViewModel_Date_Description" xml:space="preserve">
-        <value>Подтвердите дату в окне выбора или очистите поле. Дата сразу обновится во всех трёх редакторах. У календарей своя дата.</value>
-    </data>
-    <data name="PropertyEditorPageViewModel_CalendarDate_Header" xml:space="preserve">
-        <value>Календарь</value>
-    </data>
-    <data name="PropertyEditorPageViewModel_CalendarDate_Description" xml:space="preserve">
-        <value>Введите дату или выберите её в календаре. Подтвердите правку карандашом, клавишей Enter или переходом к другой строке. Дата обновится во всех трёх редакторах. Escape отменяет правку.</value>
     </data>
     <data name="PropertyEditorPageViewModel_Time_Header" xml:space="preserve">
         <value>Время</value>

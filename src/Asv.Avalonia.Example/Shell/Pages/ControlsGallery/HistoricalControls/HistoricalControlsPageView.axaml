@@ -5,7 +5,6 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:example="clr-namespace:Asv.Avalonia.Example"
     xmlns:asv="clr-namespace:Asv.Avalonia;assembly=Asv.Avalonia"
-    xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     mc:Ignorable="d"
     d:DesignWidth="1000"
     d:DesignHeight="900"
@@ -23,18 +22,12 @@
                     <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
                     <TextBlock FontSize="12" Opacity="0.75" Text="{Binding Label}" />
                 </StackPanel>
-                <DatePicker
+                <asv:DatePickerForDateOnly
                     Grid.Column="1"
-                    MinWidth="0"
-                    HorizontalAlignment="Stretch"
                     AutomationProperties.Name="{Binding Title}"
-                    DayFormat="{Binding DayFormat}"
-                    MonthFormat="{Binding MonthFormat}"
-                    YearFormat="{Binding YearFormat}"
-                    DayVisible="{Binding DayVisible}"
-                    MonthVisible="{Binding MonthVisible}"
-                    YearVisible="{Binding YearVisible}"
-                    SelectedDate="{Binding $parent[example:HistoricalControlsPageView].((example:HistoricalControlsPageViewModel)DataContext).Date.ViewValue.Value, Mode=TwoWay}"
+                    DisplayFormat="{Binding DisplayFormat}"
+                    Parts="{Binding Parts}"
+                    asv:HistoricalDatePicker.Property="{Binding $parent[example:HistoricalControlsPageView].((example:HistoricalControlsPageViewModel)DataContext).PlainDate}"
                 />
             </Grid>
         </DataTemplate>
@@ -205,26 +198,10 @@
                             </ComboBox>
                         </Grid>
                     </Grid>
-                    <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
-                        <TextBlock
-                            Classes="h2"
-                            VerticalAlignment="Center"
-                            Text="{x:Static example:RS.HistoricalControlsPageView_CalendarDate}"
-                            TextWrapping="Wrap"
-                        />
-                        <Button
-                            x:Name="PART_ClearCalendarDate"
-                            Grid.Column="1"
-                            Padding="4"
-                            Theme="{StaticResource TransparentButton}"
-                            Command="{Binding #PART_CalendarDatePicker.Clear}"
-                            IsEnabled="{Binding CalendarDate.ViewValue.Value, Converter={x:Static ObjectConverters.IsNotNull}}"
-                            ToolTip.Tip="{x:Static asv:RS.ClearCommand_CommandInfo_Name}"
-                            AutomationProperties.Name="{x:Static asv:RS.ClearCommand_CommandInfo_Name}"
-                        >
-                            <icons:MaterialIcon Kind="Close" Classes="smallest" />
-                        </Button>
-                    </Grid>
+                    <TextBlock
+                        Classes="h2"
+                        Text="{x:Static example:RS.HistoricalControlsPageView_CalendarDate}"
+                    />
                     <TextBlock
                         Text="{x:Static example:RS.DateFormats_CalendarHint}"
                         TextWrapping="Wrap"
@@ -242,14 +219,13 @@
                             ToolTip.Tip="{x:Static example:RS.DateFormats_Short_Description}"
                             VerticalAlignment="Center"
                         />
-                        <CalendarDatePicker
+                        <asv:DatePickerForDateTime
                             Grid.Row="0"
                             Grid.Column="1"
-                            MinWidth="0"
-                            HorizontalAlignment="Stretch"
-                            SelectedDateFormat="Short"
-                            asv:CalendarDatePickerHelper.CommitOnClose="True"
-                            SelectedDate="{Binding CalendarDate.ViewValue.Value, Mode=TwoWay, UpdateSourceTrigger=Explicit}"
+                            DisplayFormat="d"
+                            InputMode="TextOnly"
+                            AutomationProperties.Name="{x:Static example:RS.DateFormats_Short}"
+                            asv:HistoricalDatePicker.Property="{Binding CalendarDate}"
                         />
                         <TextBlock
                             Grid.Row="1"
@@ -257,14 +233,13 @@
                             ToolTip.Tip="{x:Static example:RS.DateFormats_Long_Description}"
                             VerticalAlignment="Center"
                         />
-                        <CalendarDatePicker
+                        <asv:DatePickerForDateTime
                             Grid.Row="1"
                             Grid.Column="1"
-                            MinWidth="0"
-                            HorizontalAlignment="Stretch"
-                            SelectedDateFormat="Long"
-                            asv:CalendarDatePickerHelper.CommitOnClose="True"
-                            SelectedDate="{Binding CalendarDate.ViewValue.Value, Mode=TwoWay, UpdateSourceTrigger=Explicit}"
+                            DisplayFormat="D"
+                            InputMode="PickerOnly"
+                            AutomationProperties.Name="{x:Static example:RS.DateFormats_Long}"
+                            asv:HistoricalDatePicker.Property="{Binding CalendarDate}"
                         />
                         <TextBlock
                             Grid.Row="2"
@@ -272,19 +247,50 @@
                             ToolTip.Tip="{x:Static example:RS.DateFormats_Custom_Description}"
                             VerticalAlignment="Center"
                         />
-                        <CalendarDatePicker
+                        <asv:DatePickerForDateTime
                             Grid.Row="2"
                             Grid.Column="1"
-                            MinWidth="0"
-                            HorizontalAlignment="Stretch"
-                            SelectedDateFormat="Custom"
-                            x:Name="PART_CalendarDatePicker"
-                            CustomDateFormatString="yyyy-MM-dd"
-                            PlaceholderText="{x:Static example:RS.CalendarDatePicker_IsoDatePlaceholder}"
-                            asv:CalendarDatePickerHelper.CommitOnClose="True"
-                            SelectedDate="{Binding CalendarDate.ViewValue.Value, Mode=TwoWay, UpdateSourceTrigger=Explicit}"
+                            DisplayFormat="yyyy-MM-dd"
+                            InputMode="TextAndPicker"
+                            AutomationProperties.Name="{x:Static example:RS.DateFormats_Custom}"
+                            asv:HistoricalDatePicker.Property="{Binding CalendarDate}"
                         />
                     </Grid>
+                    <TextBlock
+                        Text="{Binding CalendarDate.ViewValue.Value, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}"
+                        Opacity="0.75"
+                    />
+                    <TextBlock
+                        Classes="h2"
+                        Text="{x:Static example:RS.HistoricalControlsPageView_Offset}"
+                    />
+                    <TextBlock
+                        Text="{x:Static example:RS.HistoricalControlsPageView_OffsetHint}"
+                        TextWrapping="Wrap"
+                        Opacity="0.75"
+                    />
+                    <asv:DatePickerForDateTimeOffset
+                        AutomationProperties.Name="{x:Static example:RS.HistoricalControlsPageView_Offset}"
+                        asv:HistoricalDatePicker.Property="{Binding DateWithOffset}"
+                    />
+                    <TextBlock
+                        Text="{Binding DateWithOffset.ViewValue.Value, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss zzz}'}"
+                        Opacity="0.75"
+                    />
+                    <TextBlock
+                        Classes="h2"
+                        Text="{x:Static example:RS.HistoricalControlsPageView_Year}"
+                    />
+                    <TextBlock
+                        Text="{x:Static example:RS.HistoricalControlsPageView_YearHint}"
+                        TextWrapping="Wrap"
+                        Opacity="0.75"
+                    />
+                    <asv:DatePartPicker
+                        Part="Year"
+                        AutomationProperties.Name="{x:Static example:RS.HistoricalControlsPageView_Year}"
+                        asv:HistoricalDatePicker.Property="{Binding Year}"
+                    />
                 </StackPanel>
             </Border>
 
@@ -296,26 +302,10 @@
                 CornerRadius="6"
             >
                 <StackPanel Spacing="10">
-                    <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
-                        <TextBlock
-                            Classes="h2"
-                            VerticalAlignment="Center"
-                            Text="{x:Static example:RS.HistoricalControlsPageView_Date}"
-                            TextWrapping="Wrap"
-                        />
-                        <Button
-                            x:Name="PART_ClearDate"
-                            Grid.Column="1"
-                            Padding="4"
-                            Theme="{StaticResource TransparentButton}"
-                            Command="{Binding ClearDate}"
-                            IsEnabled="{Binding Date.ViewValue.Value, Converter={x:Static ObjectConverters.IsNotNull}}"
-                            ToolTip.Tip="{x:Static asv:RS.ClearCommand_CommandInfo_Name}"
-                            AutomationProperties.Name="{x:Static asv:RS.ClearCommand_CommandInfo_Name}"
-                        >
-                            <icons:MaterialIcon Kind="Close" Classes="smallest" />
-                        </Button>
-                    </Grid>
+                    <TextBlock
+                        Classes="h2"
+                        Text="{x:Static example:RS.HistoricalControlsPageView_Date}"
+                    />
                     <TextBlock
                         Text="{x:Static example:RS.DateFormats_Hint}"
                         TextWrapping="Wrap"

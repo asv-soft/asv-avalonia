@@ -18,6 +18,9 @@ public abstract class CalendarPickerBase : DatePickerBase
 
     internal TimeProvider Clock { get; init; } = TimeProvider.System;
 
+    /// <summary>Allows the binding to apply queued model changes before resolving hidden parts.</summary>
+    internal event Action? ResolvingDate;
+
     public static readonly StyledProperty<bool> UseRelativeDatesProperty =
         AvaloniaProperty.Register<CalendarPickerBase, bool>(nameof(UseRelativeDates));
 
@@ -143,7 +146,9 @@ public abstract class CalendarPickerBase : DatePickerBase
         {
             Clear();
         }
-        else if (!TryApplyDate(date.Value))
+        else if (
+            !TryApplySelection(GetEditSource(), date.Value, Culture ?? CultureInfo.CurrentCulture)
+        )
         {
             ShowInputError();
         }
@@ -173,27 +178,30 @@ public abstract class CalendarPickerBase : DatePickerBase
         return string.Format(RS.DatePicker_InvalidDate, FormatDate(source, true));
     }
 
+    private DateOnly GetEditSource()
+    {
+        ResolvingDate?.Invoke();
+        return DatePickerValidator.GetSourceDate(GetCalendarDates());
+    }
+
     protected override bool TryApplyText(string text)
     {
-        var source = DatePickerValidator.GetSourceDate(GetCalendarDates());
+        var source = GetEditSource();
         var culture = Culture ?? CultureInfo.CurrentCulture;
-        if (
-            ParseDate(text, source, culture) is not { } input
-            || !DatePickerValidator.TryResolve(
-                source,
-                input,
-                Parts,
-                culture.DateTimeFormat.Calendar,
-                out var date
-            )
-        )
-        {
-            return false;
-        }
-
-        return DatePickerValidator.IsAllowed(date, MinDate, MaxDate, BlackoutDates ?? [])
-            && TryApplyDate(date);
+        return ParseDate(text, source, culture) is { } input
+            && TryApplySelection(source, input, culture);
     }
+
+    private bool TryApplySelection(DateOnly source, DateOnly input, CultureInfo culture) =>
+        DatePickerValidator.TryResolve(
+            source,
+            input,
+            Parts,
+            culture.DateTimeFormat.Calendar,
+            out var date
+        )
+        && DatePickerValidator.IsAllowed(date, MinDate, MaxDate, BlackoutDates ?? [])
+        && TryApplyDate(date);
 
     private DateOnly? ParseDate(string text, DateOnly source, CultureInfo culture)
     {

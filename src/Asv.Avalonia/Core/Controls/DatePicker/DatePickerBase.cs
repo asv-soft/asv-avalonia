@@ -140,13 +140,23 @@ public abstract class DatePickerBase : TemplatedControl
         _input.Text = _committedText;
     }
 
+    /// <summary>Discards a draft even when the replacement source has the same value.</summary>
+    internal void ResetEdit(bool clearValue = false)
+    {
+        _popup?.Close();
+        if (clearValue)
+        {
+            ClearValue();
+        }
+        RefreshText();
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == DataContextProperty || change.Property == InputModeProperty)
         {
-            _popup?.Close();
-            RefreshText();
+            ResetEdit();
         }
         else if (
             change.Property == CultureProperty
@@ -325,6 +335,7 @@ public abstract class DatePickerBase : TemplatedControl
         }
         else if (!TryApplyText(text) && !discardInvalid)
         {
+            _input.Text = text;
             ShowInputError();
             return;
         }

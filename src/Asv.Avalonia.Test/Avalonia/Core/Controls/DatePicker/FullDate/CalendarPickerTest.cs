@@ -7,6 +7,7 @@ using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using R3;
 using Xunit;
@@ -16,6 +17,46 @@ namespace Asv.Avalonia.Test;
 public sealed class CalendarPickerTest
 {
     private static readonly DateOnly Original = new(2026, 4, 14);
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SelectYear_WithPendingHistoricalUpdate_ChecksLatestDateAgainstBlackouts(
+        bool blocked
+    )
+    {
+        // Arrange
+        var latest = new DateTime(2026, 5, 25, 16, 45, 0, DateTimeKind.Utc);
+        var target = new DateOnly(2030, 5, 25);
+        using var model = new ReactiveProperty<DateTime?>(Original.ToDateTime(TimeOnly.MinValue));
+        using var property = HistoricalDatePickerProperty.Create("date", model);
+        var picker = new DatePickerForDateTime
+        {
+            Parts = DateParts.Year,
+            Culture = CultureInfo.InvariantCulture,
+            BlackoutDates = blocked ? [(target, target)] : [],
+        };
+        HistoricalDatePicker.SetProperty(picker, property);
+        using var scene = new Scene(picker);
+        scene.Open();
+        var year = scene.Period("2030");
+        var worker = new Thread(() => model.Value = latest);
+
+        // Act
+        worker.Start();
+        worker.Join();
+        year.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        scene.Flush();
+
+        // Assert
+        Assert.Equal(
+            blocked ? latest : latest.AddYears(4),
+            model.Value,
+            DatePickerComparers.DateTime
+        );
+        Assert.Equal(model.Value, picker.Value, DatePickerComparers.DateTime);
+        Assert.Equal(blocked, DataValidationErrors.GetHasErrors(scene.Input));
+    }
 
     [AvaloniaTheory]
     [InlineData(RawInputModifiers.Alt)]

@@ -3,7 +3,6 @@ using System.Globalization;
 namespace Asv.Avalonia.Example;
 
 internal sealed class DatePickerExample(
-    string id,
     string title,
     string description,
     string? day,
@@ -11,21 +10,13 @@ internal sealed class DatePickerExample(
     string? year
 )
 {
-    // April 5, 2004 shows the effect of zero padding on the day, month and two-digit year.
-    public static DateTime SampleDate { get; } = new(2004, 4, 5);
+    /// <summary>Single-digit components make padding visible in each date format.</summary>
+    public static DateTime SampleDate { get; } = new(2004, 4, 5, 15, 30, 0);
 
     public static DatePickerExample Numeric =>
-        new(
-            "date-numeric",
-            RS.DateFormats_Numeric,
-            RS.DateFormats_Numeric_Description,
-            "dd",
-            "MM",
-            "yy"
-        );
+        new(RS.DateFormats_Numeric, RS.DateFormats_Numeric_Description, "dd", "MM", "yy");
     public static DatePickerExample Abbreviated =>
         new(
-            "date-abbreviated",
             RS.DateFormats_Abbreviated,
             RS.DateFormats_Abbreviated_Description,
             "%d",
@@ -36,88 +27,48 @@ internal sealed class DatePickerExample(
     public static IReadOnlyList<DatePickerExample> FullDates =>
         [
             Numeric,
-            new(
-                "date-unpadded",
-                RS.DateFormats_Unpadded,
-                RS.DateFormats_Unpadded_Description,
-                "%d",
-                "%M",
-                "%y"
-            ),
+            new(RS.DateFormats_Unpadded, RS.DateFormats_Unpadded_Description, "%d", "%M", "%y"),
             Abbreviated,
-            new(
-                "date-full",
-                RS.DateFormats_Full,
-                RS.DateFormats_Full_Description,
-                "%d",
-                "MMMM",
-                "yyyy"
-            ),
+            new(RS.DateFormats_Full, RS.DateFormats_Full_Description, "%d", "MMMM", "yyyy"),
         ];
 
     public static IReadOnlyList<DatePickerExample> PartialDates =>
         [
+            new(RS.DateFormats_DayMonth, RS.DateFormats_DayMonth_Description, "ddd d", "MMM", null),
             new(
-                "day-month",
-                RS.DateFormats_DayMonth,
-                RS.DateFormats_DayMonth_Description,
-                "ddd d",
-                "MMM",
-                null
-            ),
-            new(
-                "month-year",
                 RS.DateFormats_MonthYear,
                 RS.DateFormats_MonthYear_Description,
                 null,
                 "MMMM",
                 "yyyy"
             ),
-            new(
-                "day-year",
-                RS.DateFormats_DayYear,
-                RS.DateFormats_DayYear_Description,
-                "dd",
-                null,
-                "yyyy"
-            ),
-            new("day", RS.DateFormats_Day, RS.DateFormats_Day_Description, "dddd d", null, null),
-            new(
-                "month",
-                RS.DateFormats_Month,
-                RS.DateFormats_Month_Description,
-                null,
-                "MMMM",
-                null
-            ),
-            new("year", RS.DateFormats_Year, RS.DateFormats_Year_Description, null, null, "yyyy"),
+            new(RS.DateFormats_DayYear, RS.DateFormats_DayYear_Description, "dd", null, "yyyy"),
+            new(RS.DateFormats_Day, RS.DateFormats_Day_Description, "dddd d", null, null),
+            new(RS.DateFormats_Month, RS.DateFormats_Month_Description, null, "MMMM", null),
+            new(RS.DateFormats_Year, RS.DateFormats_Year_Description, null, null, "yyyy"),
         ];
 
-    public string Id { get; } = id;
     public string Title { get; } = title;
     public string Description { get; } = description;
-    public string DayFormat => day ?? "%d";
-    public string MonthFormat => month ?? "MMMM";
-    public string YearFormat => year ?? "yyyy";
-    public bool DayVisible => day is not null;
-    public bool MonthVisible => month is not null;
-    public bool YearVisible => year is not null;
+    public DateParts Parts =>
+        (day is null ? DateParts.None : DateParts.Day)
+        | (month is null ? DateParts.None : DateParts.Month)
+        | (year is null ? DateParts.None : DateParts.Year);
 
-    public string Label
+    public string DisplayFormat => string.Join(month is "MMM" or "MMMM" ? " " : "/", Formats);
+
+    public string Label => string.Join(" · ", Formats.Select(GetFormatLabel));
+
+    private IEnumerable<string> Formats
     {
         get
         {
-            // DatePicker orders its columns by the current culture's short date pattern.
             var pattern = CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern;
             (char Token, string? Format)[] parts = [('d', day), ('M', month), ('y', year)];
-            return string.Join(
-                " · ",
-                parts
-                    .OrderBy(part => pattern.IndexOf(part.Token))
-                    .Select(part => part.Format)
-                    .OfType<string>()
-                    .Select(GetFormatLabel)
-            );
+            return parts
+                .OrderBy(part => pattern.IndexOf(part.Token))
+                .Select(part => part.Format)
+                .OfType<string>();
         }
     }
 

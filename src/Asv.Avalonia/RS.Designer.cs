@@ -165,24 +165,6 @@ namespace Asv.Avalonia {
             }
         }
 
-        public static string DatePicker_Day {
-            get {
-                return ResourceManager.GetString("DatePicker_Day", resourceCulture);
-            }
-        }
-
-        public static string DatePicker_Month {
-            get {
-                return ResourceManager.GetString("DatePicker_Month", resourceCulture);
-            }
-        }
-
-        public static string DatePicker_Year {
-            get {
-                return ResourceManager.GetString("DatePicker_Year", resourceCulture);
-            }
-        }
-
         public static string ChangeLanguageCommand_CommandInfo_Name {
             get {
                 return ResourceManager.GetString("ChangeLanguageCommand_CommandInfo_Name", resourceCulture);

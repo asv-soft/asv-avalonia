@@ -78,15 +78,6 @@
     <data name="DatePicker_Clear" xml:space="preserve">
         <value>Clear</value>
     </data>
-    <data name="DatePicker_Day" xml:space="preserve">
-        <value>day</value>
-    </data>
-    <data name="DatePicker_Month" xml:space="preserve">
-        <value>month</value>
-    </data>
-    <data name="DatePicker_Year" xml:space="preserve">
-        <value>year</value>
-    </data>
     <data name="ChangeLanguageCommand_CommandInfo_Name" xml:space="preserve">
         <value>Change language</value>
     </data>

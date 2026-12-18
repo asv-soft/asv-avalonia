@@ -146,11 +146,20 @@
     <data name="HistoricalControlsPageView_Unit" xml:space="preserve">
         <value>Speed:</value>
     </data>
-    <data name="HistoricalControlsPageView_Date" xml:space="preserve">
-        <value>Date picker</value>
+    <data name="HistoricalControlsPageView_Offset" xml:space="preserve">
+        <value>Date with UTC offset</value>
     </data>
-    <data name="CalendarDatePicker_IsoDatePlaceholder" xml:space="preserve">
-        <value>yyyy-MM-dd</value>
+    <data name="HistoricalControlsPageView_OffsetHint" xml:space="preserve">
+        <value>Change the date and check the time and UTC offset below. Undo restores the entire value.</value>
+    </data>
+    <data name="HistoricalControlsPageView_Year" xml:space="preserve">
+        <value>Year as a number</value>
+    </data>
+    <data name="HistoricalControlsPageView_YearHint" xml:space="preserve">
+        <value>This field stores only the year. Changing it leaves the other dates unchanged.</value>
+    </data>
+    <data name="HistoricalControlsPageView_Date" xml:space="preserve">
+        <value>Date formats</value>
     </data>
     <data name="DateFormats_Short" xml:space="preserve">
         <value>Short date</value>
@@ -165,16 +174,16 @@
         <value>Partial dates</value>
     </data>
     <data name="DateFormats_Hint" xml:space="preserve">
-        <value>Change any date in this group to compare formats. Your regional settings determine the order of the columns.</value>
+        <value>These fields share one date. Change a month or year below and check which parts stay the same.</value>
     </data>
     <data name="DateFormats_CalendarHint" xml:space="preserve">
-        <value>Type a date and press Enter, or pick a day from the calendar. All three fields show the same date.</value>
+        <value>Type in the first field, use the calendar in the second, or try both in the third. All three edit the same date and keep its time.</value>
     </data>
     <data name="DateFormats_Short_Description" xml:space="preserve">
-        <value>Enter a date in your region’s short format and press Enter to update all the calendars.</value>
+        <value>Type a date in your regional format and press Enter to update all three fields.</value>
     </data>
     <data name="DateFormats_Long_Description" xml:space="preserve">
-        <value>Depending on your regional settings, the long date may include the day of the week.</value>
+        <value>Select a day from the calendar to see the long date in your region’s format.</value>
     </data>
     <data name="DateFormats_Custom_Description" xml:space="preserve">
         <value>The custom pattern yyyy-MM-dd shows the year, month and day in that order, as in 2004-04-05.</value>
@@ -258,7 +267,7 @@
         <value>Day only</value>
     </data>
     <data name="DateFormats_Day_Description" xml:space="preserve">
-        <value>Choose a day by its number and full weekday name.</value>
+        <value>The day number appears next to the full weekday name.</value>
     </data>
     <data name="DateFormats_Month" xml:space="preserve">
         <value>Month only</value>
@@ -273,7 +282,7 @@
         <value>Change the four-digit year. Check the full date in the rows above.</value>
     </data>
     <data name="HistoricalControlsPageView_CalendarDate" xml:space="preserve">
-        <value>Date input and calendar</value>
+        <value>Keeping the time</value>
     </data>
     <data name="HistoricalControlsPageView_Time" xml:space="preserve">
         <value>Time:</value>
@@ -808,18 +817,6 @@ Used to confirm saving information.
     </data>
     <data name="PropertyEditorPageViewModel_GeoPoint_Description" xml:space="preserve">
         <value>Geo Point description</value>
-    </data>
-    <data name="PropertyEditorPageViewModel_Date_Header" xml:space="preserve">
-        <value>Date</value>
-    </data>
-    <data name="PropertyEditorPageViewModel_Date_Description" xml:space="preserve">
-        <value>Confirm a date in the picker or clear the field. All three editors update immediately. The calendars use a separate date.</value>
-    </data>
-    <data name="PropertyEditorPageViewModel_CalendarDate_Header" xml:space="preserve">
-        <value>Calendar</value>
-    </data>
-    <data name="PropertyEditorPageViewModel_CalendarDate_Description" xml:space="preserve">
-        <value>Type a date or select one in the calendar. Click the pencil, press Enter, or leave the row to update all three editors. Press Escape to cancel.</value>
     </data>
     <data name="PropertyEditorPageViewModel_Time_Header" xml:space="preserve">
         <value>Time</value>

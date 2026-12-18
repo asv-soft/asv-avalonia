@@ -143,10 +143,6 @@
         <Compile Update="Core\Controls\PropertyEditor\Properties\ToggleButtonGroup\PropertyToggleButtonGroupView.axaml.cs">
           <DependentUpon>PropertyToggleButtonGroupView.axaml</DependentUpon>
         </Compile>
-        <Compile Update="Core\Controls\PropertyEditor\Properties\DatePicker\Simple\PropertyDatePickerView.axaml.cs">
-          <DependentUpon>PropertyDatePickerView.axaml</DependentUpon>
-          <SubType>Code</SubType>
-        </Compile>
     </ItemGroup>
 
     <ItemGroup>
@@ -167,7 +163,6 @@
       <AdditionalFiles Include="Core\Controls\Indicators\BatteryIndicator.axaml" />
       <AdditionalFiles Include="Core\Controls\Indicators\ConnectionQuality.axaml" />
       <AdditionalFiles Include="Core\Controls\Indicators\GpsStatusIndicator.axaml" />
-      <AdditionalFiles Include="Core\Controls\PropertyEditor\Properties\DatePicker\Calendar\PropertyCalendarDatePickerView.axaml" />
       <AdditionalFiles Include="Core\Controls\Slider\CompactSlider.axaml" />
       <AdditionalFiles Include="Core\Controls\ToggleSwitch\StateToggleSwitch.axaml" />
       <AdditionalFiles Include="Core\Controls\InfoBar\InfoBarStyles.axaml" />

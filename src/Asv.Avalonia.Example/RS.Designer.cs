@@ -159,7 +159,7 @@ namespace Asv.Avalonia.Example {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Type a date and press Enter, or pick a day from the calendar. All three fields show the same date..
+        ///     Looks up a localized string similar to Type in the first field, use the calendar in the second, or try both in the third. All three edit the same date and keep its time..
         /// </summary>
         public static string DateFormats_CalendarHint {
             get {
@@ -195,7 +195,7 @@ namespace Asv.Avalonia.Example {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Choose a day by its number and full weekday name..
+        ///     Looks up a localized string similar to The day number appears next to the full weekday name..
         /// </summary>
         public static string DateFormats_Day_Description {
             get {
@@ -258,7 +258,7 @@ namespace Asv.Avalonia.Example {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Change any date in this group to compare formats. Your regional settings determine the order of the columns..
+        ///     Looks up a localized string similar to These fields share one date. Change a month or year below and check which parts stay the same..
         /// </summary>
         public static string DateFormats_Hint {
             get {
@@ -276,7 +276,7 @@ namespace Asv.Avalonia.Example {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Depending on your regional settings, the long date may include the day of the week..
+        ///     Looks up a localized string similar to Select a day from the calendar to see the long date in your region’s format..
         /// </summary>
         public static string DateFormats_Long_Description {
             get {
@@ -456,7 +456,7 @@ namespace Asv.Avalonia.Example {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Enter a date in your region’s short format and press Enter to update all the calendars..
+        ///     Looks up a localized string similar to Type a date in your regional format and press Enter to update all three fields..
         /// </summary>
         public static string DateFormats_Short_Description {
             get {
@@ -1140,16 +1140,7 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to yyyy-MM-dd.
-        /// </summary>
-        public static string CalendarDatePicker_IsoDatePlaceholder {
-            get {
-                return ResourceManager.GetString("CalendarDatePicker_IsoDatePlaceholder", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to Date input and calendar.
+        ///     Looks up a localized string similar to Keeping the time.
         /// </summary>
         public static string HistoricalControlsPageView_CalendarDate {
             get {
@@ -1158,7 +1149,43 @@ namespace Asv.Avalonia.Example {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Date picker.
+        ///     Looks up a localized string similar to Date with UTC offset.
+        /// </summary>
+        public static string HistoricalControlsPageView_Offset {
+            get {
+                return ResourceManager.GetString("HistoricalControlsPageView_Offset", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Change the date and check the time and UTC offset below. Undo restores the entire value..
+        /// </summary>
+        public static string HistoricalControlsPageView_OffsetHint {
+            get {
+                return ResourceManager.GetString("HistoricalControlsPageView_OffsetHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Year as a number.
+        /// </summary>
+        public static string HistoricalControlsPageView_Year {
+            get {
+                return ResourceManager.GetString("HistoricalControlsPageView_Year", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to This field stores only the year. Changing it leaves the other dates unchanged..
+        /// </summary>
+        public static string HistoricalControlsPageView_YearHint {
+            get {
+                return ResourceManager.GetString("HistoricalControlsPageView_YearHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Date formats.
         /// </summary>
         public static string HistoricalControlsPageView_Date {
             get {
@@ -2067,42 +2094,6 @@ namespace Asv.Avalonia.Example {
             }
         }
         
-        /// <summary>
-        ///     Looks up a localized string similar to Type a date or select one in any calendar to update this value in all three editors..
-        /// </summary>
-        public static string PropertyEditorPageViewModel_CalendarDate_Description {
-            get {
-                return ResourceManager.GetString("PropertyEditorPageViewModel_CalendarDate_Description", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to Calendar.
-        /// </summary>
-        public static string PropertyEditorPageViewModel_CalendarDate_Header {
-            get {
-                return ResourceManager.GetString("PropertyEditorPageViewModel_CalendarDate_Header", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to The date pickers in all three editors share this value. The calendars use a separate date..
-        /// </summary>
-        public static string PropertyEditorPageViewModel_Date_Description {
-            get {
-                return ResourceManager.GetString("PropertyEditorPageViewModel_Date_Description", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///     Looks up a localized string similar to Date.
-        /// </summary>
-        public static string PropertyEditorPageViewModel_Date_Header {
-            get {
-                return ResourceManager.GetString("PropertyEditorPageViewModel_Date_Header", resourceCulture);
-            }
-        }
-
         /// <summary>
         ///     Looks up a localized string similar to Survey mission.
         /// </summary>

@@ -72,15 +72,6 @@
     <data name="DatePicker_Clear" xml:space="preserve">
         <value>Очистить</value>
     </data>
-    <data name="DatePicker_Day" xml:space="preserve">
-        <value>день</value>
-    </data>
-    <data name="DatePicker_Month" xml:space="preserve">
-        <value>месяц</value>
-    </data>
-    <data name="DatePicker_Year" xml:space="preserve">
-        <value>год</value>
-    </data>
     <data name="ChangeLanguageCommand_CommandInfo_Name" xml:space="preserve">
         <value>Сменить язык</value>
     </data>

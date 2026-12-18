@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Asv.Avalonia.Test;
 
-public sealed class HistoricalCalendarDatePickerPropertyTest
+public sealed class HistoricalDateTimePropertyTest
 {
     private static readonly DateTime LeapDay = new(2024, 2, 29);
 
@@ -15,7 +15,7 @@ public sealed class HistoricalCalendarDatePickerPropertyTest
     {
         // Arrange
         using var model = new ReactiveProperty<DateTime?>(LeapDay);
-        using var property = new HistoricalCalendarDatePickerProperty("date", model);
+        using var property = HistoricalDatePickerProperty.Create("date", model);
         var picker = new DatePickerForDateTime();
         using var binding = property.ViewValue.Subscribe(value => picker.Value = value);
         var publications = 0;
@@ -34,7 +34,7 @@ public sealed class HistoricalCalendarDatePickerPropertyTest
     {
         // Arrange
         using var model = new ReactiveProperty<DateTime?>();
-        using var property = new HistoricalCalendarDatePickerProperty("date", model);
+        using var property = HistoricalDatePickerProperty.Create("date", model);
         var publications = 0;
         using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
         var changes = new List<bool>();
@@ -57,7 +57,7 @@ public sealed class HistoricalCalendarDatePickerPropertyTest
     {
         // Arrange
         using var model = new ReactiveProperty<DateTime?>();
-        using var property = new HistoricalCalendarDatePickerProperty("date", model);
+        using var property = HistoricalDatePickerProperty.Create("date", model);
         var publications = 0;
         using var subscription = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
 
@@ -78,7 +78,7 @@ public sealed class HistoricalCalendarDatePickerPropertyTest
         // Arrange
         var initialDate = DateTime.SpecifyKind(LeapDay, kind);
         using var model = new ReactiveProperty<DateTime?>(initialDate);
-        using var property = new HistoricalCalendarDatePickerProperty("date", model);
+        using var property = HistoricalDatePickerProperty.Create("date", model);
         using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
         var publications = 0;
         using var subscription = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
@@ -100,7 +100,7 @@ public sealed class HistoricalCalendarDatePickerPropertyTest
     {
         // Arrange
         using var model = new ReactiveProperty<DateTime?>(LeapDay);
-        using var property = new HistoricalCalendarDatePickerProperty("date", model);
+        using var property = HistoricalDatePickerProperty.Create("date", model);
         using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
         var publications = 0;
         using var subscription = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);

@@ -5,19 +5,16 @@ using R3;
 
 namespace Asv.Avalonia;
 
-/// <summary>
-/// Native pickers supply a calendar day. Typed pickers have already resolved the
-/// complete value, including any time inherited from their default value.
-/// </summary>
+/// <summary>Records complete values after the picker has resolved all hidden components.</summary>
 internal static class DatePickerPropertyCore
 {
-    public static DatePickerPropertyCore<DateOnly> CreateTyped(
+    public static DatePickerPropertyCore<DateOnly> Create(
         ReactiveProperty<DateOnly?> model,
         IUndoController? undo,
         string changeId
     ) => CreateDirect(model, undo, changeId);
 
-    public static DatePickerPropertyCore<int> CreateTyped(
+    public static DatePickerPropertyCore<int> Create(
         ReactiveProperty<int?> model,
         IUndoController? undo,
         string changeId
@@ -27,58 +24,22 @@ internal static class DatePickerPropertyCore
         ReactiveProperty<DateTimeOffset?> model,
         IUndoController? undo,
         string changeId
-    ) =>
-        CreateTyped(
-            model,
-            undo,
-            changeId,
-            static (current, selected) =>
-                current is { } date && selected is { } day
-                    ? DatePickerValidator.CreateDateTimeOffset(
-                        DateOnly.FromDateTime(day.Date),
-                        date
-                    ) ?? date
-                    : selected
-        );
-
-    public static DatePickerPropertyCore<DateTime> Create(
-        ReactiveProperty<DateTime?> model,
-        IUndoController? undo,
-        string changeId
-    ) =>
-        CreateTyped(
-            model,
-            undo,
-            changeId,
-            static (current, selected) =>
-                current is { } date && selected is { } day
-                    ? DateTime.SpecifyKind(day.Date, date.Kind).Add(date.TimeOfDay)
-                    : selected
-        );
-
-    public static DatePickerPropertyCore<DateTimeOffset> CreateTyped(
-        ReactiveProperty<DateTimeOffset?> model,
-        IUndoController? undo,
-        string changeId,
-        Func<DateTimeOffset?, DateTimeOffset?, DateTimeOffset?>? changeDay = null
-    ) => CreateDirect(model, undo, changeId, DatePickerComparers.DateTimeOffset, changeDay);
+    ) => CreateDirect(model, undo, changeId, DatePickerComparers.DateTimeOffset);
 
     /// <summary>
     /// Stores ticks and kind separately so MessagePack's UTC conversion cannot
     /// change the calendar day.
     /// </summary>
-    public static DatePickerPropertyCore<DateTime> CreateTyped(
+    public static DatePickerPropertyCore<DateTime> Create(
         ReactiveProperty<DateTime?> model,
         IUndoController? undo,
-        string changeId,
-        Func<DateTime?, DateTime?, DateTime?>? changeDay = null
+        string changeId
     ) =>
         DatePickerPropertyCore<DateTime>.Create<(long Ticks, DateTimeKind Kind)>(
             model,
             undo,
             changeId,
             DatePickerComparers.DateTime,
-            changeDay,
             static value => (value.Ticks, value.Kind),
             static value => new DateTime(value.Ticks, value.Kind)
         );
@@ -87,8 +48,7 @@ internal static class DatePickerPropertyCore
         ReactiveProperty<T?> model,
         IUndoController? undo,
         string changeId,
-        IEqualityComparer<T?>? comparer = null,
-        Func<T?, T?, T?>? changeDay = null
+        IEqualityComparer<T?>? comparer = null
     )
         where T : struct =>
         DatePickerPropertyCore<T>.Create<T>(
@@ -96,7 +56,6 @@ internal static class DatePickerPropertyCore
             undo,
             changeId,
             comparer ?? EqualityComparer<T?>.Default,
-            changeDay,
             static value => value,
             static value => value
         );
@@ -107,22 +66,16 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
 {
     private readonly ConcurrentQueue<Action> _pending = new();
     private readonly IEqualityComparer<T?> _comparer;
-    private readonly Func<T?, T?, T?>? _changeDay;
     private IDisposable? _undo;
     private Action<T?, T?>? _publish;
     private bool _updatingView;
 
-    private DatePickerPropertyCore(
-        ReactiveProperty<T?> model,
-        IEqualityComparer<T?> comparer,
-        Func<T?, T?, T?>? changeDay
-    )
+    private DatePickerPropertyCore(ReactiveProperty<T?> model, IEqualityComparer<T?> comparer)
     {
         ArgumentNullException.ThrowIfNull(model);
         Model = model;
         Value = new BindableReactiveProperty<T?>(null, comparer);
         _comparer = comparer;
-        _changeDay = changeDay;
     }
 
     /// <summary>
@@ -134,13 +87,12 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
         IUndoController? undo,
         string changeId,
         IEqualityComparer<T?> comparer,
-        Func<T?, T?, T?>? changeDay,
         Func<T, TStored> save,
         Func<TStored, T> load
     )
         where TStored : struct
     {
-        var core = new DatePickerPropertyCore<T>(model, comparer, changeDay);
+        var core = new DatePickerPropertyCore<T>(model, comparer);
         if (undo is not null)
         {
             var sink = undo.RegisterValue<TStored?>(changeId, Restore, Restore);
@@ -189,8 +141,10 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
         }
     }
 
-    private void ApplyPending()
+    /// <summary>Drains this property's queued updates on the UI thread before an edit reads hidden components.</summary>
+    public void ApplyPending()
     {
+        Dispatcher.UIThread.VerifyAccess();
         while (!Value.IsDisposed && _pending.TryDequeue(out var update))
         {
             update();
@@ -222,10 +176,6 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
             return;
         }
 
-        if (_changeDay is not null)
-        {
-            date = _changeDay(previous, date);
-        }
         if (_comparer.Equals(previous, date))
         {
             UpdateView(previous);

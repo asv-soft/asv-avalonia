@@ -14,11 +14,33 @@ public sealed class HistoricalDatePickerPropertyTest
     );
 
     [AvaloniaFact]
+    public async Task ViewValue_WithCompleteTimestamp_RestoresExactOffsetAndTime()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>(LeapDay);
+        using var property = HistoricalDatePickerProperty.Create("date", model);
+        using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
+        var edited = LeapDay.ToUniversalTime().AddTicks(1);
+
+        // Act
+        property.ViewValue.Value = edited;
+        var committed = model.Value;
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+        var restored = property.ViewValue.Value;
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(edited, committed, DatePickerComparers.DateTimeOffset);
+        Assert.Equal(LeapDay, restored, DatePickerComparers.DateTimeOffset);
+        Assert.Equal(edited, model.Value, DatePickerComparers.DateTimeOffset);
+    }
+
+    [AvaloniaFact]
     public void Model_WithExternalChange_UpdatesViewWithoutPublishing()
     {
         // Arrange
         using var model = new ReactiveProperty<DateTimeOffset?>();
-        using var property = new HistoricalDatePickerProperty("date", model);
+        using var property = HistoricalDatePickerProperty.Create("date", model);
         var publications = 0;
         using var subscription = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
 
@@ -35,7 +57,7 @@ public sealed class HistoricalDatePickerPropertyTest
     {
         // Arrange
         using var model = new ReactiveProperty<DateTimeOffset?>();
-        using var property = new HistoricalDatePickerProperty("date", model);
+        using var property = HistoricalDatePickerProperty.Create("date", model);
         var publications = 0;
         using var subscription = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
 
@@ -52,7 +74,7 @@ public sealed class HistoricalDatePickerPropertyTest
     {
         // Arrange
         using var model = new ReactiveProperty<DateTimeOffset?>();
-        using var property = new HistoricalDatePickerProperty("date", model);
+        using var property = HistoricalDatePickerProperty.Create("date", model);
         var publications = 0;
         using var subscription = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
         property.ViewValue.Value = LeapDay;
@@ -70,7 +92,7 @@ public sealed class HistoricalDatePickerPropertyTest
     {
         // Arrange
         using var model = new ReactiveProperty<DateTimeOffset?>();
-        using var property = new HistoricalDatePickerProperty("date", model);
+        using var property = HistoricalDatePickerProperty.Create("date", model);
         using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
         var publications = 0;
         using var subscription = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
@@ -93,7 +115,7 @@ public sealed class HistoricalDatePickerPropertyTest
     {
         // Arrange
         using var model = new ReactiveProperty<DateTimeOffset?>();
-        using var property = new HistoricalDatePickerProperty("date", model);
+        using var property = HistoricalDatePickerProperty.Create("date", model);
         using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
         var publications = 0;
         using var subscription = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
@@ -115,7 +137,7 @@ public sealed class HistoricalDatePickerPropertyTest
     {
         // Arrange
         using var model = new ReactiveProperty<DateTimeOffset?>();
-        using var property = new HistoricalDatePickerProperty("date", model);
+        using var property = HistoricalDatePickerProperty.Create("date", model);
         var changes = new List<bool>();
         using var subscription = property
             .ViewValue.Skip(1)
