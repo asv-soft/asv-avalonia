@@ -280,5 +280,150 @@ public sealed class DatePickerPropertyCoreTest
         Assert.Equal(initial, core.Value.Value);
     }
 
+    [AvaloniaFact]
+    public async Task Undo_AfterModelAlreadyRestoredDate_SkipsDuplicateNotification()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateTimeOffset?>(Date);
+        using var owner = new UndoOwner();
+        using var core = DatePickerPropertyCore.Create(model, owner.Undo, "date");
+        using var history = new UndoHistory<IViewModel>(owner, new InMemoryUndoHistoryStore());
+        core.Edit(null);
+        model.Value = Date;
+        var changes = new List<DateTimeOffset?>();
+        using var subscription = model.Skip(1).Subscribe(changes.Add);
+
+        // Act
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Empty(changes);
+    }
+
+    [AvaloniaFact]
+    public async Task Edit_WithSameInstantAtAnotherOffset_RoundTripsBothExactValuesOnce()
+    {
+        // Arrange
+        var initial = new DateTimeOffset(2024, 3, 1, 0, 15, 0, TimeSpan.FromHours(14)).AddTicks(1);
+        var edited = initial.ToUniversalTime();
+        using var model = new ReactiveProperty<DateTimeOffset?>(initial);
+        using var owner = new UndoOwner();
+        using var core = DatePickerPropertyCore.CreateTyped(model, owner.Undo, "date");
+        using var history = new UndoHistory<IViewModel>(owner, new InMemoryUndoHistoryStore());
+        var publications = 0;
+        using var events = owner.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+        var changes = new List<DateTimeOffset?>();
+        using var subscription = model.Skip(1).Subscribe(changes.Add);
+
+        // Act
+        core.Edit(edited);
+        core.Edit(edited);
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(1, publications);
+        Assert.Equal([edited, initial, edited], changes, DatePickerComparers.DateTimeOffset);
+        Assert.Equal(edited, model.Value, DatePickerComparers.DateTimeOffset);
+    }
+
+    [AvaloniaFact]
+    public async Task Edit_WithOnlyKindChanged_RestoresExactTicksAndKind()
+    {
+        // Arrange
+        var initial = new DateTime(2024, 2, 29, 15, 30, 0, DateTimeKind.Local).AddTicks(1);
+        var edited = DateTime.SpecifyKind(initial, DateTimeKind.Utc);
+        using var model = new ReactiveProperty<DateTime?>(initial);
+        using var owner = new UndoOwner();
+        using var core = DatePickerPropertyCore.CreateTyped(model, owner.Undo, "date");
+        using var history = new UndoHistory<IViewModel>(owner, new InMemoryUndoHistoryStore());
+        var changes = new List<DateTime?>();
+        using var subscription = model.Skip(1).Subscribe(changes.Add);
+
+        // Act
+        core.Edit(edited);
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal([edited, initial, edited], changes, DatePickerComparers.DateTime);
+        Assert.Equal(edited, model.Value, DatePickerComparers.DateTime);
+    }
+
+    [AvaloniaFact]
+    public async Task Edit_WhenClearingDateOnly_RoundTripsLeapDayAndNull()
+    {
+        // Arrange
+        var initial = new DateOnly(2024, 2, 29);
+        using var model = new ReactiveProperty<DateOnly?>(initial);
+        using var owner = new UndoOwner();
+        using var core = DatePickerPropertyCore.CreateTyped(model, owner.Undo, "date");
+        using var history = new UndoHistory<IViewModel>(owner, new InMemoryUndoHistoryStore());
+        using var changes = model.Subscribe(core.UpdateView);
+        using var edits = core.Value.Skip(1).Subscribe(core.Edit);
+        var publications = 0;
+        using var events = owner.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+
+        // Act
+        core.Value.Value = null;
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+        var restored = core.Value.Value;
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(initial, restored);
+        Assert.Null(core.Value.Value);
+        Assert.Null(model.Value);
+        Assert.Equal(1, publications);
+    }
+
+    [AvaloniaFact]
+    public async Task Dispatch_WithQueuedYearUpdate_UndoesToLatestModelYear()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(2024);
+        using var owner = new UndoOwner();
+        using var core = DatePickerPropertyCore.CreateTyped(model, owner.Undo, "year");
+        using var history = new UndoHistory<IViewModel>(owner, new InMemoryUndoHistoryStore());
+        using var changes = model.Subscribe(year => core.Dispatch(() => core.UpdateView(year)));
+        using var edits = core.Value.Skip(1).Subscribe(core.Edit);
+        var publications = 0;
+        using var events = owner.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+        var worker = new Thread(() => model.Value = 2025);
+        worker.Start();
+        worker.Join();
+
+        // Act
+        core.Dispatch(() => core.Edit(core.Value.Value + 1));
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+        var restored = core.Value.Value;
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+        Dispatcher.UIThread.RunJobs();
+
+        // Assert
+        Assert.Equal(2025, restored);
+        Assert.Equal(2026, core.Value.Value);
+        Assert.Equal(2026, model.Value);
+        Assert.Equal(1, publications);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(14, 0)]
+    [InlineData(-14, 23)]
+    public void Edit_WithCompleteBoundaryValue_SkipsNativeTimeMerge(int offset, int hour)
+    {
+        // Arrange
+        var initial = new DateTimeOffset(2024, 3, 1, hour, 0, 0, TimeSpan.FromHours(offset));
+        var edited = offset > 0 ? DateTimeOffset.MinValue : DateTimeOffset.MaxValue;
+        using var model = new ReactiveProperty<DateTimeOffset?>(initial);
+        using var core = DatePickerPropertyCore.CreateTyped(model, null, "date");
+
+        // Act
+        core.Edit(edited);
+
+        // Assert
+        Assert.Equal(edited, model.Value, DatePickerComparers.DateTimeOffset);
+    }
+
     private sealed class UndoOwner() : ViewModel("owner");
 }
