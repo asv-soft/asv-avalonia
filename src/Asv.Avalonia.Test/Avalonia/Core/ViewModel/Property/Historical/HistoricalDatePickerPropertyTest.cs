@@ -36,6 +36,25 @@ public sealed class HistoricalDatePickerPropertyTest
     }
 
     [AvaloniaFact]
+    public void Model_WithNestedNormalization_DisplaysAcceptedYearWithoutHistory()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(2026);
+        using var limit = model.Where(year => year > 2030).Subscribe(_ => model.Value = 2030);
+        using var property = HistoricalDatePickerProperty.Create("year", model);
+        var publications = 0;
+        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+
+        // Act
+        model.Value = 2031;
+
+        // Assert
+        Assert.Equal(2030, model.Value);
+        Assert.Equal(2030, property.ViewValue.Value);
+        Assert.Equal(0, publications);
+    }
+
+    [AvaloniaFact]
     public void Model_WithExternalChange_UpdatesViewWithoutPublishing()
     {
         // Arrange

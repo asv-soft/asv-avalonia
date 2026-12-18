@@ -101,6 +101,10 @@ public static class HistoricalDatePicker
         picker.SetValue(SubscriptionProperty, subscription);
     }
 
+    /// <summary>
+    /// Read each source at delivery time. A nested notification can replace the
+    /// proposed value before the original notification reaches this binding.
+    /// </summary>
     private static IDisposable BindValue<T>(
         DatePickerBase picker,
         AvaloniaProperty<T?> target,
@@ -109,11 +113,11 @@ public static class HistoricalDatePicker
         where T : struct
     {
         var binding = Disposable.Combine(
-            property.ViewValue.Subscribe(value => picker.SetValue(target, value)),
+            property.ViewValue.Subscribe(_ => picker.SetValue(target, property.ViewValue.Value)),
             picker
                 .GetPropertyChangedObservable(target)
                 .ToObservable()
-                .Subscribe(change => property.ViewValue.Value = change.GetNewValue<T?>())
+                .Subscribe(_ => property.ViewValue.Value = (T?)picker.GetValue(target))
         );
         if (picker is not CalendarPickerBase calendar)
         {

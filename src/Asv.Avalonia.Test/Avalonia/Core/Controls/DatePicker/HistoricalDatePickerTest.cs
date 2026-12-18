@@ -12,6 +12,51 @@ namespace Asv.Avalonia.Test;
 
 public sealed class HistoricalDatePickerTest
 {
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Enter_WhenModelLimitsYear_RecordsAcceptedYearOnce(bool normalizeFirst)
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(2026);
+        var attempts = 0;
+        using var before = normalizeFirst ? LimitYear() : null;
+        using var property = HistoricalDatePickerProperty.Create("year", model);
+        using var after = normalizeFirst ? null : LimitYear();
+        using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
+        var picker = new DatePartPicker { Part = DatePart.Year };
+        HistoricalDatePicker.SetProperty(picker, property);
+        using var scene = new DatePickerTestScene(picker);
+        var publications = 0;
+        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+
+        // Act
+        scene.Enter("2031");
+        var edited = (model.Value, property.ViewValue.Value, picker.Value, scene.Input.Text);
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+        var restored = picker.Value;
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(1, attempts);
+        Assert.Equal((2030, 2030, 2030, "2030"), edited);
+        Assert.Equal(2026, restored);
+        Assert.Equal(2030, model.Value);
+        Assert.Equal(2030, picker.Value);
+        Assert.Equal(1, publications);
+
+        IDisposable LimitYear() =>
+            model
+                .Where(year => year > 2030)
+                .Subscribe(_ =>
+                {
+                    if (++attempts <= 8)
+                    {
+                        model.Value = 2030;
+                    }
+                });
+    }
+
     [AvaloniaFact]
     public async Task LostFocus_WithPendingModelUpdate_AppliesYearToLatestTimestampAndHistory()
     {

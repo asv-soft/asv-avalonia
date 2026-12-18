@@ -67,6 +67,10 @@ public sealed class HistoricalDatePickerProperty<T>
         return ValueTask.CompletedTask;
     }
 
-    protected override void OnChangeByModel(T? modelValue) =>
-        _core.Dispatch(() => _core.UpdateView(modelValue));
+    /// <summary>Capture the value accepted by earlier subscribers before dispatching to the UI.</summary>
+    protected override void OnChangeByModel(T? modelValue)
+    {
+        var current = ModelValue.Value;
+        _core.Dispatch(() => _core.UpdateView(current));
+    }
 }
