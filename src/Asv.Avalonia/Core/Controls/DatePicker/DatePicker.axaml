@@ -30,6 +30,15 @@
                 Value="2026-04-14T00:15:00+05:45"
                 DisplayFormat="yyyy-MM-dd"
             />
+            <controls:DatePartPicker Part="Day" Value="31" InputMode="TextOnly" />
+            <controls:DatePartPicker Part="Month" Value="4" />
+            <controls:DatePartPicker
+                Part="Year"
+                Value="2026"
+                Minimum="1990"
+                Maximum="2035"
+                InputMode="PickerOnly"
+            />
         </StackPanel>
     </Design.PreviewWith>
 
@@ -62,10 +71,7 @@
             <Style Selector="^[InputMode=TextOnly]">
                 <Setter Property="Template">
                     <ControlTemplate>
-                        <TextBox
-                            x:Name="PART_TextBox"
-                            PlaceholderText="{x:Static controls:RS.DatePicker_Placeholder}"
-                        >
+                        <TextBox x:Name="PART_TextBox">
                             <TextBox.InnerRightContent>
                                 <Panel IsVisible="{Binding $parent[controls:DatePickerBase].IsClearable}">
                                     <Button
@@ -81,10 +87,6 @@
             </Style>
             <Style Selector="^[InputMode=PickerOnly] /template/ TextBox#PART_TextBox">
                 <Setter Property="IsReadOnly" Value="True" />
-                <Setter
-                    Property="PlaceholderText"
-                    Value="{x:Static controls:RS.DatePicker_SelectDate}"
-                />
             </Style>
         </ControlTheme>
         <ControlTheme
@@ -92,6 +94,19 @@
             TargetType="controls:CalendarPickerBase"
             BasedOn="{StaticResource {x:Type controls:DatePickerBase}}"
         >
+            <Style Selector="^ /template/ TextBox#PART_TextBox">
+                <Setter
+                    Property="PlaceholderText"
+                    Value="{x:Static controls:RS.DatePicker_Placeholder}"
+                />
+            </Style>
+
+            <Style Selector="^[InputMode=PickerOnly] /template/ TextBox#PART_TextBox">
+                <Setter
+                    Property="PlaceholderText"
+                    Value="{x:Static controls:RS.DatePicker_SelectDate}"
+                />
+            </Style>
             <Setter Property="Template">
                 <ControlTemplate>
                     <Panel>
@@ -146,12 +161,6 @@
                     </Panel>
                 </ControlTemplate>
             </Setter>
-            <Style Selector="^[InputMode=TextAndPicker] /template/ TextBox#PART_TextBox">
-                <Setter
-                    Property="PlaceholderText"
-                    Value="{x:Static controls:RS.DatePicker_Placeholder}"
-                />
-            </Style>
         </ControlTheme>
         <ControlTheme
             x:Key="{x:Type controls:DatePickerForDateOnly}"
@@ -198,6 +207,153 @@
                 <Setter
                     Property="DefaultDate"
                     Value="{Binding $parent[controls:DatePickerForDateTimeOffset].DefaultValue, Mode=OneWay, Converter={x:Static controls:CalendarDateConverters.FromDateTimeOffset}}"
+                />
+            </Style>
+        </ControlTheme>
+        <ControlTheme
+            x:Key="{x:Type controls:DatePartPicker}"
+            TargetType="controls:DatePartPicker"
+            BasedOn="{StaticResource {x:Type controls:DatePickerBase}}"
+        >
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <TextBox x:Name="PART_TextBox">
+                            <TextBox.InnerRightContent>
+                                <StackPanel Orientation="Horizontal">
+                                    <Panel IsVisible="{Binding $parent[controls:DatePickerBase].IsClearable}">
+                                        <Button
+                                            x:Name="PART_ClearButton"
+                                            Theme="{StaticResource DatePickerClearButton}"
+                                            IsVisible="{Binding #PART_TextBox.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                        />
+                                    </Panel>
+                                    <Button
+                                        x:Name="PART_OpenButton"
+                                        Height="26"
+                                        Padding="4"
+                                        Focusable="False"
+                                        Theme="{StaticResource TransparentButton}"
+                                        ToolTip.Tip="{Binding #PART_TextBox.PlaceholderText}"
+                                        AutomationProperties.Name="{Binding #PART_TextBox.PlaceholderText}"
+                                    >
+                                        <icons:MaterialIcon
+                                            Kind="ChevronDown"
+                                            Width="18"
+                                            Height="18"
+                                        />
+                                    </Button>
+                                </StackPanel>
+                            </TextBox.InnerRightContent>
+                        </TextBox>
+                        <Popup
+                            x:Name="PART_Popup"
+                            PlacementTarget="{Binding #PART_TextBox}"
+                            Placement="BottomEdgeAlignedLeft"
+                            VerticalOffset="4"
+                            IsLightDismissEnabled="True"
+                        >
+                            <Border
+                                x:Name="PART_GridPanel"
+                                Background="{DynamicResource SystemRegionBrush}"
+                                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                Padding="8"
+                                Focusable="True"
+                                IsTabStop="False"
+                            >
+                                <StackPanel MinWidth="252" Spacing="4">
+                                    <StackPanel.Styles>
+                                        <Style Selector="Button">
+                                            <Setter
+                                                Property="Theme"
+                                                Value="{StaticResource TransparentButton}"
+                                            />
+                                            <Setter
+                                                Property="HorizontalAlignment"
+                                                Value="Stretch"
+                                            />
+                                            <Setter
+                                                Property="HorizontalContentAlignment"
+                                                Value="Center"
+                                            />
+                                            <Setter
+                                                Property="VerticalContentAlignment"
+                                                Value="Center"
+                                            />
+                                            <Setter Property="Height" Value="32" />
+                                            <Setter Property="Padding" Value="4,0" />
+                                            <Setter Property="CornerRadius" Value="16" />
+                                        </Style>
+                                        <Style Selector="Button.selected">
+                                            <Setter
+                                                Property="Background"
+                                                Value="{DynamicResource AccentButtonBackground}"
+                                            />
+                                            <Setter
+                                                Property="Foreground"
+                                                Value="{DynamicResource AccentButtonForeground}"
+                                            />
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                        </Style>
+                                    </StackPanel.Styles>
+                                    <Grid ColumnDefinitions="*,Auto,Auto">
+                                        <TextBlock
+                                            x:Name="PART_Heading"
+                                            VerticalAlignment="Center"
+                                            Margin="6,0"
+                                            FontSize="16"
+                                            FontWeight="SemiBold"
+                                        />
+                                        <Button
+                                            x:Name="PART_PreviousButton"
+                                            Grid.Column="1"
+                                            ToolTip.Tip="{x:Static controls:RS.DatePicker_PreviousDecade}"
+                                            AutomationProperties.Name="{x:Static controls:RS.DatePicker_PreviousDecade}"
+                                        >
+                                            <icons:MaterialIcon
+                                                Kind="ChevronLeft"
+                                                Width="16"
+                                                Height="16"
+                                            />
+                                        </Button>
+                                        <Button
+                                            x:Name="PART_NextButton"
+                                            Grid.Column="2"
+                                            ToolTip.Tip="{x:Static controls:RS.DatePicker_NextDecade}"
+                                            AutomationProperties.Name="{x:Static controls:RS.DatePicker_NextDecade}"
+                                        >
+                                            <icons:MaterialIcon
+                                                Kind="ChevronRight"
+                                                Width="16"
+                                                Height="16"
+                                            />
+                                        </Button>
+                                    </Grid>
+                                    <UniformGrid x:Name="PART_Values" />
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^[Part=Day] /template/ TextBox#PART_TextBox">
+                <Setter
+                    Property="PlaceholderText"
+                    Value="{x:Static controls:RS.DatePicker_ChooseDay}"
+                />
+            </Style>
+            <Style Selector="^[Part=Month] /template/ TextBox#PART_TextBox">
+                <Setter
+                    Property="PlaceholderText"
+                    Value="{x:Static controls:RS.DatePicker_ChooseMonth}"
+                />
+            </Style>
+            <Style Selector="^[Part=Year] /template/ TextBox#PART_TextBox">
+                <Setter
+                    Property="PlaceholderText"
+                    Value="{x:Static controls:RS.DatePicker_ChooseYear}"
                 />
             </Style>
         </ControlTheme>

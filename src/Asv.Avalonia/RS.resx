@@ -51,6 +51,15 @@
     <data name="DatePicker_NextDecade" xml:space="preserve">
         <value>Next decade</value>
     </data>
+    <data name="DatePicker_ChooseDay" xml:space="preserve">
+        <value>Choose a day</value>
+    </data>
+    <data name="DatePicker_InvalidPart" xml:space="preserve">
+        <value>Enter a value from {0} to {1}.</value>
+    </data>
+    <data name="DatePicker_NoValues" xml:space="preserve">
+        <value>No values available</value>
+    </data>
     <data name="DatePicker_ChooseMonth" xml:space="preserve">
         <value>Choose a month</value>
     </data>

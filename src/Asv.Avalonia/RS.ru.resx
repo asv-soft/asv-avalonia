@@ -45,6 +45,15 @@
     <data name="DatePicker_NextDecade" xml:space="preserve">
         <value>Следующее десятилетие</value>
     </data>
+    <data name="DatePicker_ChooseDay" xml:space="preserve">
+        <value>Выбрать день</value>
+    </data>
+    <data name="DatePicker_InvalidPart" xml:space="preserve">
+        <value>Введите значение от {0} до {1}.</value>
+    </data>
+    <data name="DatePicker_NoValues" xml:space="preserve">
+        <value>Нет доступных значений</value>
+    </data>
     <data name="DatePicker_ChooseMonth" xml:space="preserve">
         <value>Выбрать месяц</value>
     </data>

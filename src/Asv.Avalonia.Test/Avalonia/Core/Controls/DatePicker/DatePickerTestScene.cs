@@ -5,7 +5,7 @@ using Avalonia.Input;
 
 namespace Asv.Avalonia.Test;
 
-internal sealed class DatePickerTestScene(CalendarPickerBase picker)
+internal sealed class DatePickerTestScene(DatePickerBase picker)
     : UiTestScene(content: picker, themes: [AvaloniaTheme])
 {
     public TextBox Input => picker.GetTemplateDescendants().OfType<TextBox>().Single();

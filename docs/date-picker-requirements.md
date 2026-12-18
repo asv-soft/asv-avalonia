@@ -80,11 +80,35 @@ a choice on the finest grid. Today and Clear also commit and close the popup.
 Escape or an outside click discards navigation and keeps the value as it was
 when the calendar opened. Escape and confirmation return focus to the field.
 
-`DatePartPicker` reads and writes an `int?` directly. Its opener uses a
-downward chevron. Depending on `Part`, its popup offers days 1–31,
-localized months 1–12 or a grid of years. Apply
-the same `Minimum` and `Maximum` to typing and grid selection. Verify that
-day 31 remains available in February and selecting April stores `4`.
+## Standalone numeric components
+
+`DatePartPicker.Value` binds directly to an `int?` in both directions.
+`Part` accepts a single `DatePart` and defaults to `Day`. The chevron opens
+the corresponding grid without constructing a calendar date.
+
+| Part | Inclusive range | Default field format | Grid |
+| --- | --- | --- | --- |
+| `Day` | 1–31 | Unpadded number | All 31 days, even in February |
+| `Month` | 1–12 | Full month name (`MMMM`) | Localized abbreviations |
+| `Year` | 1–9999 | Four digits (`yyyy`) | One decade at a time |
+
+`Minimum` and `Maximum` are optional inclusive limits. They can narrow the
+natural range for both input and selection. Changing the part or limits
+preserves the model. When the ranges do not overlap, the grid shows an
+empty state and nonempty input fails validation.
+
+Use `dd` or `MM` for a two-digit day or month and `MMM` for an abbreviated
+month name. Month input accepts a number, a full name or an abbreviation
+in the configured culture. For example, selecting April writes `4`.
+Arrow keys and decade buttons only navigate. An external value change
+closes the grid and discards unconfirmed navigation.
+
+```xml
+<asv:DatePartPicker Part="Day" Value="{Binding BillingDay}" InputMode="TextOnly" />
+<asv:DatePartPicker Part="Month" Value="{Binding Month}" EditFormat="MM" />
+<asv:DatePartPicker Part="Year" Value="{Binding ManufactureYear}"
+                    Minimum="1990" Maximum="2035" InputMode="PickerOnly" />
+```
 
 ## Manual input without a calendar
 
