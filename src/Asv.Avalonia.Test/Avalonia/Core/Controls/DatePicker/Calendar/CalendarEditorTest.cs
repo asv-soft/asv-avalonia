@@ -17,6 +17,311 @@ public sealed class CalendarEditorTest
     private static readonly DateOnly LeapDay = new(2024, 2, 29);
 
     [AvaloniaFact]
+    public void Navigate_WithAllParts_WritesToBindingOnlyWhenDayIsChosen()
+    {
+        // Arrange
+        using var model = new BindableReactiveProperty<DateOnly?>(LeapDay);
+        var editor = new CalendarEditor
+        {
+            Culture = CultureInfo.InvariantCulture,
+            DataContext = model,
+        };
+        editor.Bind(CalendarEditor.SelectedDateProperty, new Binding(nameof(model.Value)));
+        using var scene = new Scene(editor);
+        var changes = new List<DateOnly?>();
+        using var subscription = model.Skip(1).Subscribe(changes.Add);
+        var target = new DateOnly(2025, 3, 4);
+
+        // Act
+        scene.OpenParent();
+        scene.OpenParent();
+        scene.Click(scene.Button("PART_NextButton"));
+        scene.Click(scene.Button("PART_PreviousButton"));
+        scene.Click(scene.Period("2025"));
+        scene.Click(scene.Period("Mar"));
+        scene.Click(scene.Day(target));
+
+        // Assert
+        Assert.Equal(target, Assert.Single(changes));
+        Assert.Equal(target, model.Value);
+    }
+
+    [AvaloniaFact]
+    public void Navigate_WithDayYear_SkipsMonthAndLetsUserReplaceLeapDay()
+    {
+        // Arrange
+        var editor = new CalendarEditor
+        {
+            Culture = CultureInfo.InvariantCulture,
+            Parts = DateParts.DayYear,
+            SelectedDate = LeapDay,
+        };
+        using var scene = new Scene(editor);
+        var target = new DateOnly(2025, 2, 28);
+
+        // Act
+        scene.OpenParent();
+        scene.Click(scene.Period("2025"));
+        var original = editor.SelectedDate;
+        var adjacentEnabled = scene.Day(target.AddDays(1)).IsEnabled;
+        scene.Click(scene.Day(target));
+
+        // Assert
+        Assert.Equal(LeapDay, original);
+        Assert.False(adjacentEnabled);
+        Assert.Equal(target, editor.SelectedDate);
+    }
+
+    [AvaloniaFact]
+    public void Navigate_WithMonthYear_ChecksHiddenDayInBrowsedYear()
+    {
+        // Arrange
+        var editor = new CalendarEditor
+        {
+            Culture = CultureInfo.InvariantCulture,
+            Parts = DateParts.MonthYear,
+            SelectedDate = LeapDay,
+        };
+        using var scene = new Scene(editor);
+
+        // Act
+        scene.OpenParent();
+        scene.Click(scene.Period("2025"));
+        var original = editor.SelectedDate;
+        var februaryEnabled = scene.Period("Feb").IsEnabled;
+        scene.Click(scene.Period("Mar"));
+
+        // Assert
+        Assert.Equal(LeapDay, original);
+        Assert.False(februaryEnabled);
+        Assert.Equal(new DateOnly(2025, 3, 29), editor.SelectedDate);
+    }
+
+    [AvaloniaFact]
+    public void Navigate_WithExcludedMonth_AllowsBrowsingButBlocksSelection()
+    {
+        // Arrange
+        var editor = new CalendarEditor
+        {
+            Culture = CultureInfo.InvariantCulture,
+            Parts = DateParts.DayMonth,
+            SelectedDate = LeapDay,
+            BlackoutDates = [(new DateOnly(2024, 3, 1), new DateOnly(2024, 3, 31))],
+        };
+        using var scene = new Scene(editor);
+
+        // Act
+        scene.OpenParent();
+        var canChangeYear = scene.Button("PART_HeaderButton").Focusable;
+        var march = scene.Period("Mar");
+        scene.Click(march);
+        scene.Click(scene.Day(new DateOnly(2024, 3, 15)));
+
+        // Assert
+        Assert.False(canChangeYear);
+        Assert.Contains(":blackout", march.Classes);
+        Assert.Equal("2024 March", scene.Header);
+        Assert.Equal(LeapDay, editor.SelectedDate);
+    }
+
+    [AvaloniaFact]
+    public void ChangeParts_WhileBrowsing_ResetsToTheFixedMonth()
+    {
+        // Arrange
+        var editor = new CalendarEditor
+        {
+            Culture = CultureInfo.InvariantCulture,
+            SelectedDate = LeapDay,
+        };
+        using var scene = new Scene(editor);
+        scene.OpenParent();
+        scene.Click(scene.Button("PART_NextButton"));
+
+        // Act
+        editor.Parts = DateParts.Day;
+        scene.Flush();
+        scene.Click(scene.Day(LeapDay.AddDays(-1)));
+
+        // Assert
+        Assert.Empty(scene.Periods);
+        Assert.False(scene.Button("PART_HeaderButton").Focusable);
+        Assert.False(scene.Button("PART_NextButton").IsEnabled);
+        Assert.False(scene.Day(LeapDay.AddDays(1)).IsEnabled);
+        Assert.Equal(LeapDay.AddDays(-1), editor.SelectedDate);
+    }
+
+    [AvaloniaFact]
+    public void Navigate_WithExcludedDecade_KeepsYearsVisibleAndDisabled()
+    {
+        // Arrange
+        var editor = new CalendarEditor
+        {
+            Culture = CultureInfo.InvariantCulture,
+            Parts = DateParts.Year,
+            SelectedDate = LeapDay,
+            MaxDate = LeapDay,
+        };
+        using var scene = new Scene(editor);
+
+        // Act
+        scene.Click(scene.Button("PART_NextButton"));
+
+        // Assert
+        Assert.Equal("2030 – 2039", scene.Header);
+        Assert.All(scene.Periods, period => Assert.False(period.IsEnabled));
+        Assert.Equal(LeapDay, editor.SelectedDate);
+    }
+
+    [AvaloniaFact]
+    public void Enter_OnAdjacentYear_RepeatedEnterKeepsTheChosenYear()
+    {
+        // Arrange
+        var editor = new CalendarEditor
+        {
+            Culture = CultureInfo.InvariantCulture,
+            Parts = DateParts.Year,
+            SelectedDate = new DateOnly(2024, 2, 14),
+        };
+        using var scene = new Scene(editor);
+        scene.Period("2030").Focus(NavigationMethod.Tab);
+
+        // Act
+        scene.Enter();
+        scene.Enter();
+
+        // Assert
+        Assert.Equal(new DateOnly(2030, 2, 14), editor.SelectedDate);
+        Assert.Contains(":focus-visible", scene.Period("2030").Classes);
+    }
+
+    [AvaloniaFact]
+    public void Today_WithYearOnly_PreservesDefaultMonthAndDay()
+    {
+        // Arrange
+        var editor = new CalendarEditor
+        {
+            Culture = CultureInfo.InvariantCulture,
+            Parts = DateParts.Year,
+            DefaultDate = new DateOnly(2001, 5, 10),
+        };
+        using var scene = new Scene(editor);
+
+        // Act
+        scene.Click(scene.Button("PART_TodayButton"));
+
+        // Assert
+        Assert.Equal(new DateOnly(DateTime.Today.Year, 5, 10), editor.SelectedDate);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(DateParts.Month, "Mar", 2024, 3, 29)]
+    [InlineData(DateParts.Year, "2028", 2028, 2, 29)]
+    public void SelectPeriod_WithOnlyDefaultDate_PreservesHiddenParts(
+        DateParts parts,
+        string label,
+        int year,
+        int month,
+        int day
+    )
+    {
+        // Arrange
+        var editor = new CalendarEditor
+        {
+            Culture = CultureInfo.InvariantCulture,
+            Parts = parts,
+            DefaultDate = LeapDay,
+        };
+        using var scene = new Scene(editor);
+
+        // Act
+        var initial = editor.SelectedDate;
+        scene.Click(scene.Period(label));
+
+        // Assert
+        Assert.Null(initial);
+        Assert.Equal(new DateOnly(year, month, day), editor.SelectedDate);
+        Assert.Contains(":selected", scene.Period(label).Classes);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(DateParts.Month, "Feb", 1, 31)]
+    [InlineData(DateParts.Year, "2025", 2, 29)]
+    public void SelectPeriod_WithImpossibleHiddenDay_DisablesTheChoice(
+        DateParts parts,
+        string label,
+        int month,
+        int day
+    )
+    {
+        // Arrange
+        var original = new DateOnly(2024, month, day);
+        var editor = new CalendarEditor
+        {
+            Culture = CultureInfo.InvariantCulture,
+            Parts = parts,
+            SelectedDate = original,
+        };
+        using var scene = new Scene(editor);
+
+        // Act
+        scene.Click(scene.Period(label));
+
+        // Assert
+        Assert.False(scene.Period(label).IsEnabled);
+        Assert.Equal(original, editor.SelectedDate);
+    }
+
+    [AvaloniaFact]
+    public void SelectMonth_WithLimitsAndExclusions_ValidatesTheResolvedDay()
+    {
+        // Arrange
+        var march = new DateOnly(2024, 3, 29);
+        var editor = new CalendarEditor
+        {
+            Culture = CultureInfo.InvariantCulture,
+            Parts = DateParts.Month,
+            SelectedDate = LeapDay,
+            MinDate = LeapDay,
+            MaxDate = new DateOnly(2024, 5, 28),
+            BlackoutDates = [(march, march)],
+        };
+        using var scene = new Scene(editor);
+
+        // Act
+        scene.Click(scene.Period("Apr"));
+
+        // Assert
+        Assert.False(scene.Period("Jan").IsEnabled);
+        Assert.True(scene.Period("Feb").IsEnabled);
+        Assert.False(scene.Period("Mar").IsEnabled);
+        Assert.False(scene.Period("May").IsEnabled);
+        Assert.Equal(new DateOnly(2024, 4, 29), editor.SelectedDate);
+    }
+
+    [AvaloniaFact]
+    public void SelectMonth_InHebrewLeapYear_OffersThirteenMonths()
+    {
+        // Arrange
+        var calendar = new HebrewCalendar();
+        var culture = new CultureInfo("he-IL");
+        culture.DateTimeFormat.Calendar = calendar;
+        var editor = new CalendarEditor
+        {
+            Culture = culture,
+            Parts = DateParts.Month,
+            SelectedDate = new DateOnly(5784, 1, 6, calendar),
+        };
+        using var scene = new Scene(editor);
+
+        // Act
+        scene.Click(scene.Periods.Last());
+
+        // Assert
+        Assert.Equal(13, scene.Periods.Count());
+        Assert.Equal(new DateOnly(5784, 13, 6, calendar), editor.SelectedDate);
+    }
+
+    [AvaloniaFact]
     public void Enter_OnAdjacentDay_RepeatedEnterKeepsTheChosenDate()
     {
         // Arrange
@@ -395,6 +700,102 @@ public sealed class CalendarEditorTest
         Assert.Null(scene.Message);
     }
 
+    [AvaloniaTheory]
+    [InlineData(8, 1)]
+    [InlineData(7, 8)]
+    public void ChooseMonth_AcrossJapaneseEraBoundary_RestrictsDaysToChosenEra(
+        int validDay,
+        int otherDay
+    )
+    {
+        // Arrange
+        var culture = new CultureInfo("ja-JP");
+        culture.DateTimeFormat.Calendar = new JapaneseCalendar();
+        var original = new DateOnly(1989, 1, validDay);
+        var other = new DateOnly(1989, 1, otherDay);
+        var editor = new CalendarEditor { Culture = culture, DefaultDate = original };
+        using var scene = new Scene(editor);
+
+        // Act
+        scene.OpenParent();
+        scene.OpenParent();
+        scene.Click(scene.Period(original.ToString("gg y", culture)));
+        scene.Click(scene.Period(original.ToString("MMM", culture)));
+        var otherEnabled = scene.Day(other).IsEnabled;
+        scene.Click(scene.Day(other));
+        var afterBlockedClick = editor.SelectedDate;
+        scene.Click(scene.Day(original));
+
+        // Assert
+        Assert.False(otherEnabled);
+        Assert.Null(afterBlockedClick);
+        Assert.Equal(original, editor.SelectedDate);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("ja-JP", 2018, 6, 2019)]
+    [InlineData("he-IL", 5784, 13, 5787)]
+    public void Navigate_WithMissingFixedMonth_SkipsYearsInBothDirections(
+        string name,
+        int year,
+        int month,
+        int nextYear
+    )
+    {
+        // Arrange
+        var culture = new CultureInfo(name);
+        culture.DateTimeFormat.Calendar =
+            name == "ja-JP" ? new JapaneseCalendar() : new HebrewCalendar();
+        var sourceCalendar =
+            name == "ja-JP" ? new GregorianCalendar() : culture.DateTimeFormat.Calendar;
+        var original = new DateOnly(year, month, 10, sourceCalendar);
+        var next = new DateOnly(nextYear, month, 10, sourceCalendar);
+        var editor = new CalendarEditor
+        {
+            Culture = culture,
+            Parts = DateParts.DayYear,
+            SelectedDate = original,
+        };
+        using var scene = new Scene(editor);
+
+        // Act
+        scene.Click(scene.Button("PART_NextButton"));
+        var nextHeader = scene.Header;
+        scene.Click(scene.Button("PART_PreviousButton"));
+
+        // Assert
+        Assert.Equal(next.ToString("Y", culture), nextHeader);
+        Assert.Equal(original.ToString("Y", culture), scene.Header);
+        Assert.Equal(original, editor.SelectedDate);
+    }
+
+    [AvaloniaFact]
+    public void ShowYears_AtJapaneseCalendarMinimum_ChecksThePreservedMonthAndDay()
+    {
+        // Arrange
+        var culture = new CultureInfo("ja-JP");
+        var calendar = new JapaneseCalendar();
+        culture.DateTimeFormat.Calendar = calendar;
+        var minimum = calendar.GetMinimumDate();
+        var original = new DateOnly(1870, 10, 10);
+        var candidate = new DateOnly(minimum.Year, original.Month, original.Day);
+        var editor = new CalendarEditor
+        {
+            Culture = culture,
+            Parts = DateParts.Year,
+            SelectedDate = original,
+        };
+
+        // Act
+        using var scene = new Scene(editor);
+        var firstYear = scene.Periods.First();
+
+        // Assert
+        Assert.Equal(minimum.ToString("gg y", culture), firstYear.Content);
+        Assert.Equal(candidate >= minimum, firstYear.IsEnabled);
+        Assert.Equal(original, editor.SelectedDate);
+    }
+
     [AvaloniaFact]
     public void ShowMonth_AtJapaneseCalendarMinimum_DisplaysOnlyDatesWithAnEra()
     {
@@ -438,7 +839,16 @@ public sealed class CalendarEditorTest
 
         public Button Day(DateOnly date) => Days.Single(x => x.Date == date);
 
+        public IEnumerable<Button> Periods =>
+            Controls
+                .OfType<Button>()
+                .Where(x => x.IsEffectivelyVisible && x.Classes.Contains("period"));
+
+        public Button Period(string label) => Periods.Single(x => Equals(x.Content, label));
+
         public void Enter() => PressKey(Key.Enter, PhysicalKey.Enter);
+
+        public void OpenParent() => Click(Button("PART_HeaderButton"));
 
         public void Space() => PressKey(Key.Space, PhysicalKey.Space);
 

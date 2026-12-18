@@ -75,6 +75,42 @@ namespace Asv.Avalonia {
             }
         }
 
+        public static string DatePicker_PreviousYear {
+            get {
+                return ResourceManager.GetString("DatePicker_PreviousYear", resourceCulture);
+            }
+        }
+
+        public static string DatePicker_NextYear {
+            get {
+                return ResourceManager.GetString("DatePicker_NextYear", resourceCulture);
+            }
+        }
+
+        public static string DatePicker_PreviousDecade {
+            get {
+                return ResourceManager.GetString("DatePicker_PreviousDecade", resourceCulture);
+            }
+        }
+
+        public static string DatePicker_NextDecade {
+            get {
+                return ResourceManager.GetString("DatePicker_NextDecade", resourceCulture);
+            }
+        }
+
+        public static string DatePicker_ChooseMonth {
+            get {
+                return ResourceManager.GetString("DatePicker_ChooseMonth", resourceCulture);
+            }
+        }
+
+        public static string DatePicker_ChooseYear {
+            get {
+                return ResourceManager.GetString("DatePicker_ChooseYear", resourceCulture);
+            }
+        }
+
         public static string DatePicker_Today {
             get {
                 return ResourceManager.GetString("DatePicker_Today", resourceCulture);

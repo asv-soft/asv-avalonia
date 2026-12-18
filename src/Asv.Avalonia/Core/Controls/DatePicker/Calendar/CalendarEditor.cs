@@ -11,9 +11,11 @@ using Calendar = Avalonia.Controls.Calendar;
 namespace Asv.Avalonia;
 
 /// <summary>
-/// Displays one month in the culture's calendar. Browsing never changes the selection.
+/// Edits the selected date parts in the culture's calendar. Browsing never changes the selection.
 /// </summary>
 [TemplatePart("PART_Header", typeof(TextBlock))]
+[TemplatePart("PART_HeaderButton", typeof(Button))]
+[TemplatePart("PART_Periods", typeof(UniformGrid))]
 [TemplatePart("PART_Unavailable", typeof(TextBlock))]
 [TemplatePart("PART_PreviousButton", typeof(Button))]
 [TemplatePart("PART_NextButton", typeof(Button))]
@@ -23,7 +25,8 @@ namespace Asv.Avalonia;
 [TemplatePart("PART_ClearButton", typeof(Button))]
 public sealed class CalendarEditor : TemplatedControl
 {
-    private CalendarMonthView? _month;
+    private CalendarEditorView? _view;
+    private CalendarMode? _mode;
     private DateOnly? _displayDate;
 
     public CalendarEditor()
@@ -47,11 +50,21 @@ public sealed class CalendarEditor : TemplatedControl
     public static readonly StyledProperty<DateOnly?> DefaultDateProperty =
         AvaloniaProperty.Register<CalendarEditor, DateOnly?>(nameof(DefaultDate));
 
-    /// <summary>The month to show for an empty selection. Defaults to the current month.</summary>
+    /// <summary>Supplies the initial view and hidden date parts for an empty selection. Defaults to today.</summary>
     public DateOnly? DefaultDate
     {
         get => GetValue(DefaultDateProperty);
         set => SetValue(DefaultDateProperty, value);
+    }
+
+    public static readonly StyledProperty<DateParts> PartsProperty =
+        CalendarPickerBase.PartsProperty.AddOwner<CalendarEditor>();
+
+    /// <summary>Controls the available grids and which parts of the date can change.</summary>
+    public DateParts Parts
+    {
+        get => GetValue(PartsProperty);
+        set => SetValue(PartsProperty, value);
     }
 
     public static readonly DirectProperty<CalendarEditor, CultureInfo?> CultureProperty =
@@ -149,8 +162,8 @@ public sealed class CalendarEditor : TemplatedControl
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
-        _month = new CalendarMonthView(e.NameScope);
-        RefreshMonth();
+        _view = new CalendarEditorView(e.NameScope);
+        RefreshView();
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -159,11 +172,11 @@ public sealed class CalendarEditor : TemplatedControl
         if (
             change.Property == SelectedDateProperty
             || (change.Property == DefaultDateProperty && SelectedDate is null)
+            || change.Property == PartsProperty
             || change.Property == CultureProperty
         )
         {
-            _displayDate = null;
-            RefreshMonth();
+            ResetView();
         }
         else if (
             change.Property == FirstDayOfWeekProperty
@@ -173,68 +186,122 @@ public sealed class CalendarEditor : TemplatedControl
             || change.Property == BlackoutDatesProperty
         )
         {
-            RefreshMonth();
+            RefreshView();
         }
     }
 
+    /// <summary>A click commits only at the finest level enabled by the editable parts.</summary>
+    internal CalendarMode SelectionMode =>
+        Parts.HasFlag(DateParts.Day) ? CalendarMode.Month
+        : Parts.HasFlag(DateParts.Month) ? CalendarMode.Year
+        : CalendarMode.Decade;
+
+    internal CalendarMode Mode => _mode ?? SelectionMode;
+
+    internal CalendarMode? ParentMode =>
+        Mode switch
+        {
+            CalendarMode.Month when Parts.HasFlag(DateParts.Month) => CalendarMode.Year,
+            CalendarMode.Month or CalendarMode.Year when Parts.HasFlag(DateParts.Year) =>
+                CalendarMode.Decade,
+            _ => null,
+        };
+
+    internal DateOnly SourceDate => DatePickerValidator.GetSourceDate((SelectedDate, DefaultDate));
+
+    private void ResetView()
+    {
+        _mode = null;
+        _displayDate = null;
+        RefreshView();
+    }
+
+    private void RefreshView() => _view?.Update(this, _displayDate ?? SourceDate);
+
     private void OnButtonClick(object? sender, RoutedEventArgs e)
     {
-        if (e.Source is not Button { IsEffectivelyEnabled: true } button || _month is null)
+        if (e.Source is not Button { IsEffectivelyEnabled: true } button || _view is null)
         {
             return;
         }
 
-        if (button == _month.ClearButton && IsClearable)
+        var method = button.Classes.Contains(":focus-visible")
+            ? NavigationMethod.Directional
+            : NavigationMethod.Unspecified;
+        if (button == _view.ClearButton && IsClearable)
         {
             SetCurrentValue(SelectedDateProperty, null);
         }
-        else if (button == _month.TodayButton)
+        else if (button == _view.TodayButton)
         {
             SelectDate(DateOnly.FromDateTime(DateTime.Today));
         }
-        else if (button is CalendarDayCell { Date: { } date } cell)
+        else if (button == _view.PreviousButton || button == _view.NextButton)
         {
-            var method = cell.Classes.Contains(":focus-visible")
-                ? NavigationMethod.Directional
-                : NavigationMethod.Unspecified;
-            SelectDate(date);
-            if (cell.Date != date && SelectedDate == date)
-            {
-                _month.FocusDay(date, method);
-            }
+            _displayDate = button == _view.PreviousButton ? _view.Previous : _view.Next;
+            RefreshView();
         }
-        else if (button == _month.PreviousButton || button == _month.NextButton)
+        else if (button == _view.HeaderButton && ParentMode is { } parent)
         {
-            _displayDate =
-                button == _month.PreviousButton ? _month.PreviousMonth : _month.NextMonth;
-            RefreshMonth();
+            _mode = parent;
+            RefreshView();
+            _view.FocusDate(_displayDate ?? SourceDate, method);
+        }
+        else if (button is CalendarPeriodCell { Target: { } target } && Mode != SelectionMode)
+        {
+            _mode =
+                Mode == CalendarMode.Decade && Parts.HasFlag(DateParts.Month)
+                    ? CalendarMode.Year
+                    : CalendarMode.Month;
+            _displayDate = target;
+            RefreshView();
+            _view.FocusDate(target, method);
+        }
+        else
+        {
+            var input = button switch
+            {
+                CalendarDayCell day => day.Date,
+                CalendarPeriodCell period => period.Target,
+                _ => null,
+            };
+            if (input is { } date)
+            {
+                SelectDate(date);
+                if (SelectedDate is { } selected)
+                {
+                    _view.FocusDate(selected, method);
+                }
+            }
         }
     }
 
     private void SelectDate(DateOnly input)
     {
-        var source = DatePickerValidator.GetSourceDate((SelectedDate, DefaultDate));
-        var calendar = (Culture ?? CultureInfo.CurrentCulture).DateTimeFormat.Calendar;
-        if (
-            !DatePickerValidator.TryResolve(source, input, DateParts.All, calendar, out var date)
-            || !IsAllowed(date)
-        )
+        if (!TrySelect(input, out var date))
         {
             return;
         }
 
         if (SelectedDate == date)
         {
-            _displayDate = null;
-            RefreshMonth();
+            ResetView();
             return;
         }
 
         SetCurrentValue(SelectedDateProperty, date);
     }
 
-    internal bool IsAllowed(DateOnly date) =>
-        DatePickerValidator.IsAllowed(date, MinDate, MaxDate, BlackoutDates ?? []);
+    /// <summary>Checks limits after restoring hidden components, including for the Today shortcut.</summary>
+    internal bool TrySelect(DateOnly input, out DateOnly date) =>
+        DatePickerValidator.TryResolve(
+            SourceDate,
+            input,
+            Parts,
+            (Culture ?? CultureInfo.CurrentCulture).DateTimeFormat.Calendar,
+            out date
+        ) && DatePickerValidator.IsAllowed(date, MinDate, MaxDate, BlackoutDates ?? []);
 
-    private void RefreshMonth() => _month?.Update(this, _displayDate);
+    /// <summary>Adjacent cells must not silently substitute a hidden month, year or era.</summary>
+    internal bool CanSelectDay(DateOnly day) => TrySelect(day, out var date) && day == date;
 }

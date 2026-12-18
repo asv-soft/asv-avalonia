@@ -96,9 +96,13 @@ The hook reads `Value` and `DefaultValue` on demand. The AXAML converters
 and the hook use the same date conversion functions. The base class needs
 no public copies of these values or manual synchronization with the popup.
 
-`DatePickerFormatter` parses the supplied components. Both typing and calendar
-selection use `DatePickerValidator.TryResolve` and `IsAllowed`. Only components
-excluded by `Parts` use the fallback date, in order of precedence from
+`DatePickerFormatter` completes partial input before the calendar strategy
+parses it. Both typing and calendar selection use `DatePickerValidator.TryResolve`
+and `IsAllowed`. The strategy constructs the date from the resolved components.
+For calendars with multiple eras, both paths must reject a change of era
+caused by normalization.
+
+Only components excluded by `Parts` use the fallback date, in order of precedence from
 `Value` to `DefaultValue` to today. A default alone leaves the field empty.
 The typed picker applies the resolved day to the original typed value or
 its default, preserving time, kind and offset where applicable.
@@ -157,6 +161,19 @@ For example, changing only the year of April 14, 2026 to 2028 yields April 14,
 2028. Reject impossible combinations and leave the original value unchanged.
 For example, changing only the year of February 29, 2024 to 2025 or only
 the month of January 31 to February must fail without adjusting the day.
+
+`CalendarEditor.Parts` opens the finest editable grid. The header moves up
+one editable level, skipping hidden parts. For example, `DayYear` moves
+directly between days and years while keeping the month fixed. Only a
+selection in the finest grid commits a date. Today also preserves hidden parts.
+
+Date limits and blackout ranges restrict selection. Users can still browse
+excluded periods. Dim periods with no valid choices and disable them on the
+final grid. Use the configured calendar for month counts, eras and boundaries.
+Keep the full weekday layout when an era changes mid-month. Only days in the
+displayed era are selectable, including adjacent days. Navigation can cross
+the era boundary. With `DayYear`, skip years without the fixed month in both
+directions, stopping at the calendar's supported limits.
 
 Preserve the time of day, `DateTime.Kind` and the original offset where
 applicable. Support standalone numeric values such as an `int?` year, month
@@ -224,6 +241,5 @@ display settings. Include a date rollover without a model change.
 ## Decisions still open
 
 - Final control names and representation of standalone multi-part values.
-- How date restrictions affect intermediate month and year navigation.
 - Default relative-display policy, reference time zone, label range and refresh
   at the calendar-day boundary.

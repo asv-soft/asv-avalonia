@@ -6,7 +6,11 @@
 >
     <Design.PreviewWith>
         <Border Background="{DynamicResource SystemRegionBrush}" Padding="16">
-            <controls:CalendarEditor SelectedDate="2026-04-14" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <controls:CalendarEditor SelectedDate="2026-04-14" />
+                <controls:CalendarEditor Parts="MonthYear" SelectedDate="2026-04-14" />
+                <controls:CalendarEditor Parts="Year" SelectedDate="2026-04-14" />
+            </StackPanel>
         </Border>
     </Design.PreviewWith>
 
@@ -58,17 +62,27 @@
                                     <Setter Property="CornerRadius" Value="16" />
                                     <Setter Property="HorizontalAlignment" Value="Center" />
                                 </Style>
-                                <Style Selector="Button.day:inactive">
+                                <Style Selector="Button.period">
+                                    <Setter Property="Height" Value="36" />
+                                    <Setter Property="Margin" Value="3,0" />
+                                    <Setter Property="CornerRadius" Value="18" />
+                                    <Setter Property="HorizontalAlignment" Value="Stretch" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                </Style>
+                                <Style Selector="Button:inactive:not(:disabled)">
                                     <Setter Property="Opacity" Value="0.55" />
                                 </Style>
-                                <Style Selector="Button.day:today">
+                                <Style Selector="Button.period:blackout:not(:disabled)">
+                                    <Setter Property="Opacity" Value="0.45" />
+                                </Style>
+                                <Style Selector="Button:today">
                                     <Setter Property="BorderThickness" Value="1" />
                                     <Setter
                                         Property="BorderBrush"
                                         Value="{DynamicResource AccentButtonBackground}"
                                     />
                                 </Style>
-                                <Style Selector="Button.day:selected">
+                                <Style Selector="Button:selected">
                                     <Setter
                                         Property="Background"
                                         Value="{DynamicResource AccentButtonBackground}"
@@ -81,27 +95,26 @@
                                 </Style>
                             </StackPanel.Styles>
                             <Grid ColumnDefinitions="*,Auto,Auto">
-                                <TextBlock
-                                    x:Name="PART_Header"
-                                    Margin="6,0"
-                                    VerticalAlignment="Center"
-                                    FontSize="16"
-                                    FontWeight="SemiBold"
-                                />
-                                <Button
-                                    x:Name="PART_PreviousButton"
-                                    Grid.Column="1"
-                                    AutomationProperties.Name="{x:Static controls:RS.DatePicker_PreviousMonth}"
-                                    ToolTip.Tip="{x:Static controls:RS.DatePicker_PreviousMonth}"
-                                >
+                                <Button x:Name="PART_HeaderButton" HorizontalAlignment="Left">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <TextBlock
+                                            x:Name="PART_Header"
+                                            VerticalAlignment="Center"
+                                            FontSize="16"
+                                            FontWeight="SemiBold"
+                                        />
+                                        <icons:MaterialIcon
+                                            Kind="ChevronDown"
+                                            Width="16"
+                                            Height="16"
+                                            IsVisible="{Binding #PART_HeaderButton.Focusable}"
+                                        />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="PART_PreviousButton" Grid.Column="1">
                                     <icons:MaterialIcon Kind="ChevronLeft" Width="18" Height="18" />
                                 </Button>
-                                <Button
-                                    x:Name="PART_NextButton"
-                                    Grid.Column="2"
-                                    AutomationProperties.Name="{x:Static controls:RS.DatePicker_NextMonth}"
-                                    ToolTip.Tip="{x:Static controls:RS.DatePicker_NextMonth}"
-                                >
+                                <Button x:Name="PART_NextButton" Grid.Column="2">
                                     <icons:MaterialIcon
                                         Kind="ChevronRight"
                                         Width="18"
@@ -115,8 +128,15 @@
                                 Text="{x:Static controls:RS.DatePicker_DateUnavailable}"
                                 TextWrapping="Wrap"
                             />
-                            <UniformGrid x:Name="PART_Weekdays" Columns="7" />
+                            <UniformGrid x:Name="PART_Weekdays" Columns="7" MinHeight="16" />
                             <UniformGrid x:Name="PART_Days" Columns="7" Rows="6" />
+                            <UniformGrid
+                                x:Name="PART_Periods"
+                                Columns="3"
+                                Height="212"
+                                MinWidth="252"
+                                IsVisible="False"
+                            />
                             <Separator Background="{TemplateBinding BorderBrush}" Height="1" />
                             <Grid ColumnDefinitions="*,Auto">
                                 <Button

@@ -300,6 +300,35 @@ public sealed class DatePickerForDateOnlyTest
     }
 
     [AvaloniaFact]
+    public void Enter_BeforeFirstJapaneseEra_KeepsModelUntilFirstSupportedDay()
+    {
+        // Arrange
+        using var scene = new Scene();
+        var culture = new CultureInfo("ja-JP");
+        var calendar = new JapaneseCalendar();
+        culture.DateTimeFormat.Calendar = calendar;
+        var minimum = calendar.GetMinimumDate();
+        const string format = "gg yyyy-MM-dd";
+        scene.Picker.Culture = culture;
+        scene.Picker.EditFormat = format;
+        var previousDay = minimum.AddDays(-1).ToString("MM-dd", CultureInfo.InvariantCulture);
+        scene.Type(minimum.ToString("gg yyyy-", culture) + previousDay);
+
+        // Act
+        scene.Enter();
+        var invalid = DataValidationErrors.GetHasErrors(scene.Input);
+        var unchanged = scene.Model.Value;
+        scene.Type(minimum.ToString(format, culture));
+        scene.Enter();
+
+        // Assert
+        Assert.True(invalid);
+        Assert.Equal(Original, unchanged);
+        Assert.False(DataValidationErrors.GetHasErrors(scene.Input));
+        Assert.Equal(minimum, scene.Model.Value);
+    }
+
+    [AvaloniaFact]
     public void Enter_WithInvalidEra_KeepsModelUntilCorrected()
     {
         // Arrange

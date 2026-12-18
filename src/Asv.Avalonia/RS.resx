@@ -33,6 +33,24 @@
     <data name="DatePicker_NextMonth" xml:space="preserve">
         <value>Next month</value>
     </data>
+    <data name="DatePicker_PreviousYear" xml:space="preserve">
+        <value>Previous year</value>
+    </data>
+    <data name="DatePicker_NextYear" xml:space="preserve">
+        <value>Next year</value>
+    </data>
+    <data name="DatePicker_PreviousDecade" xml:space="preserve">
+        <value>Previous decade</value>
+    </data>
+    <data name="DatePicker_NextDecade" xml:space="preserve">
+        <value>Next decade</value>
+    </data>
+    <data name="DatePicker_ChooseMonth" xml:space="preserve">
+        <value>Choose a month</value>
+    </data>
+    <data name="DatePicker_ChooseYear" xml:space="preserve">
+        <value>Choose a year</value>
+    </data>
     <data name="DatePicker_Today" xml:space="preserve">
         <value>Today</value>
     </data>

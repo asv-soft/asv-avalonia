@@ -27,6 +27,24 @@
     <data name="DatePicker_NextMonth" xml:space="preserve">
         <value>Следующий месяц</value>
     </data>
+    <data name="DatePicker_PreviousYear" xml:space="preserve">
+        <value>Предыдущий год</value>
+    </data>
+    <data name="DatePicker_NextYear" xml:space="preserve">
+        <value>Следующий год</value>
+    </data>
+    <data name="DatePicker_PreviousDecade" xml:space="preserve">
+        <value>Предыдущее десятилетие</value>
+    </data>
+    <data name="DatePicker_NextDecade" xml:space="preserve">
+        <value>Следующее десятилетие</value>
+    </data>
+    <data name="DatePicker_ChooseMonth" xml:space="preserve">
+        <value>Выбрать месяц</value>
+    </data>
+    <data name="DatePicker_ChooseYear" xml:space="preserve">
+        <value>Выбрать год</value>
+    </data>
     <data name="DatePicker_Today" xml:space="preserve">
         <value>Сегодня</value>
     </data>

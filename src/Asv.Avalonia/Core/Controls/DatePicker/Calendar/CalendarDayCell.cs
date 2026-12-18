@@ -28,14 +28,14 @@ internal sealed class CalendarDayCell : Button
         CultureInfo culture,
         CalendarEditor owner,
         DateOnly today,
-        bool inactive
+        CalendarMonth month
     )
     {
         Date = date;
         Content = date?.ToString("%d", culture);
         AutomationProperties.SetName(this, date?.ToString("D", culture) ?? string.Empty);
-        IsEnabled = date is { } day && owner.IsAllowed(day);
-        PseudoClasses.Set(":inactive", inactive);
+        IsEnabled = date is { } day && month.Allows(day) && owner.CanSelectDay(day);
+        PseudoClasses.Set(":inactive", !month.Full.Contains(date));
         PseudoClasses.Set(":selected", date.HasValue && date == owner.SelectedDate);
         PseudoClasses.Set(":today", owner.IsTodayHighlighted && date == today);
         PseudoClasses.Set(":blackout", date.HasValue && !IsEnabled);

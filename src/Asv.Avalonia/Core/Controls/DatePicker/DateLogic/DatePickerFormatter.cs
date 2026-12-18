@@ -105,43 +105,8 @@ internal static partial class DatePickerFormatter
         var styles = string.IsNullOrWhiteSpace(culture.DateTimeFormat.DateSeparator)
             ? DateTimeStyles.AllowLeadingWhite | DateTimeStyles.AllowTrailingWhite
             : DateTimeStyles.AllowWhiteSpaces;
-        if (!DateOnly.TryParseExact(text, format, culture, styles, out date))
-        {
-            return false;
-        }
-
-        if (
-            multipleEras
-            && format.Length > 1
-            && !MatchesEraYear(text, format, culture, styles, date)
-        )
-        {
-            date = default;
-            return false;
-        }
-
-        return true;
+        return calendar.GetStrategy().TryParseExact(text, format, culture, styles, out date);
     }
-
-    /// <summary>
-    /// The Japanese calendar can normalize an impossible date into another era.
-    /// Exact parsing requires repeated year fields to agree, so checking the resolved
-    /// year against the original input detects that change even for abbreviated eras.
-    /// </summary>
-    private static bool MatchesEraYear(
-        string text,
-        string format,
-        CultureInfo culture,
-        DateTimeStyles styles,
-        DateOnly date
-    ) =>
-        DateOnly.TryParseExact(
-            text + " " + date.ToString("yyyy", culture),
-            format + " yyyy",
-            culture,
-            styles,
-            out _
-        );
 
     /// <summary>Consumes quoted literals and escape sequences before matching date tokens.</summary>
     [GeneratedRegex("""'[^']*'|"[^"]*"|\\.|d+|M+|y+|g+""")]
