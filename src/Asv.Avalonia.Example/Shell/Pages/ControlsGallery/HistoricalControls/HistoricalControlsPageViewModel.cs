@@ -21,11 +21,13 @@ public sealed class HistoricalControlsPageViewModelConfig
     /// Keep the original Date key and store its wall time separately from the offset.
     /// The layout store converts ISO timestamps with offsets to the machine's local time.
     /// </summary>
-    public DateTime? Date { get; set; } = DatePickerExample.SampleDate;
-    public TimeSpan DateOffset { get; set; } = TimeSpan.FromHours(3);
+    public DateTime? Date { get; set; } = DatePickerExample.SampleOffsetDate.DateTime;
+    public TimeSpan DateOffset { get; set; } = DatePickerExample.SampleOffsetDate.Offset;
     internal DateTimeOffset? DateWithOffset =>
         Date is { } date ? new DateTimeOffset(date, DateOffset) : null;
 
+    public int? Day { get; set; } = DatePickerExample.SampleDate.Day;
+    public int? Month { get; set; } = DatePickerExample.SampleDate.Month;
     public int? Year { get; set; } = DatePickerExample.SampleDate.Year;
     public bool IsTurnedOn { get; set; } = false;
     public string StringPropWithoutValidation { get; set; } = string.Empty;
@@ -125,10 +127,15 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
             )
             .SetRoutableParent(this)
             .DisposeItWith(Disposable);
-        Year = HistoricalDatePickerProperty
-            .Create("year", new ReactiveProperty<int?>(dates.Year).AddTo(ref DisposableBag))
-            .SetRoutableParent(this)
-            .DisposeItWith(Disposable);
+        Day = CreatePart("day", dates.Day);
+        Month = CreatePart("month", dates.Month);
+        Year = CreatePart("year", dates.Year);
+
+        HistoricalDatePickerProperty<int> CreatePart(string id, int? value) =>
+            HistoricalDatePickerProperty
+                .Create(id, new ReactiveProperty<int?>(value).AddTo(ref DisposableBag))
+                .SetRoutableParent(this)
+                .DisposeItWith(Disposable);
 
         ReadOnlyTime = new HistoricalUnitProperty<TimeSpanUnit>(
             "read-only-time",
@@ -222,6 +229,8 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
         TrackLayout(PlainDate.ModelValue);
         TrackLayout(CalendarDate.ModelValue);
         TrackLayout(DateWithOffset.ModelValue);
+        TrackLayout(Day.ModelValue);
+        TrackLayout(Month.ModelValue);
         TrackLayout(Year.ModelValue);
         TrackLayout(_isTurnedOn);
         TrackLayout(_stringWithoutValidation);
@@ -248,6 +257,8 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
 
     /// <summary>Retains the original date route so saved undo entries still target DateTimeOffset.</summary>
     public HistoricalDatePickerProperty<DateTimeOffset> DateWithOffset { get; }
+    public HistoricalDatePickerProperty<int> Day { get; }
+    public HistoricalDatePickerProperty<int> Month { get; }
     public HistoricalDatePickerProperty<int> Year { get; }
     public HistoricalUnitProperty<TimeSpanUnit> ReadOnlyTime { get; }
     public HistoricalBoolProperty IsTurnedOn { get; }
@@ -266,6 +277,8 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
         yield return PlainDate;
         yield return CalendarDate;
         yield return DateWithOffset;
+        yield return Day;
+        yield return Month;
         yield return Year;
         yield return StringPropWithoutValidation;
         yield return StringPropWithOneValidation;
@@ -302,6 +315,8 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
             CalendarDate = CalendarDate.ModelValue.Value,
             Date = date?.DateTime,
             DateOffset = date?.Offset ?? TimeSpan.Zero,
+            Day = Day.ModelValue.Value,
+            Month = Month.ModelValue.Value,
             Year = Year.ModelValue.Value,
             StringPropWithoutValidation =
                 StringPropWithoutValidation.ViewValue.Value ?? string.Empty,
@@ -321,6 +336,8 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
         PlainDate.ModelValue.Value = config.PlainDate;
         CalendarDate.ModelValue.OnNext(config.CalendarDate);
         DateWithOffset.ModelValue.OnNext(config.DateWithOffset);
+        Day.ModelValue.Value = config.Day;
+        Month.ModelValue.Value = config.Month;
         Year.ModelValue.Value = config.Year;
         if (config.Speed >= 0)
         {

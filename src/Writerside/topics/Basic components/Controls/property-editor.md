@@ -94,6 +94,8 @@ prefix through `PropertyEditorDisplayOptions.ShowPrefixIcon`.
 | `PropertyComboBoxReactive` | Select an `IHeadlinedViewModel` from `ItemsSource`. |
 | `PropertyToggleButtonGroupReactive` | Present selection items as a button group. |
 | `PropertyUnitReactive` | Edit a numeric model value through an `IUnit`. |
+| `PropertyCalendarPickerReactive<T>` | Edit a nullable `DateOnly`, `DateTime` or `DateTimeOffset` using [date pickers](date-picker.md). |
+| `PropertyDatePartPickerReactive` | Edit a nullable integer representing an independent day, month or year. |
 | `PropertyButtonViewModel` | Run an asynchronous action with optional reactive availability. |
 
 `PropertyTextBoxViewModel.Text` is the editable buffer. `ApplyFromUserCommand` submits it;

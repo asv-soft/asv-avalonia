@@ -29,6 +29,18 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
     )
         : base(PageId, context)
     {
+        var sample = DatePickerExample.SampleDate;
+        PlainDate = new BindableReactiveProperty<DateOnly?>(DateOnly.FromDateTime(sample)).AddTo(
+            ref DisposableBag
+        );
+        CalendarDate = new BindableReactiveProperty<DateTime?>(sample).AddTo(ref DisposableBag);
+        DateWithOffset = new BindableReactiveProperty<DateTimeOffset?>(
+            DatePickerExample.SampleOffsetDate
+        ).AddTo(ref DisposableBag);
+        Day = new BindableReactiveProperty<int?>(sample.Day).AddTo(ref DisposableBag);
+        Month = new BindableReactiveProperty<int?>(sample.Month).AddTo(ref DisposableBag);
+        Year = new BindableReactiveProperty<int?>(sample.Year).AddTo(ref DisposableBag);
+
         DisplayNameProperty = CreateDisplayNameProperty();
         OperationProfileProperty = CreateOperationProfileProperty();
         OptimizationModeProperty = CreateOptimizationModeProperty();
@@ -144,6 +156,8 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
             .SetRoutableParent(this)
             .DisposeItWith(Disposable);
 
+        AddDateFormats(ExtendedPropertyEditor);
+
         GeoPoint.Subscribe(x =>
         {
             Latitude.Value = x.Latitude;
@@ -230,6 +244,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         editor.ItemsSource.Add(optimizationModeProperty);
         editor.ItemsSource.Add(actionButtonProperty);
         editor.ItemsSource.Add(toggleSwitchProperty);
+        AddDateProperties(editor);
         editor.ItemsSource.Add(throttleSliderProperty);
         editor.ItemsSource.Add(altitudeUnitProperty);
         editor.ItemsSource.Add(throttleUnitProperty);
@@ -320,6 +335,114 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         );
 
         return editor;
+    }
+
+    /// <summary>Each editor owns its drafts. Only confirmed values are shared across rows.</summary>
+    private void AddDateProperties(PropertyEditorViewModel editor)
+    {
+        editor.ItemsSource.Add(
+            new PropertyCalendarPickerReactive<DateOnly>("date-only", PlainDate)
+            {
+                Header = RS.DateFormats_DateLabel,
+                ShortHeader = RS.DateFormats_DateLabel,
+                Description = RS.DateFormats_SharedHint,
+                Icon = MaterialIconKind.Calendar,
+            }
+        );
+        editor.ItemsSource.Add(
+            new PropertyCalendarPickerReactive<DateTime>("calendar-date", CalendarDate)
+            {
+                Header = RS.DateFormats_Custom,
+                ShortHeader = RS.DateFormats_ISOLabel,
+                Description = RS.DateFormats_Custom_Description,
+                DisplayFormat = "yyyy-MM-dd",
+                Icon = MaterialIconKind.CalendarClock,
+            }
+        );
+        if (editor is ExtendedPropertyEditorViewModel)
+        {
+            editor.ItemsSource.Add(
+                new PropertyCalendarPickerReactive<DateTime>("calendar-short", CalendarDate)
+                {
+                    Header = RS.DateFormats_Short,
+                    Description = RS.DateFormats_Short_Description,
+                    InputMode = DateInputMode.TextOnly,
+                    DisplayFormat = "d",
+                    Icon = MaterialIconKind.CalendarClock,
+                }
+            );
+            editor.ItemsSource.Add(
+                new PropertyCalendarPickerReactive<DateTime>("calendar-long", CalendarDate)
+                {
+                    Header = RS.DateFormats_Long,
+                    Description = RS.DateFormats_Long_Description,
+                    InputMode = DateInputMode.PickerOnly,
+                    DisplayFormat = "D",
+                    Icon = MaterialIconKind.CalendarClock,
+                }
+            );
+        }
+        editor.ItemsSource.Add(
+            new PropertyCalendarPickerReactive<DateTimeOffset>("date-offset", DateWithOffset)
+            {
+                Header = RS.HistoricalControlsPageView_Offset,
+                ShortHeader = RS.DateFormats_OffsetLabel,
+                Description = RS.DateFormats_RelativeHint,
+                UseRelativeDates = true,
+                Icon = MaterialIconKind.CalendarClock,
+            }
+        );
+        editor.ItemsSource.Add(
+            new PropertyDatePartPickerReactive("day", Day)
+            {
+                Header = RS.DateFormats_DayLabel,
+                ShortHeader = RS.DateFormats_DayLabel,
+                Description = RS.DateFormats_DayHint,
+                Part = DatePart.Day,
+                InputMode = DateInputMode.TextOnly,
+                Icon = MaterialIconKind.Calendar,
+            }
+        );
+        editor.ItemsSource.Add(
+            new PropertyDatePartPickerReactive("month", Month)
+            {
+                Header = RS.DateFormats_MonthLabel,
+                ShortHeader = RS.DateFormats_MonthLabel,
+                Description = RS.DateFormats_MonthHint,
+                Part = DatePart.Month,
+                EditFormat = "MM",
+                Icon = MaterialIconKind.Calendar,
+            }
+        );
+        editor.ItemsSource.Add(
+            new PropertyDatePartPickerReactive("year", Year)
+            {
+                Header = RS.HistoricalControlsPageView_Year,
+                ShortHeader = RS.DateFormats_YearLabel,
+                Description = RS.HistoricalControlsPageView_YearHint,
+                Part = DatePart.Year,
+                Icon = MaterialIconKind.Calendar,
+            }
+        );
+    }
+
+    /// <summary>Reuse the historical examples so the same patterns and parts edit one date.</summary>
+    private void AddDateFormats(ExtendedPropertyEditorViewModel editor)
+    {
+        foreach (var example in DatePickerExample.FullDates.Concat(DatePickerExample.PartialDates))
+        {
+            editor.ItemsSource.Add(
+                new PropertyCalendarPickerReactive<DateOnly>(example.Id, PlainDate)
+                {
+                    Header = $"{example.Title} ({example.Label})",
+                    Description = example.Description,
+                    Culture = example.Culture,
+                    DisplayFormat = example.DisplayFormat,
+                    Parts = example.Parts,
+                    Icon = MaterialIconKind.Calendar,
+                }
+            );
+        }
     }
 
     private PropertyTextBoxViewModel CreateDisplayNameProperty()
@@ -702,6 +825,13 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
             yield return item;
         }
     }
+
+    public BindableReactiveProperty<DateOnly?> PlainDate { get; }
+    public BindableReactiveProperty<DateTime?> CalendarDate { get; }
+    public BindableReactiveProperty<DateTimeOffset?> DateWithOffset { get; }
+    public BindableReactiveProperty<int?> Day { get; }
+    public BindableReactiveProperty<int?> Month { get; }
+    public BindableReactiveProperty<int?> Year { get; }
 
     public BindableReactiveProperty<double> Altitude { get; } = new();
     public BindableReactiveProperty<double> Latitude { get; } = new();

@@ -148,7 +148,7 @@
         <value>Дата со смещением UTC</value>
     </data>
     <data name="HistoricalControlsPageView_OffsetHint" xml:space="preserve">
-        <value>Измените дату и проверьте время и смещение UTC под полем. Отмена восстанавливает значение целиком.</value>
+        <value>Выберите сегодняшний день, чтобы увидеть подпись «Сегодня». Под полем видны точное время и смещение UTC. Отмена восстановит всё значение.</value>
     </data>
     <data name="HistoricalControlsPageView_Year" xml:space="preserve">
         <value>Год как число</value>
@@ -158,6 +158,42 @@
     </data>
     <data name="HistoricalControlsPageView_Date" xml:space="preserve">
         <value>Форматы даты</value>
+    </data>
+    <data name="DateFormats_DateLabel" xml:space="preserve">
+        <value>Дата</value>
+    </data>
+    <data name="DateFormats_ISOLabel" xml:space="preserve">
+        <value>ISO</value>
+    </data>
+    <data name="DateFormats_OffsetLabel" xml:space="preserve">
+        <value>Смещение</value>
+    </data>
+    <data name="DateFormats_DayLabel" xml:space="preserve">
+        <value>День</value>
+    </data>
+    <data name="DateFormats_MonthLabel" xml:space="preserve">
+        <value>Месяц</value>
+    </data>
+    <data name="DateFormats_YearLabel" xml:space="preserve">
+        <value>Год</value>
+    </data>
+    <data name="DateFormats_Independent" xml:space="preserve">
+        <value>День, месяц и год как числа</value>
+    </data>
+    <data name="DateFormats_IndependentHint" xml:space="preserve">
+        <value>Введите день от 1 до 31, выберите месяц или измените год. Поля хранят отдельные числа, поэтому можно выбрать 31 и февраль одновременно.</value>
+    </data>
+    <data name="DateFormats_DayHint" xml:space="preserve">
+        <value>Введите число от 1 до 31. Выбранный месяц не ограничивает это поле.</value>
+    </data>
+    <data name="DateFormats_MonthHint" xml:space="preserve">
+        <value>Выберите месяц или введите его номер. Поле показывает название, а модель хранит число от 1 до 12.</value>
+    </data>
+    <data name="DateFormats_RelativeHint" xml:space="preserve">
+        <value>Выберите вчерашний, сегодняшний или завтрашний день, чтобы увидеть относительную подпись. Модель сохраняет точную дату, время и смещение UTC.</value>
+    </data>
+    <data name="DateFormats_SharedHint" xml:space="preserve">
+        <value>Эта дата используется во всех примерах форматов внизу. Измените там одну часть и проверьте полную дату здесь.</value>
     </data>
     <data name="DateFormats_Short" xml:space="preserve">
         <value>Краткая дата</value>
@@ -178,13 +214,13 @@
         <value>В первом поле введите дату, во втором выберите её в календаре. В третьем доступны оба способа. Все три поля меняют одну дату, сохраняя время.</value>
     </data>
     <data name="DateFormats_Short_Description" xml:space="preserve">
-        <value>Введите дату в региональном формате и нажмите Enter, чтобы обновить все три поля.</value>
+        <value>Введите дату в региональном формате и нажмите Enter. Время останется прежним.</value>
     </data>
     <data name="DateFormats_Long_Description" xml:space="preserve">
         <value>Выберите день в календаре, чтобы увидеть полную дату в региональном формате.</value>
     </data>
     <data name="DateFormats_Custom_Description" xml:space="preserve">
-        <value>Шаблон гггг-мм-дд выводит год, месяц и день через дефис. Например, 2004-04-05.</value>
+        <value>Введите дату в формате гггг-мм-дд, например 2004-04-05, или выберите её в календаре. Время сохранится.</value>
     </data>
     <data name="DateFormats_Pattern_Day" xml:space="preserve">
         <value>д</value>
@@ -242,6 +278,12 @@
     </data>
     <data name="DateFormats_Full_Description" xml:space="preserve">
         <value>Сравните полное название месяца с сокращением в строке выше.</value>
+    </data>
+    <data name="DateFormats_Persian" xml:space="preserve">
+        <value>Персидский календарь</value>
+    </data>
+    <data name="DateFormats_Persian_Description" xml:space="preserve">
+        <value>Тот же день по персидскому календарю. Введите 1403/01/01 и сравните с григорианской датой 20 марта 2024 года.</value>
     </data>
     <data name="DateFormats_DayMonth" xml:space="preserve">
         <value>День и месяц</value>
@@ -983,6 +1025,9 @@
     </data>
     <data name="PropertyEditorPageViewModel_ErrorMenu_Clear_Header" xml:space="preserve">
         <value>Очистить ошибку</value>
+    </data>
+    <data name="PropertyEditorPageView_DateHint" xml:space="preserve">
+        <value>У трёх редакторов общие значения. Подтвердите дату карандашом, клавишей Enter или переходом в другую строку. Escape отменяет правку.</value>
     </data>
     <data name="PropertyEditorPageView_ShowHeaders_Text" xml:space="preserve">
         <value>Показывать заголовки свойств</value>

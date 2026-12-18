@@ -150,7 +150,7 @@
         <value>Date with UTC offset</value>
     </data>
     <data name="HistoricalControlsPageView_OffsetHint" xml:space="preserve">
-        <value>Change the date and check the time and UTC offset below. Undo restores the entire value.</value>
+        <value>Choose today to see a relative label. Check the exact time and UTC offset below. Undo restores the entire value.</value>
     </data>
     <data name="HistoricalControlsPageView_Year" xml:space="preserve">
         <value>Year as a number</value>
@@ -160,6 +160,42 @@
     </data>
     <data name="HistoricalControlsPageView_Date" xml:space="preserve">
         <value>Date formats</value>
+    </data>
+    <data name="DateFormats_DateLabel" xml:space="preserve">
+        <value>Date</value>
+    </data>
+    <data name="DateFormats_ISOLabel" xml:space="preserve">
+        <value>ISO</value>
+    </data>
+    <data name="DateFormats_OffsetLabel" xml:space="preserve">
+        <value>Offset</value>
+    </data>
+    <data name="DateFormats_DayLabel" xml:space="preserve">
+        <value>Day</value>
+    </data>
+    <data name="DateFormats_MonthLabel" xml:space="preserve">
+        <value>Month</value>
+    </data>
+    <data name="DateFormats_YearLabel" xml:space="preserve">
+        <value>Year</value>
+    </data>
+    <data name="DateFormats_Independent" xml:space="preserve">
+        <value>Day, month and year as numbers</value>
+    </data>
+    <data name="DateFormats_IndependentHint" xml:space="preserve">
+        <value>Enter a day from 1 to 31, choose a month or edit the year. Each field stores its own number, so you can choose 31 and February together.</value>
+    </data>
+    <data name="DateFormats_DayHint" xml:space="preserve">
+        <value>Type a number from 1 to 31. The selected month does not limit this field.</value>
+    </data>
+    <data name="DateFormats_MonthHint" xml:space="preserve">
+        <value>Choose a month or type its number. The field shows a name and the model stores a number from 1 to 12.</value>
+    </data>
+    <data name="DateFormats_RelativeHint" xml:space="preserve">
+        <value>Choose yesterday, today or tomorrow to see a relative label. The model keeps the exact date, time and UTC offset.</value>
+    </data>
+    <data name="DateFormats_SharedHint" xml:space="preserve">
+        <value>This date also appears in the format examples at the bottom. Change one part there and check the full date here.</value>
     </data>
     <data name="DateFormats_Short" xml:space="preserve">
         <value>Short date</value>
@@ -180,13 +216,13 @@
         <value>Type in the first field, use the calendar in the second, or try both in the third. All three edit the same date and keep its time.</value>
     </data>
     <data name="DateFormats_Short_Description" xml:space="preserve">
-        <value>Type a date in your regional format and press Enter to update all three fields.</value>
+        <value>Type a date in your regional format and press Enter. The time stays the same.</value>
     </data>
     <data name="DateFormats_Long_Description" xml:space="preserve">
         <value>Select a day from the calendar to see the long date in your region’s format.</value>
     </data>
     <data name="DateFormats_Custom_Description" xml:space="preserve">
-        <value>The custom pattern yyyy-MM-dd shows the year, month and day in that order, as in 2004-04-05.</value>
+        <value>Type a date such as 2004-04-05 or use the calendar. Both methods preserve the time.</value>
     </data>
     <data name="DateFormats_Pattern_Day" xml:space="preserve">
         <value>%d</value>
@@ -244,6 +280,12 @@
     </data>
     <data name="DateFormats_Full_Description" xml:space="preserve">
         <value>Compare the full month name for your region with the abbreviation above.</value>
+    </data>
+    <data name="DateFormats_Persian" xml:space="preserve">
+        <value>Persian calendar</value>
+    </data>
+    <data name="DateFormats_Persian_Description" xml:space="preserve">
+        <value>The same day in the Persian calendar. Enter 1403/01/01 and check that the Gregorian date is March 20, 2024.</value>
     </data>
     <data name="DateFormats_DayMonth" xml:space="preserve">
         <value>Day and month</value>
@@ -991,6 +1033,9 @@ Used to confirm saving information.
     </data>
     <data name="PropertyEditorPageViewModel_ErrorMenu_Clear_Header" xml:space="preserve">
         <value>Clear error</value>
+    </data>
+    <data name="PropertyEditorPageView_DateHint" xml:space="preserve">
+        <value>All three editors show the same values. Click the pencil, press Enter or leave the row to confirm a date. Escape cancels the edit.</value>
     </data>
     <data name="PropertyEditorPageView_ShowHeaders_Text" xml:space="preserve">
         <value>Show property headers</value>

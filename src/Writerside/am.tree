@@ -38,6 +38,7 @@
             <toc-element topic="search-box.md"/>
             <toc-element topic="splash-screens.md"/>
             <toc-element topic="tags.md"/>
+            <toc-element topic="date-picker.md"/>
             <toc-element topic="property-editor.md"/>
             <toc-element topic="dashboard-workspace.md"/>
             <toc-element topic="markdown-and-palette.md"/>

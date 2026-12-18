@@ -25,6 +25,7 @@
                 <asv:DatePickerForDateOnly
                     Grid.Column="1"
                     AutomationProperties.Name="{Binding Title}"
+                    Culture="{Binding Culture}"
                     DisplayFormat="{Binding DisplayFormat}"
                     Parts="{Binding Parts}"
                     asv:HistoricalDatePicker.Property="{Binding $parent[example:HistoricalControlsPageView].((example:HistoricalControlsPageViewModel)DataContext).PlainDate}"
@@ -270,6 +271,7 @@
                         Opacity="0.75"
                     />
                     <asv:DatePickerForDateTimeOffset
+                        UseRelativeDates="True"
                         AutomationProperties.Name="{x:Static example:RS.HistoricalControlsPageView_Offset}"
                         asv:HistoricalDatePicker.Property="{Binding DateWithOffset}"
                     />
@@ -277,20 +279,55 @@
                         Text="{Binding DateWithOffset.ViewValue.Value, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss zzz}'}"
                         Opacity="0.75"
                     />
+                    <TextBlock Classes="h2" Text="{x:Static example:RS.DateFormats_Independent}" />
                     <TextBlock
-                        Classes="h2"
-                        Text="{x:Static example:RS.HistoricalControlsPageView_Year}"
-                    />
-                    <TextBlock
-                        Text="{x:Static example:RS.HistoricalControlsPageView_YearHint}"
+                        Text="{x:Static example:RS.DateFormats_IndependentHint}"
                         TextWrapping="Wrap"
                         Opacity="0.75"
                     />
-                    <asv:DatePartPicker
-                        Part="Year"
-                        AutomationProperties.Name="{x:Static example:RS.HistoricalControlsPageView_Year}"
-                        asv:HistoricalDatePicker.Property="{Binding Year}"
-                    />
+                    <Grid
+                        ColumnDefinitions="Auto,*"
+                        RowDefinitions="Auto,Auto,Auto"
+                        ColumnSpacing="8"
+                        RowSpacing="8"
+                    >
+                        <TextBlock
+                            Text="{x:Static example:RS.DateFormats_DayLabel}"
+                            VerticalAlignment="Center"
+                        />
+                        <asv:DatePartPicker
+                            Grid.Column="1"
+                            Part="Day"
+                            InputMode="TextOnly"
+                            AutomationProperties.Name="{x:Static example:RS.DateFormats_DayLabel}"
+                            asv:HistoricalDatePicker.Property="{Binding Day}"
+                        />
+                        <TextBlock
+                            Grid.Row="1"
+                            Text="{x:Static example:RS.DateFormats_MonthLabel}"
+                            VerticalAlignment="Center"
+                        />
+                        <asv:DatePartPicker
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Part="Month"
+                            EditFormat="MM"
+                            AutomationProperties.Name="{x:Static example:RS.DateFormats_MonthLabel}"
+                            asv:HistoricalDatePicker.Property="{Binding Month}"
+                        />
+                        <TextBlock
+                            Grid.Row="2"
+                            Text="{x:Static example:RS.DateFormats_YearLabel}"
+                            VerticalAlignment="Center"
+                        />
+                        <asv:DatePartPicker
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Part="Year"
+                            AutomationProperties.Name="{x:Static example:RS.DateFormats_YearLabel}"
+                            asv:HistoricalDatePicker.Property="{Binding Year}"
+                        />
+                    </Grid>
                 </StackPanel>
             </Border>
 
@@ -310,6 +347,10 @@
                         Text="{x:Static example:RS.DateFormats_Hint}"
                         TextWrapping="Wrap"
                         Opacity="0.75"
+                    />
+                    <TextBlock
+                        Text="{Binding PlainDate.ViewValue.Value, StringFormat='{}{0:yyyy-MM-dd}'}"
+                        FontWeight="SemiBold"
                     />
                     <ItemsControl
                         ItemsSource="{x:Static example:DatePickerExample.FullDates}"

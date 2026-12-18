@@ -1,15 +1,15 @@
 # Unified date picker requirements
 
-These requirements describe a future family of date controls. The binding
-approach is agreed. Control and configuration names remain provisional.
+For binding examples, see the [Writerside guide](../src/Writerside/topics/Basic%20components/Controls/date-picker.md).
+The [compatibility review](#compatibility-review) tracks the remaining differences from Avalonia.
 
 ## Binding approaches
 
-**Option C (selected)** gives each control one two-way `Value` property with
+Each field exposes one two-way `Value` property with
 a fixed nullable type. All four controls share a field template and editing
 workflow. Clearing the value preserves the binding type.
 
-| Proposed control | Type of `Value` | Selection |
+| Control | Type of `Value` | Selection |
 | --- | --- | --- |
 | `DatePickerForDateOnly` | `DateOnly?` | Any combination of date parts |
 | `DatePickerForDateTime` | `DateTime?` | Any combination of date parts |
@@ -338,6 +338,52 @@ create none. Exercise shared models, background updates, clearing and restoratio
 the seven part combinations, English and Russian display, and both relative
 display settings. Include a date rollover without a model change.
 
-## Decisions still open
+## Compatibility review
 
-- Final control names and representation of standalone multi-part values.
+The baseline is [DatePicker](https://github.com/AvaloniaUI/Avalonia/blob/12.1.4/src/Avalonia.Controls/DateTimePickers/DatePicker.cs)
+and [CalendarDatePicker](https://github.com/AvaloniaUI/Avalonia/tree/12.1.4/src/Avalonia.Controls/CalendarDatePicker)
+in Avalonia 12.1.4. The tables cover the public members declared by these two controls
+and the user interactions they support. Inherited Avalonia properties are outside this inventory.
+Each named check is a test method in `Asv.Avalonia.Test`. Manual checks describe migration
+criteria. An open item has no equivalent public contract in the Asv pickers.
+
+### DatePicker
+
+| Native scenario | Asv configuration or difference | Check |
+|---|---|---|
+| Select a nullable timestamp with `SelectedDate` | Bind `DatePickerForDateTimeOffset.Value`. The wall time and offset survive edits. Use `InputMode="PickerOnly"` for selection without typing. | `SelectYear_WithOffsetValueOrDefault_PreservesTimeAndOffset` |
+| Show or hide day, month and year with `DayVisible`, `MonthVisible`, `YearVisible` | Select one of the seven nonempty `Parts` combinations. An empty mask is invalid. | `TryResolve_WithSelectedDate_ChangesOnlyEditableParts` and `TryResolve_UnsupportedParts_ReturnsFalse` |
+| Format each part with `DayFormat`, `MonthFormat`, `YearFormat` | Combine the tokens in `DisplayFormat` and optionally supply `EditFormat`. For automatic order use the default format or compose a pattern from the culture, as in `DatePickerExample`. Separate format properties and wheel columns are absent. | In the gallery compare numeric and named months in English and Russian, then type a new day. |
+| Limit years with `MinYear` and `MaxYear` | Set `MinDate` to January 1 and `MaxDate` to December 31 for Gregorian years. Configure the native default window of 100 years on either side explicitly if required. Tightening limits does not clamp the model. | `IsAllowed_WithBoundsAndBlackouts_IncludesLimitsAndExcludesBlockedDays`. Manually check both endpoints and an existing out-of-range selection. |
+| Navigate, accept or dismiss the wheel picker | The grid opens at the finest selectable level. Heading buttons change levels. Arrows move focus. Enter, Space or a click at the finest level accepts. Escape dismisses. There is no separate wheel confirmation step. | `Navigate_WithAllParts_WritesToBindingOnlyWhenDayIsChosen` and `Navigate_WithYearGrid_SkipsExcludedYearsAndCommitsOnlyOnSpace` |
+
+### CalendarDatePicker
+
+| Native scenario | Asv configuration or difference | Check |
+|---|---|---|
+| Bind `SelectedDate`, type or pick a date | Bind `DatePickerForDateTime.Value` with `TextAndPicker`. For dates without time use `DatePickerForDateOnly`. | `Enter_WithBoundValue_PreservesTimeAndKind` and `Navigate_WithPendingText_CommitsTextThenWaitsForConfirmation` |
+| Short, long and custom `SelectedDateFormat` with `CustomDateFormatString` | Set `DisplayFormat` to `d`, `D` or a custom date pattern. Input follows the display pattern unless `EditFormat` is set. | `Focus_WithoutEditFormat_UsesDisplayFormatForInput` and `Focus_WithEditFormat_SwitchesFormatsWithoutUpdatingModel` |
+| Convert text with `TextConverter` | Adapt the converter to accept and return `DateOnly` on the date side, including for timestamp fields. | `Enter_WithTextConverter_ChangesOnlySelectedParts` |
+| Restrict the range with `DisplayDateStart` and `DisplayDateEnd` | `MinDate` and `MaxDate` restrict selection. A browsing boundary is an open item. Users can still inspect excluded periods. | `Navigate_OutsideSelectionLimits_ShowsDisabledDaysAndAllowsReturn` |
+| Reject individual days or ranges with `BlackoutDates` | Assign a list of inclusive `(DateOnly Start, DateOnly End)` pairs. Replace the list to notify the view. | `Enter_WithRestrictedDates_ValidatesResolvedDayBeforeWriting` and `Today_WithExcludedDate_PreservesSelection` |
+| Choose `FirstDayOfWeek` or toggle `IsTodayHighlighted` | Use the same properties on the field or `CalendarEditor`. Hiding the highlight keeps the Today action available. | `WeekStart_WithCultureAndOverride_AlignsLabelsAndDays` and `Today_WithHighlightDisabled_StillSelectsToday` |
+| Open on a specific month with `DisplayDate` | `DefaultValue` or `CalendarEditor.DefaultDate` sets the initial view for an empty selection. Reading or setting the browsed date independently of a selection is open. | `Clear_WithDefaultDate_ReturnsToDefaultMonthWithoutSelecting`. For independent navigation, try opening another month while retaining a selected day. |
+| Read or write `Text` and handle `DateValidationError` | Invalid input stays in the inner text box with `DataValidationErrors`. Public raw-text binding and a validation callback are open. | `Enter_WithInvalidInput_ReportsErrorUntilCorrected`. A consumer cannot bind the rejected string through `Value`. |
+| Control `IsDropDownOpen` and observe `CalendarOpened` or `CalendarClosed` | The opener, Alt+Down and Ctrl+Down support interactive use. Programmatic popup control and lifecycle events are open. | `Dismiss_AfterChangingFocus_KeepsTheDateCommittedOnOpen`. Check the public API for a bindable open flag and both events before migrating a popup-driven workflow. |
+| Customize `PlaceholderText`, `UseFloatingPlaceholder`, `PlaceholderForeground` and their aliases `Watermark`, `UseFloatingWatermark`, `WatermarkForeground` | The theme supplies localized prompts. Customization requires styling or replacing the template's `PART_TextBox`. There are no equivalent field properties. | Inspect an empty field in each input mode and test any custom theme in both light and dark variants. |
+
+### Shared contracts and reactive integrations
+
+| Scenario | Asv configuration or difference | Check |
+|---|---|---|
+| Edit dates in a non-Gregorian calendar | The [native wheels](https://github.com/AvaloniaUI/Avalonia/blob/12.1.4/src/Avalonia.Controls/DateTimePickers/DatePickerPresenter.cs#L149-L157) and [native grid](https://github.com/AvaloniaUI/Avalonia/blob/12.1.4/src/Avalonia.Controls/Calendar/CalendarItem.cs#L46) use Gregorian arithmetic. Asv uses the field's calendar for navigation and input. | `Navigate_WithPersianCalendar_ShowsNextMonthWithoutSelecting`, `SelectMonth_InHebrewLeapYear_OffersThirteenMonths` and `TryParse_WithExplicitEra_RespectsEnteredEra` |
+| Change only the year of a leap day | The [native year selector](https://github.com/AvaloniaUI/Avalonia/blob/12.1.4/src/Avalonia.Controls/DateTimePickers/DatePickerPresenter.cs#L490-L499) can clamp the day and reset the time. Asv rejects impossible combinations and preserves the timestamp. | `TryResolve_LeapDayInNonLeapYear_RejectsYearChange` and `Enter_WithValueOrDefault_PreservesClockTimeOffsetAndHiddenDate` |
+| `Clear()` and nullable selection | `Clear()` sets the value to null when `IsClearable` permits it. | `Clear_AfterEdit_RetainsTwoWayBinding` and `Enter_WithDeletedText_RespectsIsClearable` |
+| Observe `SelectedDateChanged` | Observe `ValueProperty` or the model. There is no matching CLR event. In a Property Editor row, the draft and the committed model can differ. | `Enter_InsideCalendar_OnlyStagesTheChosenDay` and `Pencil_AfterTyping_CommitsOnceWithoutMovingTheField` |
+| Set `VerticalContentAlignment` in either picker or `HorizontalContentAlignment` in CalendarDatePicker | Use a template style for the inner text box. The native content alignment properties have no direct field equivalent. | Inspect `PART_TextBox` in the text-only and popup templates after applying the style. |
+| Assign values from styles | `Value` on the timestamp fields and `Culture` are direct properties. Bind or assign them on the control. | Inspect the property registrations and run `BindCulture_WithSameNameAndDifferentCalendar_RefreshesTextWithoutChangingDate`. |
+| Undo and redo in Historical and both Property Editor layouts | Use `HistoricalDatePicker.Property` for immediate confirmation or a reactive property row for drafts. | `Enter_WithSharedDate_CommitsOnceAndRefreshesBothPickersOnUndo`, `Editor_WithAllModelTypes_ResolvesTypedPickers` and `ApplyFromUser_WithRepeatedConfirmation_RecordsOnlyFinalTimestamp` |
+
+The open items above prevent a claim of complete native compatibility. A single independent
+numeric part uses `DatePartPicker`. A combination such as month and year currently edits
+a complete date with hidden components.

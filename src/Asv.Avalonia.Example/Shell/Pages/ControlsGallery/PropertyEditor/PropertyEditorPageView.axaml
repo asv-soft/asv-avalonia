@@ -76,6 +76,85 @@
                             Text="{x:Static example:RS.PropertyEditorPageView_ModelValues_Title}"
                         />
 
+                        <TextBlock
+                            Text="{x:Static example:RS.PropertyEditorPageView_DateHint}"
+                            TextWrapping="Wrap"
+                            Classes="description"
+                        />
+                        <Grid
+                            ColumnDefinitions="Auto,*"
+                            ColumnSpacing="18"
+                            RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+                            RowSpacing="8"
+                        >
+                            <TextBlock
+                                Grid.Row="0"
+                                Classes="description value-label"
+                                Text="{x:Static example:RS.DateFormats_DateLabel}"
+                            />
+                            <TextBlock
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                Classes="value-text"
+                                Text="{Binding PlainDate.Value, StringFormat='{}{0:yyyy-MM-dd}', TargetNullValue=—}"
+                            />
+                            <TextBlock
+                                Grid.Row="1"
+                                Classes="description value-label"
+                                Text="{x:Static example:RS.DateFormats_ISOLabel}"
+                            />
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Classes="value-text"
+                                Text="{Binding CalendarDate.Value, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}', TargetNullValue=—}"
+                            />
+                            <TextBlock
+                                Grid.Row="2"
+                                Classes="description value-label"
+                                Text="{x:Static example:RS.DateFormats_OffsetLabel}"
+                            />
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Classes="value-text"
+                                Text="{Binding DateWithOffset.Value, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss zzz}', TargetNullValue=—}"
+                            />
+                            <TextBlock
+                                Grid.Row="3"
+                                Classes="description value-label"
+                                Text="{x:Static example:RS.DateFormats_DayLabel}"
+                            />
+                            <TextBlock
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                Classes="value-text"
+                                Text="{Binding Day.Value, TargetNullValue=—}"
+                            />
+                            <TextBlock
+                                Grid.Row="4"
+                                Classes="description value-label"
+                                Text="{x:Static example:RS.DateFormats_MonthLabel}"
+                            />
+                            <TextBlock
+                                Grid.Row="4"
+                                Grid.Column="1"
+                                Classes="value-text"
+                                Text="{Binding Month.Value, TargetNullValue=—}"
+                            />
+                            <TextBlock
+                                Grid.Row="5"
+                                Classes="description value-label"
+                                Text="{x:Static example:RS.DateFormats_YearLabel}"
+                            />
+                            <TextBlock
+                                Grid.Row="5"
+                                Grid.Column="1"
+                                Classes="value-text"
+                                Text="{Binding Year.Value, TargetNullValue=—}"
+                            />
+                        </Grid>
+                        <Separator />
                         <Grid
                             ColumnDefinitions="180,*"
                             RowDefinitions="Auto,Auto,Auto,Auto,Auto"

@@ -177,11 +177,20 @@ namespace Asv.Avalonia.Example {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to The custom pattern yyyy-MM-dd shows the year, month and day in that order, as in 2004-04-05..
+        ///     Looks up a localized string similar to Type a date such as 2004-04-05 or use the calendar. Both methods preserve the time..
         /// </summary>
         public static string DateFormats_Custom_Description {
             get {
                 return ResourceManager.GetString("DateFormats_Custom_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Date.
+        /// </summary>
+        public static string DateFormats_DateLabel {
+            get {
+                return ResourceManager.GetString("DateFormats_DateLabel", resourceCulture);
             }
         }
 
@@ -191,6 +200,24 @@ namespace Asv.Avalonia.Example {
         public static string DateFormats_Day {
             get {
                 return ResourceManager.GetString("DateFormats_Day", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Type a number from 1 to 31. The selected month does not limit this field..
+        /// </summary>
+        public static string DateFormats_DayHint {
+            get {
+                return ResourceManager.GetString("DateFormats_DayHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Day.
+        /// </summary>
+        public static string DateFormats_DayLabel {
+            get {
+                return ResourceManager.GetString("DateFormats_DayLabel", resourceCulture);
             }
         }
 
@@ -267,6 +294,33 @@ namespace Asv.Avalonia.Example {
         }
 
         /// <summary>
+        ///     Looks up a localized string similar to ISO.
+        /// </summary>
+        public static string DateFormats_ISOLabel {
+            get {
+                return ResourceManager.GetString("DateFormats_ISOLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Day, month and year as numbers.
+        /// </summary>
+        public static string DateFormats_Independent {
+            get {
+                return ResourceManager.GetString("DateFormats_Independent", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Enter a day from 1 to 31, choose a month or edit the year. Each field stores its own number, so you can choose 31 and February together..
+        /// </summary>
+        public static string DateFormats_IndependentHint {
+            get {
+                return ResourceManager.GetString("DateFormats_IndependentHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///     Looks up a localized string similar to Long date.
         /// </summary>
         public static string DateFormats_Long {
@@ -290,6 +344,24 @@ namespace Asv.Avalonia.Example {
         public static string DateFormats_Month {
             get {
                 return ResourceManager.GetString("DateFormats_Month", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Choose a month or type its number. The field shows a name and the model stores a number from 1 to 12..
+        /// </summary>
+        public static string DateFormats_MonthHint {
+            get {
+                return ResourceManager.GetString("DateFormats_MonthHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Month.
+        /// </summary>
+        public static string DateFormats_MonthLabel {
+            get {
+                return ResourceManager.GetString("DateFormats_MonthLabel", resourceCulture);
             }
         }
 
@@ -335,6 +407,15 @@ namespace Asv.Avalonia.Example {
         public static string DateFormats_Numeric_Description {
             get {
                 return ResourceManager.GetString("DateFormats_Numeric_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Offset.
+        /// </summary>
+        public static string DateFormats_OffsetLabel {
+            get {
+                return ResourceManager.GetString("DateFormats_OffsetLabel", resourceCulture);
             }
         }
 
@@ -447,6 +528,42 @@ namespace Asv.Avalonia.Example {
         }
 
         /// <summary>
+        ///     Looks up a localized string similar to Persian calendar.
+        /// </summary>
+        public static string DateFormats_Persian {
+            get {
+                return ResourceManager.GetString("DateFormats_Persian", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to The same day in the Persian calendar. Enter 1403/01/01 and check that the Gregorian date is March 20, 2024..
+        /// </summary>
+        public static string DateFormats_Persian_Description {
+            get {
+                return ResourceManager.GetString("DateFormats_Persian_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Choose yesterday, today or tomorrow to see a relative label. The model keeps the exact date, time and UTC offset..
+        /// </summary>
+        public static string DateFormats_RelativeHint {
+            get {
+                return ResourceManager.GetString("DateFormats_RelativeHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to This date also appears in the format examples at the bottom. Change one part there and check the full date here..
+        /// </summary>
+        public static string DateFormats_SharedHint {
+            get {
+                return ResourceManager.GetString("DateFormats_SharedHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///     Looks up a localized string similar to Short date.
         /// </summary>
         public static string DateFormats_Short {
@@ -456,7 +573,7 @@ namespace Asv.Avalonia.Example {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Type a date in your regional format and press Enter to update all three fields..
+        ///     Looks up a localized string similar to Type a date in your regional format and press Enter. The time stays the same..
         /// </summary>
         public static string DateFormats_Short_Description {
             get {
@@ -488,6 +605,15 @@ namespace Asv.Avalonia.Example {
         public static string DateFormats_Year {
             get {
                 return ResourceManager.GetString("DateFormats_Year", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Year.
+        /// </summary>
+        public static string DateFormats_YearLabel {
+            get {
+                return ResourceManager.GetString("DateFormats_YearLabel", resourceCulture);
             }
         }
 
@@ -1158,7 +1284,7 @@ namespace Asv.Avalonia.Example {
         }
 
         /// <summary>
-        ///     Looks up a localized string similar to Change the date and check the time and UTC offset below. Undo restores the entire value..
+        ///     Looks up a localized string similar to Choose today to see a relative label. Check the exact time and UTC offset below. Undo restores the entire value..
         /// </summary>
         public static string HistoricalControlsPageView_OffsetHint {
             get {
@@ -1860,6 +1986,15 @@ namespace Asv.Avalonia.Example {
             }
         }
         
+        /// <summary>
+        ///     Looks up a localized string similar to All three editors show the same values. Click the pencil, press Enter or leave the row to confirm a date. Escape cancels the edit..
+        /// </summary>
+        public static string PropertyEditorPageView_DateHint {
+            get {
+                return ResourceManager.GetString("PropertyEditorPageView_DateHint", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///     Looks up a localized string similar to Display name.
         /// </summary>
