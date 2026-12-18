@@ -63,6 +63,30 @@ namespace Asv.Avalonia {
             }
         }
 
+        public static string DatePicker_PreviousMonth {
+            get {
+                return ResourceManager.GetString("DatePicker_PreviousMonth", resourceCulture);
+            }
+        }
+
+        public static string DatePicker_NextMonth {
+            get {
+                return ResourceManager.GetString("DatePicker_NextMonth", resourceCulture);
+            }
+        }
+
+        public static string DatePicker_Today {
+            get {
+                return ResourceManager.GetString("DatePicker_Today", resourceCulture);
+            }
+        }
+
+        public static string DatePicker_Clear {
+            get {
+                return ResourceManager.GetString("DatePicker_Clear", resourceCulture);
+            }
+        }
+
         public static string DatePicker_Day {
             get {
                 return ResourceManager.GetString("DatePicker_Day", resourceCulture);

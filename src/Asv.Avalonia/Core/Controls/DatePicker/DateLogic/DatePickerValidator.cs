@@ -5,18 +5,46 @@ namespace Asv.Avalonia;
 /// <summary>Shared calendar rules for typed input and picker selections.</summary>
 internal static class DatePickerValidator
 {
+    private static readonly Lazy<DateOnly> JapaneseMinimum = new(FindJapaneseMinimum);
+
     /// <summary>Shares the same hidden components between exact parsing and date resolution.</summary>
     public static DateOnly GetSourceDate(
         (DateOnly? Selected, DateOnly? Default) dates,
         DateOnly? today = null
     ) => dates.Selected ?? dates.Default ?? today ?? DateOnly.FromDateTime(DateTime.Today);
 
-    /// <summary>Checks the calendar's representable range before reading its components.</summary>
-    public static bool IsSupported(DateOnly date, Calendar calendar)
+    /// <summary>Returns the first day for which the calendar can supply all date components.</summary>
+    public static DateOnly GetMinimum(Calendar calendar) =>
+        calendar is JapaneseCalendar
+            ? JapaneseMinimum.Value
+            : DateOnly.FromDateTime(calendar.MinSupportedDateTime);
+
+    /// <summary>
+    /// Platform era data can start later than the Japanese calendar's declared minimum.
+    /// Probe once, since reading the year or formatting a day without an era throws.
+    /// </summary>
+    private static DateOnly FindJapaneseMinimum()
     {
-        var value = date.ToDateTime(TimeOnly.MinValue);
-        return value >= calendar.MinSupportedDateTime && value <= calendar.MaxSupportedDateTime;
+        var calendar = new JapaneseCalendar();
+        var day = calendar.MinSupportedDateTime;
+        while (true)
+        {
+            try
+            {
+                calendar.GetEra(day);
+                return DateOnly.FromDateTime(day);
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                day = day.AddDays(1);
+            }
+        }
     }
+
+    /// <summary>Checks the calendar's representable range before reading its components.</summary>
+    public static bool IsSupported(DateOnly date, Calendar calendar) =>
+        date >= GetMinimum(calendar)
+        && date <= DateOnly.FromDateTime(calendar.MaxSupportedDateTime);
 
     /// <summary>
     /// Applies a parsed date or converter result in the calendar used to display it.
@@ -30,7 +58,10 @@ internal static class DatePickerValidator
         out DateOnly result
     )
     {
-        if (!IsSupported(input, calendar))
+        if (
+            !IsSupported(input, calendar)
+            || (parts != DateParts.All && !IsSupported(source, calendar))
+        )
         {
             result = default;
             return false;

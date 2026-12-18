@@ -5,6 +5,30 @@ namespace Asv.Avalonia.Test;
 
 public sealed class DatePickerValidatorTest
 {
+    [Fact]
+    public void TryResolve_WithUnsupportedSource_OnlyAllowsFullReplacement()
+    {
+        // Arrange
+        var calendar = new JapaneseCalendar();
+        var source = DateOnly.MinValue;
+        var input = new DateOnly(2024, 2, 29);
+
+        // Act
+        var partial = DatePickerValidator.TryResolve(source, input, DateParts.Day, calendar, out _);
+        var full = DatePickerValidator.TryResolve(
+            source,
+            input,
+            DateParts.All,
+            calendar,
+            out var result
+        );
+
+        // Assert
+        Assert.False(partial);
+        Assert.True(full);
+        Assert.Equal(input, result);
+    }
+
     [Theory]
     [InlineData(DateParts.Month, "2019-04-15", "2019-05-15")]
     [InlineData(DateParts.Day, "1989-01-15", "1989-01-02")]

@@ -20,6 +20,36 @@ public sealed class DatePickerForDateOnlyTest
     private static readonly DateOnly LeapDay = new(2024, 2, 29);
 
     [AvaloniaFact]
+    public void BindCulture_WithSameNameAndDifferentCalendar_RefreshesTextWithoutChangingDate()
+    {
+        // Arrange
+        var gregorian = new CultureInfo("fa-IR");
+        gregorian.DateTimeFormat.Calendar = new GregorianCalendar();
+        var persian = new CultureInfo("fa-IR");
+        persian.DateTimeFormat.Calendar = new PersianCalendar();
+        using var culture = new BindableReactiveProperty<CultureInfo>(gregorian);
+        var date = new DateOnly(2024, 3, 20);
+        var picker = new DatePickerForDateOnly
+        {
+            DataContext = culture,
+            Value = date,
+            DisplayFormat = "yyyy-MM-dd",
+        };
+        picker.Bind(DatePickerBase.CultureProperty, new Binding(nameof(culture.Value)));
+        using var scene = new DatePickerTestScene(picker);
+
+        // Act
+        var initial = scene.Input.Text;
+        culture.OnNext(persian);
+        scene.Flush();
+
+        // Assert
+        Assert.Equal("2024-03-20", initial);
+        Assert.Equal("1403-01-01", scene.Input.Text);
+        Assert.Equal(date, picker.Value);
+    }
+
+    [AvaloniaFact]
     public void Enter_WithFullDate_UpdatesBoundValueOnlyOnConfirmation()
     {
         // Arrange

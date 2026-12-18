@@ -1,0 +1,141 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Asv.Avalonia"
+    xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+>
+    <Design.PreviewWith>
+        <Border Background="{DynamicResource SystemRegionBrush}" Padding="16">
+            <controls:CalendarEditor SelectedDate="2026-04-14" />
+        </Border>
+    </Design.PreviewWith>
+
+    <Styles.Resources>
+        <ControlTheme x:Key="{x:Type controls:CalendarEditor}" TargetType="controls:CalendarEditor">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter
+                Property="Background"
+                Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
+            />
+            <Setter
+                Property="BorderBrush"
+                Value="{DynamicResource SystemControlForegroundBaseLowBrush}"
+            />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}"
+                    >
+                        <StackPanel Spacing="4">
+                            <StackPanel.Styles>
+                                <Style Selector="Button">
+                                    <Setter
+                                        Property="Theme"
+                                        Value="{StaticResource TransparentButton}"
+                                    />
+                                    <Setter Property="Padding" Value="6,0" />
+                                    <Setter Property="Height" Value="32" />
+                                    <Setter Property="HorizontalContentAlignment" Value="Center" />
+                                    <Setter Property="VerticalContentAlignment" Value="Center" />
+                                </Style>
+                                <Style Selector="TextBlock.weekday">
+                                    <Setter Property="HorizontalAlignment" Value="Center" />
+                                    <Setter Property="FontSize" Value="12" />
+                                    <Setter Property="Opacity" Value="0.7" />
+                                </Style>
+                                <Style Selector="Button.day">
+                                    <Setter Property="Width" Value="32" />
+                                    <Setter Property="Margin" Value="2,0" />
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="CornerRadius" Value="16" />
+                                    <Setter Property="HorizontalAlignment" Value="Center" />
+                                </Style>
+                                <Style Selector="Button.day:inactive">
+                                    <Setter Property="Opacity" Value="0.55" />
+                                </Style>
+                                <Style Selector="Button.day:today">
+                                    <Setter Property="BorderThickness" Value="1" />
+                                    <Setter
+                                        Property="BorderBrush"
+                                        Value="{DynamicResource AccentButtonBackground}"
+                                    />
+                                </Style>
+                                <Style Selector="Button.day:selected">
+                                    <Setter
+                                        Property="Background"
+                                        Value="{DynamicResource AccentButtonBackground}"
+                                    />
+                                    <Setter
+                                        Property="Foreground"
+                                        Value="{DynamicResource AccentButtonForeground}"
+                                    />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                </Style>
+                            </StackPanel.Styles>
+                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                <TextBlock
+                                    x:Name="PART_Header"
+                                    Margin="6,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="16"
+                                    FontWeight="SemiBold"
+                                />
+                                <Button
+                                    x:Name="PART_PreviousButton"
+                                    Grid.Column="1"
+                                    AutomationProperties.Name="{x:Static controls:RS.DatePicker_PreviousMonth}"
+                                    ToolTip.Tip="{x:Static controls:RS.DatePicker_PreviousMonth}"
+                                >
+                                    <icons:MaterialIcon Kind="ChevronLeft" Width="18" Height="18" />
+                                </Button>
+                                <Button
+                                    x:Name="PART_NextButton"
+                                    Grid.Column="2"
+                                    AutomationProperties.Name="{x:Static controls:RS.DatePicker_NextMonth}"
+                                    ToolTip.Tip="{x:Static controls:RS.DatePicker_NextMonth}"
+                                >
+                                    <icons:MaterialIcon
+                                        Kind="ChevronRight"
+                                        Width="18"
+                                        Height="18"
+                                    />
+                                </Button>
+                            </Grid>
+                            <TextBlock
+                                x:Name="PART_Unavailable"
+                                Margin="6,0"
+                                Text="{x:Static controls:RS.DatePicker_DateUnavailable}"
+                                TextWrapping="Wrap"
+                            />
+                            <UniformGrid x:Name="PART_Weekdays" Columns="7" />
+                            <UniformGrid x:Name="PART_Days" Columns="7" Rows="6" />
+                            <Separator Background="{TemplateBinding BorderBrush}" Height="1" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Button
+                                    x:Name="PART_TodayButton"
+                                    HorizontalAlignment="Left"
+                                    Foreground="{DynamicResource SystemControlForegroundAccentBrush}"
+                                    Content="{x:Static controls:RS.DatePicker_Today}"
+                                />
+                                <Button
+                                    x:Name="PART_ClearButton"
+                                    Grid.Column="1"
+                                    IsVisible="{TemplateBinding IsClearable}"
+                                    Content="{x:Static controls:RS.DatePicker_Clear}"
+                                />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+</Styles>

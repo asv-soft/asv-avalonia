@@ -116,6 +116,10 @@ determines what they see. Preserve culture-aware ordering, localized short
 and long dates, individual part formats, custom .NET patterns and custom
 text conversion. Supply a localized default when no format is specified.
 Use the selected culture's calendar for both editable and hidden parts.
+The pickers and standalone calendar expose `Culture` as an Avalonia direct
+property. Assign or bind a new `CultureInfo` instance to change the calendar,
+first weekday or date formats, even when the culture name stays the same.
+Style setters and in-place changes to the current instance are unsupported.
 When the input format omits the era, retain the source date's era. Reject
 dates that fall outside the implied or explicitly entered era.
 Keep the resolved date as a `DateOnly` when exchanging it with the calendar.

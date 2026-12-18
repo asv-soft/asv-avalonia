@@ -14,10 +14,12 @@ public abstract class DatePickerBase : TemplatedControl
     private TextBox? _input;
     private string? _committedText;
 
-    public static readonly StyledProperty<CultureInfo?> CultureProperty = AvaloniaProperty.Register<
-        DatePickerBase,
-        CultureInfo?
-    >(nameof(Culture));
+    public static readonly DirectProperty<DatePickerBase, CultureInfo?> CultureProperty =
+        AvaloniaProperty.RegisterDirect<DatePickerBase, CultureInfo?>(
+            nameof(Culture),
+            picker => picker.Culture,
+            (picker, value) => picker.Culture = value
+        );
 
     public static readonly StyledProperty<string?> DisplayFormatProperty =
         AvaloniaProperty.Register<DatePickerBase, string?>(nameof(DisplayFormat));
@@ -28,10 +30,21 @@ public abstract class DatePickerBase : TemplatedControl
     >(nameof(EditFormat));
 
     /// <summary>Overrides the current culture for both formatting and parsing.</summary>
+    /// <remarks>Replace the instance to refresh formats that <see cref="CultureInfo.Equals(object)"/> ignores.</remarks>
     public CultureInfo? Culture
     {
-        get => GetValue(CultureProperty);
-        set => SetValue(CultureProperty, value);
+        get;
+        set
+        {
+            if (ReferenceEquals(field, value))
+            {
+                return;
+            }
+
+            var previous = field;
+            field = value;
+            RaisePropertyChanged(CultureProperty, previous, value);
+        }
     }
 
     /// <summary>The .NET date format to display. By default the editable parts determine the format.</summary>

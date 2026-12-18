@@ -21,6 +21,18 @@
     <data name="DatePicker_DateUnavailable" xml:space="preserve">
         <value>Дата недоступна</value>
     </data>
+    <data name="DatePicker_PreviousMonth" xml:space="preserve">
+        <value>Предыдущий месяц</value>
+    </data>
+    <data name="DatePicker_NextMonth" xml:space="preserve">
+        <value>Следующий месяц</value>
+    </data>
+    <data name="DatePicker_Today" xml:space="preserve">
+        <value>Сегодня</value>
+    </data>
+    <data name="DatePicker_Clear" xml:space="preserve">
+        <value>Очистить</value>
+    </data>
     <data name="DatePicker_Day" xml:space="preserve">
         <value>день</value>
     </data>
