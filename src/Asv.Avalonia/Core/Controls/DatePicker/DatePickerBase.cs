@@ -4,15 +4,31 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 
 namespace Asv.Avalonia;
 
 /// <summary>Provides the text field and editing behavior shared by date pickers.</summary>
+[TemplatePart("PART_Popup", typeof(Popup))]
+[TemplatePart("PART_OpenButton", typeof(Button))]
 [TemplatePart("PART_TextBox", typeof(TextBox))]
 public abstract class DatePickerBase : TemplatedControl
 {
+    private Popup? _popup;
+    private Button? _opener;
     private TextBox? _input;
     private string? _committedText;
+
+    public static readonly StyledProperty<DateInputMode> InputModeProperty =
+        AvaloniaProperty.Register<DatePickerBase, DateInputMode>(nameof(InputMode));
+
+    /// <summary>Allows typing, popup selection, or both (the default).</summary>
+    public DateInputMode InputMode
+    {
+        get => GetValue(InputModeProperty);
+        set => SetValue(InputModeProperty, value);
+    }
 
     public static readonly DirectProperty<DatePickerBase, CultureInfo?> CultureProperty =
         AvaloniaProperty.RegisterDirect<DatePickerBase, CultureInfo?>(
@@ -107,16 +123,20 @@ public abstract class DatePickerBase : TemplatedControl
         }
 
         DataValidationErrors.ClearErrors(_input);
-        _committedText = FormatValue(_input.IsFocused);
+        _committedText = FormatValue(_input.IsFocused && InputMode != DateInputMode.PickerOnly);
         _input.Text = _committedText;
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (
-            change.Property == DataContextProperty
-            || change.Property == CultureProperty
+        if (change.Property == DataContextProperty || change.Property == InputModeProperty)
+        {
+            _popup?.Close();
+            RefreshText();
+        }
+        else if (
+            change.Property == CultureProperty
             || change.Property == DisplayFormatProperty
             || change.Property == EditFormatProperty
         )
@@ -136,20 +156,99 @@ public abstract class DatePickerBase : TemplatedControl
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
+        if (_opener is not null)
+        {
+            _opener.Click -= OpenPicker;
+        }
+
+        _popup?.Close();
+        _input?.RemoveHandler(PointerReleasedEvent, OnInputReleased);
         base.OnApplyTemplate(e);
         _input = e.NameScope.Get<TextBox>("PART_TextBox");
+        _input.AddHandler(PointerReleasedEvent, OnInputReleased, handledEventsToo: true);
+        _popup = e.NameScope.Find<Popup>("PART_Popup");
+        _opener = e.NameScope.Find<Button>("PART_OpenButton");
+        if (_opener is not null)
+        {
+            _opener.Click += OpenPicker;
+        }
+
         RefreshText();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _popup?.Close();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void OnInputReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (
+            InputMode == DateInputMode.PickerOnly
+            && e.InitialPressMouseButton == MouseButton.Left
+            && e.Source is Visual source
+            && source.FindAncestorOfType<Button>(includeSelf: true) is null
+        )
+        {
+            OpenPicker();
+        }
+    }
+
+    private void OpenPicker(object? sender, RoutedEventArgs e) => OpenPicker();
+
+    private void OpenPicker()
+    {
+        if (_popup is not { IsOpen: false } popup || InputMode == DateInputMode.TextOnly)
+        {
+            return;
+        }
+
+        CommitInput(discardInvalid: true);
+        popup.Open();
+        OnPickerOpened();
+    }
+
+    /// <summary>Moves keyboard focus to the initial selection in the popup.</summary>
+    protected abstract void OnPickerOpened();
+
+    /// <summary>Returns keyboard focus to the field after selection or cancellation.</summary>
+    protected void ClosePicker()
+    {
+        _popup?.Close();
+        _input?.Focus();
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
+        if (_popup is { IsOpen: true })
+        {
+            if (e.Key == Key.Escape)
+            {
+                ClosePicker();
+                e.Handled = true;
+            }
+            return;
+        }
+
         if (e.Source != _input || e.Handled)
         {
             return;
         }
 
-        if (e.Key == Key.Enter)
+        if (
+            InputMode != DateInputMode.TextOnly
+            && (
+                (e.Key == Key.Down && e.KeyModifiers is KeyModifiers.Alt or KeyModifiers.Control)
+                || (InputMode == DateInputMode.PickerOnly && e.Key == Key.Enter)
+            )
+        )
+        {
+            OpenPicker();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter)
         {
             CommitInput();
             e.Handled = true;
@@ -157,6 +256,17 @@ public abstract class DatePickerBase : TemplatedControl
         else if (e.Key == Key.Escape)
         {
             RefreshText();
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Open on release so the newly focused button cannot consume the same Space key.</summary>
+    protected override void OnKeyUp(KeyEventArgs e)
+    {
+        base.OnKeyUp(e);
+        if (e.Source == _input && InputMode == DateInputMode.PickerOnly && e.Key == Key.Space)
+        {
+            OpenPicker();
             e.Handled = true;
         }
     }
@@ -170,7 +280,16 @@ public abstract class DatePickerBase : TemplatedControl
         }
     }
 
-    private void CommitInput()
+    /// <summary>Reports invalid typing or a selection outside the typed value's range.</summary>
+    protected void ShowInputError()
+    {
+        if (_input is not null)
+        {
+            DataValidationErrors.SetErrors(_input, [GetInputError()]);
+        }
+    }
+
+    private void CommitInput(bool discardInvalid = false)
     {
         if (_input is null)
         {
@@ -191,9 +310,9 @@ public abstract class DatePickerBase : TemplatedControl
                 ClearValue();
             }
         }
-        else if (!TryApplyText(text))
+        else if (!TryApplyText(text) && !discardInvalid)
         {
-            DataValidationErrors.SetErrors(_input, [GetInputError()]);
+            ShowInputError();
             return;
         }
 

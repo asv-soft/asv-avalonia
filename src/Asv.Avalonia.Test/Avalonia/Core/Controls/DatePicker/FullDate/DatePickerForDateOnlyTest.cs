@@ -53,7 +53,7 @@ public sealed class DatePickerForDateOnlyTest
     public void Enter_WithFullDate_UpdatesBoundValueOnlyOnConfirmation()
     {
         // Arrange
-        using var scene = new Scene();
+        using var scene = new Scene(DateInputMode.TextOnly);
 
         // Act
         scene.Type(LeapDay.ToString("d"));
@@ -509,10 +509,11 @@ public sealed class DatePickerForDateOnlyTest
 
     private sealed class Scene : UiTestScene
     {
-        public Scene()
+        public Scene(DateInputMode mode = DateInputMode.TextAndPicker)
             : base(width: 320, themes: [AvaloniaTheme], show: false)
         {
             Model = Track(new BindableReactiveProperty<DateOnly?>(Original));
+            Picker.InputMode = mode;
             Window.DataContext = Model;
             Picker.Bind(DatePickerForDateOnly.ValueProperty, new Binding(nameof(Model.Value)));
             Window.Content = new StackPanel { Children = { Picker, After } };

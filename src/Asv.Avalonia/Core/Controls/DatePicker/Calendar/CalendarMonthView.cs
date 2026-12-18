@@ -34,8 +34,10 @@ internal sealed class CalendarMonthView
     public void Show(bool visible) => _labels.IsVisible = _grid.IsVisible = visible;
 
     public Button? FindDay(DateOnly date) =>
-        _days.FirstOrDefault(cell => cell.Date == date && cell.IsEnabled)
-        ?? _days.FirstOrDefault(cell => cell.IsEnabled && !cell.Classes.Contains(":inactive"));
+        _days.FirstOrDefault(cell => cell.Date == date && cell.IsEnabled);
+
+    public Button? FirstEnabledDay =>
+        _days.FirstOrDefault(cell => cell.IsEnabled && !cell.Classes.Contains(":inactive"));
 
     /// <summary>Cells outside the calendar's supported range stay empty.</summary>
     public void Update(

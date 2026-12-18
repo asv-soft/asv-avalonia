@@ -19,6 +19,35 @@ internal readonly struct CalendarPeriod(DateOnly start, DateOnly end)
     public DateOnly? Next(Calendar calendar) =>
         End < DateOnly.FromDateTime(calendar.MaxSupportedDateTime) ? End.AddDays(1) : null;
 
+    /// <summary>Moves by actual grid cells, including partial months and years at era boundaries.</summary>
+    public CalendarPeriod? Move(int step, bool years, Calendar calendar)
+    {
+        var period = this;
+        for (var i = 0; i < Math.Abs(step); i++)
+        {
+            var adjacent = step < 0 ? period.Previous(calendar) : period.Next(calendar);
+            if (adjacent is not { } date)
+            {
+                return null;
+            }
+
+            if (years)
+            {
+                period = Year(date, calendar);
+            }
+            else
+            {
+                var era = new CalendarEra(
+                    calendar,
+                    calendar.GetEra(date.ToDateTime(TimeOnly.MinValue))
+                );
+                period = era.Restrict(FullMonth(date, calendar));
+            }
+        }
+
+        return period;
+    }
+
     public static CalendarPeriod FullMonth(DateOnly date, Calendar calendar)
     {
         var value = date.ToDateTime(TimeOnly.MinValue);

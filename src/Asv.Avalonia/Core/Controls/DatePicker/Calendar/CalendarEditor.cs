@@ -29,6 +29,13 @@ public sealed class CalendarEditor : TemplatedControl
     private CalendarMode? _mode;
     private DateOnly? _displayDate;
 
+    /// <summary>Accept fallback focus without adding a Tab stop before the calendar buttons.</summary>
+    static CalendarEditor()
+    {
+        FocusableProperty.OverrideDefaultValue<CalendarEditor>(true);
+        IsTabStopProperty.OverrideDefaultValue<CalendarEditor>(false);
+    }
+
     public CalendarEditor()
     {
         AddHandler(Button.ClickEvent, OnButtonClick);
@@ -57,8 +64,10 @@ public sealed class CalendarEditor : TemplatedControl
         set => SetValue(DefaultDateProperty, value);
     }
 
-    public static readonly StyledProperty<DateParts> PartsProperty =
-        CalendarPickerBase.PartsProperty.AddOwner<CalendarEditor>();
+    public static readonly StyledProperty<DateParts> PartsProperty = AvaloniaProperty.Register<
+        CalendarEditor,
+        DateParts
+    >(nameof(Parts), DateParts.All);
 
     /// <summary>Controls the available grids and which parts of the date can change.</summary>
     public DateParts Parts
@@ -176,7 +185,15 @@ public sealed class CalendarEditor : TemplatedControl
             || change.Property == CultureProperty
         )
         {
+            var restoreFocus = IsKeyboardFocusWithin;
             ResetView();
+            if (
+                restoreFocus
+                && _view?.FindDate(SourceDate)?.Focus(NavigationMethod.Directional) != true
+            )
+            {
+                Focus(NavigationMethod.Directional);
+            }
         }
         else if (
             change.Property == FirstDayOfWeekProperty
@@ -209,6 +226,20 @@ public sealed class CalendarEditor : TemplatedControl
 
     internal DateOnly SourceDate => DatePickerValidator.GetSourceDate((SelectedDate, DefaultDate));
 
+    /// <summary>The hosting field owns the typed value and can reject an unrepresentable timestamp.</summary>
+    internal event Action<DateOnly?>? DateChosen;
+
+    /// <summary>Keep Escape available inside the popup even when all calendar actions are disabled.</summary>
+    internal void FocusSelection()
+    {
+        ApplyTemplate();
+        ResetView();
+        if (_view?.FocusDate(SourceDate, NavigationMethod.Directional) != true)
+        {
+            Focus(NavigationMethod.Directional);
+        }
+    }
+
     private void ResetView()
     {
         _mode = null;
@@ -217,6 +248,130 @@ public sealed class CalendarEditor : TemplatedControl
     }
 
     private void RefreshView() => _view?.Update(this, _displayDate ?? SourceDate);
+
+    /// <summary>Arrow keys move focus only. Buttons handle pointer, Enter and Space activation.</summary>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (
+            e.Handled
+            || e.Source is not CalendarDayCell and not CalendarPeriodCell
+            || e.Source is not Button { Parent: UniformGrid grid } cell
+            || _view is null
+        )
+        {
+            return;
+        }
+
+        var step = e.Key switch
+        {
+            Key.Left => -1,
+            Key.Right => 1,
+            Key.Up => -grid.Columns,
+            Key.Down => grid.Columns,
+            _ => 0,
+        };
+        if (step == 0)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        var index = grid.Children.IndexOf(cell) + step;
+        for (var i = index; i >= 0 && i < grid.Children.Count; i += step)
+        {
+            if (grid.Children[i] is not Button { IsEnabled: true, IsVisible: true } next)
+            {
+                continue;
+            }
+
+            if (!next.Classes.Contains(":inactive"))
+            {
+                next.Focus(NavigationMethod.Directional);
+                return;
+            }
+
+            FocusPage(next is CalendarDayCell day ? day.Date : ((CalendarPeriodCell)next).Target);
+            return;
+        }
+
+        if (cell is CalendarDayCell { Date: { } current })
+        {
+            FocusPage(FindNextDay(current, step));
+        }
+        else if (cell is CalendarPeriodCell period && Parts.HasFlag(DateParts.Year))
+        {
+            FocusPage(FindNextPeriod(period.Period, step));
+        }
+    }
+
+    /// <summary>Skip whole blackout ranges while keeping vertical moves on the same weekday.</summary>
+    private DateOnly? FindNextDay(DateOnly current, int step)
+    {
+        var number = current.DayNumber + step;
+        while (number >= 0 && number <= DateOnly.MaxValue.DayNumber)
+        {
+            var date = DateOnly.FromDayNumber(number);
+            if (date < MinDate || date > MaxDate)
+            {
+                break;
+            }
+
+            if (DatePickerValidator.FindBlackout(date, BlackoutDates ?? []) is not { } range)
+            {
+                return CanSelectDay(date) ? date : null;
+            }
+
+            var boundary = step < 0 ? range.Start : range.End;
+            var steps = ((boundary.DayNumber - number) / step) + 1;
+            number += steps * step;
+        }
+
+        return null;
+    }
+
+    /// <summary>Preserve the arrow stride when disabled cells or page edges interrupt a row.</summary>
+    private DateOnly? FindNextPeriod(CalendarPeriod period, int step)
+    {
+        var calendar = (Culture ?? CultureInfo.CurrentCulture).DateTimeFormat.Calendar;
+        while (period.Move(step, Mode == CalendarMode.Decade, calendar) is { } next)
+        {
+            if (Mode == SelectionMode && (step < 0 ? next.End < MinDate : next.Start > MaxDate))
+            {
+                break;
+            }
+
+            if (
+                GetPeriodTarget(next, calendar) is { } target
+                && (Mode != SelectionMode || TrySelect(target.Start, out _))
+            )
+            {
+                return target.Start;
+            }
+
+            period = next;
+        }
+
+        return null;
+    }
+
+    internal CalendarPeriod? GetPeriodTarget(
+        CalendarPeriod period,
+        System.Globalization.Calendar calendar
+    ) =>
+        Parts == DateParts.DayYear
+            ? CalendarMonth.FindInYear(period, SourceDate, calendar)
+            : period;
+
+    private void FocusPage(DateOnly? date)
+    {
+        if (date is { } target)
+        {
+            _displayDate = target;
+            RefreshView();
+            _view?.FocusDate(target, NavigationMethod.Directional);
+        }
+    }
 
     private void OnButtonClick(object? sender, RoutedEventArgs e)
     {
@@ -230,7 +385,7 @@ public sealed class CalendarEditor : TemplatedControl
             : NavigationMethod.Unspecified;
         if (button == _view.ClearButton && IsClearable)
         {
-            SetCurrentValue(SelectedDateProperty, null);
+            CommitSelection(null);
         }
         else if (button == _view.TodayButton)
         {
@@ -268,7 +423,7 @@ public sealed class CalendarEditor : TemplatedControl
             if (input is { } date)
             {
                 SelectDate(date);
-                if (SelectedDate is { } selected)
+                if (DateChosen is null && SelectedDate is { } selected)
                 {
                     _view.FocusDate(selected, method);
                 }
@@ -280,6 +435,17 @@ public sealed class CalendarEditor : TemplatedControl
     {
         if (!TrySelect(input, out var date))
         {
+            return;
+        }
+
+        CommitSelection(date);
+    }
+
+    private void CommitSelection(DateOnly? date)
+    {
+        if (DateChosen is { } choose)
+        {
+            choose(date);
             return;
         }
 

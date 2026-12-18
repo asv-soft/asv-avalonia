@@ -138,14 +138,23 @@ internal static class DatePickerValidator
             return false;
         }
 
-        foreach (var (start, end) in blackoutDates)
+        return FindBlackout(date, blackoutDates) is null;
+    }
+
+    /// <summary>Returns the inclusive range to skip when navigating in either direction.</summary>
+    public static (DateOnly Start, DateOnly End)? FindBlackout(
+        DateOnly date,
+        IReadOnlyList<(DateOnly Start, DateOnly End)> blackoutDates
+    )
+    {
+        foreach (var range in blackoutDates)
         {
-            if (date >= start && date <= end)
+            if (date >= range.Start && date <= range.End)
             {
-                return false;
+                return range;
             }
         }
 
-        return true;
+        return null;
     }
 }

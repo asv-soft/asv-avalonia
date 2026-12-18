@@ -8,8 +8,16 @@
         <StackPanel Width="260" Spacing="8" Background="{DynamicResource SystemRegionBrush}">
             <controls:DatePickerForDateOnly />
             <controls:DatePickerForDateOnly Value="2026-04-14" />
-            <controls:DatePickerForDateOnly Value="2024-02-29" IsClearable="False" />
-            <controls:DatePickerForDateOnly Value="2026-04-14" Parts="Year" />
+            <controls:DatePickerForDateOnly
+                Value="2024-02-29"
+                InputMode="TextOnly"
+                IsClearable="False"
+            />
+            <controls:DatePickerForDateOnly
+                Value="2026-04-14"
+                InputMode="PickerOnly"
+                Parts="Year"
+            />
             <controls:DatePickerForDateOnly
                 Value="2026-04-14"
                 Parts="MonthYear"
@@ -26,54 +34,172 @@
     </Design.PreviewWith>
 
     <Styles.Resources>
+        <ControlTheme
+            x:Key="DatePickerClearButton"
+            TargetType="Button"
+            BasedOn="{StaticResource TransparentButton}"
+        >
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="3" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Command" Value="{Binding $parent[controls:DatePickerBase].Clear}" />
+            <Setter
+                Property="ToolTip.Tip"
+                Value="{x:Static controls:RS.ClearCommand_CommandInfo_Name}"
+            />
+            <Setter
+                Property="AutomationProperties.Name"
+                Value="{x:Static controls:RS.ClearCommand_CommandInfo_Name}"
+            />
+            <Setter Property="Content">
+                <Template>
+                    <icons:MaterialIcon Kind="Close" Width="14" Height="14" Opacity="0.7" />
+                </Template>
+            </Setter>
+        </ControlTheme>
         <ControlTheme x:Key="{x:Type controls:DatePickerBase}" TargetType="controls:DatePickerBase">
             <Setter Property="VerticalAlignment" Value="Center" />
+            <Style Selector="^[InputMode=TextOnly]">
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <TextBox
+                            x:Name="PART_TextBox"
+                            PlaceholderText="{x:Static controls:RS.DatePicker_Placeholder}"
+                        >
+                            <TextBox.InnerRightContent>
+                                <Panel IsVisible="{Binding $parent[controls:DatePickerBase].IsClearable}">
+                                    <Button
+                                        x:Name="PART_ClearButton"
+                                        Theme="{StaticResource DatePickerClearButton}"
+                                        IsVisible="{Binding #PART_TextBox.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                    />
+                                </Panel>
+                            </TextBox.InnerRightContent>
+                        </TextBox>
+                    </ControlTemplate>
+                </Setter>
+            </Style>
+            <Style Selector="^[InputMode=PickerOnly] /template/ TextBox#PART_TextBox">
+                <Setter Property="IsReadOnly" Value="True" />
+                <Setter
+                    Property="PlaceholderText"
+                    Value="{x:Static controls:RS.DatePicker_SelectDate}"
+                />
+            </Style>
+        </ControlTheme>
+        <ControlTheme
+            x:Key="{x:Type controls:CalendarPickerBase}"
+            TargetType="controls:CalendarPickerBase"
+            BasedOn="{StaticResource {x:Type controls:DatePickerBase}}"
+        >
             <Setter Property="Template">
                 <ControlTemplate>
-                    <TextBox
-                        x:Name="PART_TextBox"
-                        PlaceholderText="{x:Static controls:RS.DatePicker_Placeholder}"
-                    >
-                        <TextBox.InnerRightContent>
-                            <Panel IsVisible="{Binding $parent[controls:DatePickerBase].IsClearable}">
-                                <Button
-                                    x:Name="PART_ClearButton"
-                                    Height="24"
-                                    Padding="3"
-                                    Focusable="False"
-                                    Theme="{StaticResource TransparentButton}"
-                                    Command="{Binding $parent[controls:DatePickerBase].Clear}"
-                                    IsVisible="{Binding #PART_TextBox.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                    ToolTip.Tip="{x:Static controls:RS.ClearCommand_CommandInfo_Name}"
-                                    AutomationProperties.Name="{x:Static controls:RS.ClearCommand_CommandInfo_Name}"
-                                >
-                                    <icons:MaterialIcon
-                                        Kind="Close"
-                                        Width="14"
-                                        Height="14"
-                                        Opacity="0.7"
-                                    />
-                                </Button>
-                            </Panel>
-                        </TextBox.InnerRightContent>
-                    </TextBox>
+                    <Panel>
+                        <TextBox x:Name="PART_TextBox">
+                            <TextBox.InnerRightContent>
+                                <StackPanel Orientation="Horizontal">
+                                    <Panel IsVisible="{Binding $parent[controls:DatePickerBase].IsClearable}">
+                                        <Button
+                                            x:Name="PART_ClearButton"
+                                            Theme="{StaticResource DatePickerClearButton}"
+                                            IsVisible="{Binding #PART_TextBox.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                        />
+                                    </Panel>
+                                    <Button
+                                        x:Name="PART_OpenButton"
+                                        Height="26"
+                                        Padding="4"
+                                        Focusable="False"
+                                        Theme="{StaticResource TransparentButton}"
+                                        ToolTip.Tip="{x:Static controls:RS.DatePicker_OpenCalendar}"
+                                        AutomationProperties.Name="{x:Static controls:RS.DatePicker_OpenCalendar}"
+                                    >
+                                        <icons:MaterialIcon
+                                            Kind="CalendarMonth"
+                                            Width="18"
+                                            Height="18"
+                                        />
+                                    </Button>
+                                </StackPanel>
+                            </TextBox.InnerRightContent>
+                        </TextBox>
+                        <Popup
+                            x:Name="PART_Popup"
+                            PlacementTarget="{Binding #PART_TextBox}"
+                            Placement="BottomEdgeAlignedLeft"
+                            VerticalOffset="4"
+                            IsLightDismissEnabled="True"
+                        >
+                            <controls:CalendarEditor
+                                x:Name="PART_Calendar"
+                                Background="{DynamicResource SystemRegionBrush}"
+                                Culture="{TemplateBinding Culture}"
+                                Parts="{TemplateBinding Parts}"
+                                IsClearable="{TemplateBinding IsClearable}"
+                                FirstDayOfWeek="{TemplateBinding FirstDayOfWeek}"
+                                IsTodayHighlighted="{TemplateBinding IsTodayHighlighted}"
+                                MinDate="{TemplateBinding MinDate}"
+                                MaxDate="{TemplateBinding MaxDate}"
+                                BlackoutDates="{TemplateBinding BlackoutDates}"
+                            />
+                        </Popup>
+                    </Panel>
                 </ControlTemplate>
             </Setter>
+            <Style Selector="^[InputMode=TextAndPicker] /template/ TextBox#PART_TextBox">
+                <Setter
+                    Property="PlaceholderText"
+                    Value="{x:Static controls:RS.DatePicker_Placeholder}"
+                />
+            </Style>
         </ControlTheme>
         <ControlTheme
             x:Key="{x:Type controls:DatePickerForDateOnly}"
             TargetType="controls:DatePickerForDateOnly"
-            BasedOn="{StaticResource {x:Type controls:DatePickerBase}}"
-        />
+            BasedOn="{StaticResource {x:Type controls:CalendarPickerBase}}"
+        >
+            <Style Selector="^ /template/ controls|CalendarEditor#PART_Calendar">
+                <Setter
+                    Property="SelectedDate"
+                    Value="{Binding $parent[controls:DatePickerForDateOnly].Value, Mode=OneWay}"
+                />
+                <Setter
+                    Property="DefaultDate"
+                    Value="{Binding $parent[controls:DatePickerForDateOnly].DefaultValue, Mode=OneWay}"
+                />
+            </Style>
+        </ControlTheme>
         <ControlTheme
             x:Key="{x:Type controls:DatePickerForDateTime}"
             TargetType="controls:DatePickerForDateTime"
-            BasedOn="{StaticResource {x:Type controls:DatePickerBase}}"
-        />
+            BasedOn="{StaticResource {x:Type controls:CalendarPickerBase}}"
+        >
+            <Style Selector="^ /template/ controls|CalendarEditor#PART_Calendar">
+                <Setter
+                    Property="SelectedDate"
+                    Value="{Binding $parent[controls:DatePickerForDateTime].Value, Mode=OneWay, Converter={x:Static controls:CalendarDateConverters.FromDateTime}}"
+                />
+                <Setter
+                    Property="DefaultDate"
+                    Value="{Binding $parent[controls:DatePickerForDateTime].DefaultValue, Mode=OneWay, Converter={x:Static controls:CalendarDateConverters.FromDateTime}}"
+                />
+            </Style>
+        </ControlTheme>
         <ControlTheme
             x:Key="{x:Type controls:DatePickerForDateTimeOffset}"
             TargetType="controls:DatePickerForDateTimeOffset"
-            BasedOn="{StaticResource {x:Type controls:DatePickerBase}}"
-        />
+            BasedOn="{StaticResource {x:Type controls:CalendarPickerBase}}"
+        >
+            <Style Selector="^ /template/ controls|CalendarEditor#PART_Calendar">
+                <Setter
+                    Property="SelectedDate"
+                    Value="{Binding $parent[controls:DatePickerForDateTimeOffset].Value, Mode=OneWay, Converter={x:Static controls:CalendarDateConverters.FromDateTimeOffset}}"
+                />
+                <Setter
+                    Property="DefaultDate"
+                    Value="{Binding $parent[controls:DatePickerForDateTimeOffset].DefaultValue, Mode=OneWay, Converter={x:Static controls:CalendarDateConverters.FromDateTimeOffset}}"
+                />
+            </Style>
+        </ControlTheme>
     </Styles.Resources>
 </Styles>

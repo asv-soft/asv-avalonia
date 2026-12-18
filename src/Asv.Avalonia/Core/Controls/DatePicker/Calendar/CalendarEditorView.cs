@@ -43,15 +43,35 @@ internal sealed class CalendarEditorView
     public DateOnly? Previous { get; private set; }
     public DateOnly? Next { get; private set; }
 
-    /// <summary>Follows the date when changing the grid reuses a button for a different period.</summary>
-    public void FocusDate(DateOnly date, NavigationMethod method)
-    {
-        Button? target = _periods.IsVisible
+    /// <summary>External updates must not substitute another date when the new one is disabled.</summary>
+    public Button? FindDate(DateOnly date) =>
+        _periods.IsVisible
             ? _cells.FirstOrDefault(cell =>
                 cell.IsVisible && cell.IsEnabled && cell.Period.Contains(date)
-            ) ?? _cells.FirstOrDefault(cell => cell.IsVisible && cell.IsEnabled)
+            )
             : _month.FindDay(date);
-        (target ?? HeaderButton).Focus(method);
+
+    /// <summary>Opening a grid also allows focusing its first available cell or action.</summary>
+    public bool FocusDate(DateOnly date, NavigationMethod method)
+    {
+        var target =
+            FindDate(date)
+            ?? (
+                _periods.IsVisible
+                    ? _cells.FirstOrDefault(cell => cell.IsVisible && cell.IsEnabled)
+                    : _month.FirstEnabledDay
+            );
+        target ??= new[]
+        {
+            HeaderButton,
+            NextButton,
+            PreviousButton,
+            TodayButton,
+            ClearButton,
+        }.FirstOrDefault(button =>
+            button.Focusable && button.IsEffectivelyVisible && button.IsEffectivelyEnabled
+        );
+        return target?.Focus(method) == true;
     }
 
     public void Update(CalendarEditor owner, DateOnly date)
@@ -155,10 +175,7 @@ internal sealed class CalendarEditorView
             }
 
             var period = periods[i];
-            var target =
-                owner.Parts == DateParts.DayYear
-                    ? CalendarMonth.FindInYear(period, owner.SourceDate, calendar)
-                    : period;
+            var target = owner.GetPeriodTarget(period, calendar);
             var available = target is { } range && HasSelection(owner, range, calendar);
             cell.Content = years ? YearLabel(period.Start) : period.Start.ToString("MMM", culture);
             AutomationProperties.SetName(

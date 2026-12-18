@@ -322,6 +322,143 @@ public sealed class CalendarEditorTest
     }
 
     [AvaloniaFact]
+    public void Enter_AfterModelChangesToBlockedDay_PreservesExternalValue()
+    {
+        // Arrange
+        var original = new DateOnly(2026, 4, 14);
+        var blocked = original.AddMonths(1);
+        using var model = new BindableReactiveProperty<DateOnly?>(original);
+        var editor = new CalendarEditor
+        {
+            Culture = CultureInfo.InvariantCulture,
+            DataContext = model,
+            BlackoutDates = [(blocked, blocked)],
+        };
+        editor.Bind(CalendarEditor.SelectedDateProperty, new Binding(nameof(model.Value)));
+        using var scene = new Scene(editor);
+        scene.Day(original).Focus(NavigationMethod.Tab);
+
+        // Act
+        model.Value = blocked;
+        scene.Flush();
+        var focused = editor.IsFocused;
+        scene.Enter();
+
+        // Assert
+        Assert.Equal(blocked, model.Value);
+        Assert.True(focused);
+        Assert.False(editor.IsTabStop);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(1)]
+    [InlineData(8)]
+    public void Navigate_LeftAcrossBlockedWeekend_FocusesFridayBeforeCommitting(int day)
+    {
+        // Arrange
+        var monday = new DateOnly(2026, 6, day);
+        var friday = monday.AddDays(-3);
+        var editor = new CalendarEditor
+        {
+            Culture = CultureInfo.InvariantCulture,
+            FirstDayOfWeek = DayOfWeek.Monday,
+            SelectedDate = monday,
+            BlackoutDates = [(monday.AddDays(-2), monday.AddDays(-1))],
+        };
+        using var scene = new Scene(editor);
+        scene.Day(monday).Focus(NavigationMethod.Tab);
+
+        // Act
+        scene.Move(Key.Left, PhysicalKey.ArrowLeft);
+        var before = editor.SelectedDate;
+        var focused = scene.FocusedDay;
+        scene.Enter();
+
+        // Assert
+        Assert.Equal(monday, before);
+        Assert.Equal(friday, focused);
+        Assert.Equal(friday, editor.SelectedDate);
+    }
+
+    [AvaloniaFact]
+    public void Navigate_UpAcrossBlockedWeeks_KeepsTheSameWeekday()
+    {
+        // Arrange
+        var monday = new DateOnly(2026, 6, 1);
+        var editor = new CalendarEditor
+        {
+            Culture = CultureInfo.InvariantCulture,
+            FirstDayOfWeek = DayOfWeek.Monday,
+            SelectedDate = monday,
+            BlackoutDates = [(monday.AddDays(-16), monday.AddDays(-1))],
+        };
+        using var scene = new Scene(editor);
+        scene.Day(monday).Focus(NavigationMethod.Tab);
+
+        // Act
+        scene.Move(Key.Up, PhysicalKey.ArrowUp);
+
+        // Assert
+        Assert.Equal(monday.AddDays(-21), scene.FocusedDay);
+        Assert.Equal(monday, editor.SelectedDate);
+    }
+
+    [AvaloniaFact]
+    public void Navigate_RightAcrossOverlappingExclusions_FocusesFirstAvailableDay()
+    {
+        // Arrange
+        var june = new DateOnly(2026, 6, 30);
+        var editor = new CalendarEditor
+        {
+            Culture = CultureInfo.InvariantCulture,
+            FirstDayOfWeek = DayOfWeek.Monday,
+            SelectedDate = june,
+            BlackoutDates =
+            [
+                (june.AddDays(10), june.AddDays(14)),
+                (june.AddDays(1), june.AddDays(12)),
+            ],
+        };
+        using var scene = new Scene(editor);
+        scene.Day(june).Focus(NavigationMethod.Tab);
+
+        // Act
+        scene.Move(Key.Right, PhysicalKey.ArrowRight);
+
+        // Assert
+        Assert.Equal(june.AddDays(15), scene.FocusedDay);
+        Assert.Equal(june, editor.SelectedDate);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(DateParts.Day)]
+    [InlineData(DateParts.DayYear)]
+    [InlineData(DateParts.All)]
+    public void Navigate_BeyondMonthOrMinimum_LeavesFocusOnFirstDay(DateParts parts)
+    {
+        // Arrange
+        var monday = new DateOnly(2026, 6, 1);
+        var editor = new CalendarEditor
+        {
+            Culture = CultureInfo.InvariantCulture,
+            FirstDayOfWeek = DayOfWeek.Monday,
+            SelectedDate = monday,
+            Parts = parts,
+            MinDate = parts == DateParts.All ? monday.AddDays(-2) : null,
+            BlackoutDates = [(monday.AddDays(-2), monday.AddDays(-1))],
+        };
+        using var scene = new Scene(editor);
+        scene.Day(monday).Focus(NavigationMethod.Tab);
+
+        // Act
+        scene.Move(Key.Left, PhysicalKey.ArrowLeft);
+
+        // Assert
+        Assert.Equal(monday, scene.FocusedDay);
+        Assert.Equal(monday, editor.SelectedDate);
+    }
+
+    [AvaloniaFact]
     public void Enter_OnAdjacentDay_RepeatedEnterKeepsTheChosenDate()
     {
         // Arrange
@@ -845,6 +982,10 @@ public sealed class CalendarEditorTest
                 .Where(x => x.IsEffectivelyVisible && x.Classes.Contains("period"));
 
         public Button Period(string label) => Periods.Single(x => Equals(x.Content, label));
+
+        public DateOnly? FocusedDay => Days.Single(day => day.IsFocused).Date;
+
+        public void Move(Key key, PhysicalKey physicalKey) => PressKey(key, physicalKey);
 
         public void Enter() => PressKey(Key.Enter, PhysicalKey.Enter);
 

@@ -45,6 +45,18 @@ namespace Asv.Avalonia {
             }
         }
         
+        public static string DatePicker_OpenCalendar {
+            get {
+                return ResourceManager.GetString("DatePicker_OpenCalendar", resourceCulture);
+            }
+        }
+
+        public static string DatePicker_SelectDate {
+            get {
+                return ResourceManager.GetString("DatePicker_SelectDate", resourceCulture);
+            }
+        }
+
         public static string DatePicker_Placeholder {
             get {
                 return ResourceManager.GetString("DatePicker_Placeholder", resourceCulture);

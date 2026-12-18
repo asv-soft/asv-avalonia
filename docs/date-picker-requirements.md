@@ -72,6 +72,14 @@ what they can select. Both kinds of picker use the same `DateInputMode`.
 the field opens the picker and supports keyboard selection with no free text
 entry. Clearing remains governed by `IsClearable` in every mode.
 
+Open the calendar with its button, Alt+Down or Ctrl+Down. In `PickerOnly`,
+clicking the field, Enter and Space also open it. Opening commits valid text
+and discards invalid input before moving focus into the calendar. Arrow keys
+move focus without writing to the model. A click, Enter or Space confirms
+a choice on the finest grid. Today and Clear also commit and close the popup.
+Escape or an outside click discards navigation and keeps the value as it was
+when the calendar opened. Escape and confirmation return focus to the field.
+
 `DatePartPicker` reads and writes an `int?` directly. Its opener uses a
 downward chevron. Depending on `Part`, its popup offers days 1–31,
 localized months 1–12 or a grid of years. Apply
