@@ -62,11 +62,16 @@ public class TileViewModel : HeadlinedViewModel, ITileViewModel
         set => SetField(ref field, value);
     }
 
+    public AsvAnimationKind StatusIconAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public void MarkUpdated()
     {
-        // Reset first so class-based Fadeout animations restart on repeated updates.
-        StatusIconColor &= ~AsvColorKind.Fadeout;
-        StatusIconColor |= AsvColorKind.Fadeout;
+        StatusIconAnimation = AsvAnimationKind.None;
+        StatusIconAnimation = AsvAnimationKind.Fadeout;
     }
 
     private void RegisterDensityLayout()

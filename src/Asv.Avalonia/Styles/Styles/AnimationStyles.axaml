@@ -1,0 +1,93 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:asv="clr-namespace:Asv.Avalonia"
+    xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+>
+    <Style Selector="icons|MaterialIcon, asv|Tag, asv|RttBox, Ellipse, Path, Border, TextBlock, SelectableTextBlock, Button, ProgressBar">
+        <Style Selector="^[(asv|AsvPalette.Animation)=Blink]:not(.custom-animation)">
+            <Style.Animations>
+                <Animation Duration="0:0:1" IterationCount="Infinite">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="1.0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="50%">
+                        <Setter Property="Opacity" Value="0.0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1.0" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+
+        <Style Selector="^[(asv|AsvPalette.Animation)=BlinkOnce]:not(.custom-animation)">
+            <Style.Animations>
+                <Animation Duration="0:0:0.5" IterationCount="3">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="1.0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="50%">
+                        <Setter Property="Opacity" Value="0.0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1.0" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+
+        <Style Selector="^[(asv|AsvPalette.Animation)=Fadein]:not(.custom-animation)">
+            <Setter Property="Opacity" Value="1.0" />
+            <Style.Animations>
+                <Animation Duration="0:0:0.6">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0.0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1.0" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+
+        <Style Selector="^[(asv|AsvPalette.Animation)=Fadeout]:not(.custom-animation)">
+            <Setter Property="Opacity" Value="0.0" />
+            <Style.Animations>
+                <Animation Duration="0:0:0.6">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="1.0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="0.0" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+
+        <Style Selector="^[(asv|AsvPalette.Animation)=FadeinBlink]:not(.custom-animation)">
+            <Setter Property="Opacity" Value="1.0" />
+            <Style.Animations>
+                <Animation Duration="0:0:0.6">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0.0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1.0" />
+                    </KeyFrame>
+                </Animation>
+                <Animation Duration="0:0:0.5" IterationCount="3" Delay="0:0:0.6">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="1.0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="50%">
+                        <Setter Property="Opacity" Value="0.3" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1.0" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+    </Style>
+</Styles>

@@ -12,7 +12,8 @@
                 IconColor="Info1"
                 ProgressColor="Error"
                 StatusIcon="CircleMedium"
-                StatusIconColor="Success, Blink"
+                StatusIconColor="Success"
+                StatusIconAnimation="Blink"
                 Progress="10"
                 Header="GNSS 1 Status"
                 StatusTextColor="Warning"
@@ -80,6 +81,7 @@
                                 Classes="medium"
                                 VerticalAlignment="Center"
                                 controls:AsvPalette.Color="{TemplateBinding IconColor}"
+                                controls:AsvPalette.Animation="{TemplateBinding IconAnimation}"
                                 Kind="{TemplateBinding Icon}"
                             />
                             <avalonia:MaterialIcon
@@ -87,6 +89,7 @@
                                 DockPanel.Dock="Right"
                                 HorizontalAlignment="Right"
                                 controls:AsvPalette.Color="{TemplateBinding StatusIconColor}"
+                                controls:AsvPalette.Animation="{TemplateBinding StatusIconAnimation}"
                                 Kind="{TemplateBinding StatusIcon}"
                             />
                             <TextBlock
@@ -200,6 +203,7 @@
                             Height="12"
                             VerticalAlignment="Center"
                             controls:AsvPalette.Color="{TemplateBinding IconColor}"
+                            controls:AsvPalette.Animation="{TemplateBinding IconAnimation}"
                             Kind="{TemplateBinding Icon}"
                         />
                         <TextBlock
@@ -227,6 +231,7 @@
                             Grid.Column="4"
                             HorizontalAlignment="Right"
                             controls:AsvPalette.Color="{TemplateBinding StatusIconColor}"
+                            controls:AsvPalette.Animation="{TemplateBinding StatusIconAnimation}"
                             Kind="{TemplateBinding StatusIcon}"
                         />
                     </Grid>

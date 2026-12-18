@@ -11,6 +11,12 @@ public class TagViewModel(string id) : ViewModel(id)
         set => SetField(ref field, value);
     }
 
+    public AsvAnimationKind Animation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public string? Key
     {
         get;

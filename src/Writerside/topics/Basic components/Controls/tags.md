@@ -9,10 +9,9 @@ with `Tag` controls through an items control.
 The component provides:
 
 - a key–value layout with an optional Material icon;
-- status classes: `error`, `warning`, `success`, `unknown`;
-- an info palette of 20 categorical colors: `info1`–`info20`;
-- animation classes: `blink`, `blinkonce`, `fadein`, `fadeout`, `fadeinblink`;
-- the `AsvPallete.Color` attached property that maps `AsvColorKind` flags to the classes above.
+- status colors via `AsvPalette.Color`: `Error`, `Warning`, `Success`, `Unknown`;
+- an info palette of 20 categorical colors: `Info1`–`Info20`;
+- animations via `AsvPalette.Animation`: `Blink`, `BlinkOnce`, `Fadein`, `Fadeout`, `FadeinBlink`.
 
 Each part of the tag is optional. The icon is hidden when `Icon` is `null`, the key and the `:` separator are hidden
 when `Key` is `null`, and the value text is hidden when `Value` is `null`. The control height is derived from
@@ -30,7 +29,7 @@ Add the control directly to XAML:
 
     <StackPanel Orientation="Horizontal" Spacing="4">
         <asv:Tag Key="ip" Value="127.0.0.1" />
-        <asv:Tag Value="connected" Icon="Lan" Classes="success" />
+        <asv:Tag Value="connected" Icon="Lan" asv:AsvPalette.Color="Success" />
         <asv:Tag Value="without icon" Icon="{x:Null}" />
     </StackPanel>
 </UserControl>
@@ -62,7 +61,7 @@ public class PortViewModel : ViewModel
 }
 ```
 
-Render the collection with an items control and bind the view model color through `AsvPallete.Color`:
+Render the collection with an items control and bind the view model color and animation through `AsvPalette`:
 
 ```xml
 <ItemsControl ItemsSource="{Binding TagsView}">
@@ -78,7 +77,8 @@ Render the collection with an items control and bind the view model color throug
                 Key="{Binding Key}"
                 Value="{Binding Value}"
                 Icon="{Binding Icon}"
-                asv:AsvPallete.Color="{Binding Color}" />
+                asv:AsvPalette.Color="{Binding Color}"
+                asv:AsvPalette.Animation="{Binding Animation}" />
         </DataTemplate>
     </ItemsControl.ItemTemplate>
 </ItemsControl>
@@ -86,25 +86,25 @@ Render the collection with an items control and bind the view model color throug
 
 ## Styling
 
-Without any classes the tag uses the `info3` colors of the theme palette. Every color class sets a matching
-foreground and background brush pair from the theme, and the border always follows the foreground:
+Without any palette color the tag uses the `Info3` colors of the theme palette. Every `AsvColorKind` value sets a matching
+foreground and background brush pair from the theme:
 
-- `error`, `warning`, `success`, `unknown` mark a status;
-- `info1`–`info20` pick one of 20 categorical colors for grouping and labeling.
+- `Error`, `Warning`, `Success`, `Unknown` mark a status;
+- `Info1`–`Info20` pick one of 20 categorical colors for grouping and labeling.
 
-Animation classes change how the tag appears:
+`AsvAnimationKind` values change how the tag animates:
 
-| Class         | Behavior                                    |
+| Animation     | Behavior                                    |
 |---------------|---------------------------------------------|
-| `blink`       | Blinks indefinitely.                        |
-| `blinkonce`   | Blinks three times quickly and stops.       |
-| `fadein`      | Fades in from transparent to fully visible. |
-| `fadeout`     | Fades out from visible to transparent.      |
-| `fadeinblink` | Fades in, then blinks three times softly.   |
+| `Blink`       | Blinks indefinitely.                        |
+| `BlinkOnce`   | Blinks three times quickly and stops.       |
+| `Fadein`      | Fades in from transparent to fully visible. |
+| `Fadeout`     | Fades out from visible to transparent.      |
+| `FadeinBlink` | Fades in, then blinks three times softly.   |
 
 > The `Design.PreviewWith` section of
 > [Tag.axaml](https://github.com/asv-soft/asv-avalonia/blob/main/src/Asv.Avalonia/Core/Controls/Tags/Tag.axaml)
-> shows all tag variants: key and value combinations, every color class, and the animations. Open it in the IDE
+> shows all tag variants: key and value combinations, every palette color, and the animations. Open it in the IDE
 > previewer to see the control live.
 > {style="note"}
 
@@ -131,9 +131,10 @@ Provides the data for a single tag in a dynamic collection.
 |---------------------------|---------------------------------------------------------|
 | `TagViewModel(string id)` | Initializes a new instance of the `TagViewModel` class. |
 
-| Property | Type                | Description                                                        |
-|----------|---------------------|--------------------------------------------------------------------|
-| `Color`  | `AsvColorKind`      | Gets or sets the color and animation flags applied to the tag.     |
-| `Key`    | `string?`           | Gets or sets the key text.                                         |
-| `Value`  | `string?`           | Gets or sets the value text.                                       |
-| `Icon`   | `MaterialIconKind?` | Gets or sets the icon.                                             |
+| Property    | Type                | Description                                                     |
+|-------------|---------------------|-----------------------------------------------------------------|
+| `Color`     | `AsvColorKind`      | Gets or sets the palette color applied to the tag.              |
+| `Animation` | `AsvAnimationKind`  | Gets or sets the palette animation applied to the tag.          |
+| `Key`       | `string?`           | Gets or sets the key text.                                      |
+| `Value`     | `string?`           | Gets or sets the value text.                                    |
+| `Icon`      | `MaterialIconKind?` | Gets or sets the icon.                                          |

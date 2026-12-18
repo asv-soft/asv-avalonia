@@ -39,6 +39,7 @@
                             Classes="big"
                             Grid.Column="0"
                             avalonia:AsvPalette.Color="{Binding Base.IconColor}"
+                            avalonia:AsvPalette.Animation="{Binding Base.IconAnimation}"
                             Kind="{Binding Base.Icon}"
                             VerticalAlignment="Top"
                             Width="48"

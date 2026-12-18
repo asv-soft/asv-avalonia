@@ -48,10 +48,10 @@
                 Height="14"
                 VerticalAlignment="Center"
                 Kind="AlertOutline"
-                Classes="warning"
+                avalonia:AsvPalette.Color="Warning"
             />
             <TextBlock
-                Classes="warning"
+                avalonia:AsvPalette.Color="Warning"
                 FontSize="{DynamicResource AsvFontSizeSmall}"
                 VerticalAlignment="Center"
                 Text="{x:Static geoMap:RS.SettingsGeoMapView_ApiKeyRequired_Message}"

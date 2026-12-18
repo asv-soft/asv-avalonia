@@ -21,11 +21,11 @@ public class TelemetryProgressBar : ProgressBar
 
     static TelemetryProgressBar()
     {
-        StatusProperty.Changed.AddClassHandler<TelemetryProgressBar>(
-            (bar, args) =>
-                bar.UpdateStatusClasses(
-                    args.OldValue as AsvColorKind?,
-                    args.NewValue as AsvColorKind?
+        StatusProperty.Changed.AddClassHandler<TelemetryProgressBar, AsvColorKind?>(
+            static (bar, args) =>
+                bar.SetCurrentValue(
+                    AsvPalette.ColorProperty,
+                    args.NewValue.GetValueOrDefault() ?? AsvColorKind.None
                 )
         );
     }
@@ -34,34 +34,5 @@ public class TelemetryProgressBar : ProgressBar
     {
         get => GetValue(StatusProperty);
         set => SetValue(StatusProperty, value);
-    }
-
-    private void UpdateStatusClasses(AsvColorKind? oldValue, AsvColorKind? newValue)
-    {
-        foreach (var flag in GetSetFlags(oldValue))
-        {
-            Classes.Remove(flag.ToString().ToLowerInvariant());
-        }
-
-        foreach (var flag in GetSetFlags(newValue))
-        {
-            Classes.Add(flag.ToString().ToLowerInvariant());
-        }
-    }
-
-    private static IEnumerable<AsvColorKind> GetSetFlags(AsvColorKind? value)
-    {
-        if (value is null or AsvColorKind.None)
-        {
-            yield break;
-        }
-
-        foreach (var flag in Enum.GetValues<AsvColorKind>())
-        {
-            if (flag != AsvColorKind.None && value.Value.HasFlag(flag))
-            {
-                yield return flag;
-            }
-        }
     }
 }

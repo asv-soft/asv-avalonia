@@ -6,4 +6,5 @@ public interface IHasStatusIcon : IViewModel
 {
     MaterialIconKind? Status { get; }
     AsvColorKind StatusColor { get; }
+    AsvAnimationKind StatusAnimation { get; }
 }

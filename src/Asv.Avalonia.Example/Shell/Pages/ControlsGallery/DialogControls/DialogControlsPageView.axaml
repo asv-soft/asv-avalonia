@@ -191,7 +191,7 @@
                                     IsVisible="{Binding ShowInputDialogResult.ViewValue.Value,
                                     Converter={x:Static StringConverters.IsNullOrEmpty}}"
                                     TextWrapping="Wrap"
-                                    Classes="unknown"
+                                    asv:AsvPalette.Color="Unknown"
                                 />
                             </Grid>
                         </Border>
@@ -419,7 +419,7 @@
                                     Text="/path/to/file.txt"
                                     IsVisible="{Binding OpenFileDialogResult.ViewValue.Value, Converter={x:Static StringConverters.IsNullOrEmpty}}"
                                     TextWrapping="Wrap"
-                                    Classes="unknown"
+                                    asv:AsvPalette.Color="Unknown"
                                 />
                             </Grid>
                         </Border>
@@ -460,7 +460,7 @@
                                     Text="/path/to/file.txt"
                                     IsVisible="{Binding SaveFileDialogResult.ViewValue.Value, Converter={x:Static StringConverters.IsNullOrEmpty}}"
                                     TextWrapping="Wrap"
-                                    Classes="unknown"
+                                    asv:AsvPalette.Color="Unknown"
                                 />
                             </Grid>
                         </Border>
@@ -501,7 +501,7 @@
                                     Text="/path/to/folder/"
                                     IsVisible="{Binding SelectFolderDialogResult.ViewValue.Value, Converter={x:Static StringConverters.IsNullOrEmpty}}"
                                     TextWrapping="Wrap"
-                                    Classes="unknown"
+                                    asv:AsvPalette.Color="Unknown"
                                 />
                             </Grid>
                         </Border>
@@ -542,7 +542,7 @@
                                     Text="{x:Static example:RS.DialogControlsPageView_ObserveFolderPrefab_PlaceHolder}"
                                     IsVisible="{Binding ObserveFolderDialogResult.ViewValue.Value, Converter={x:Static StringConverters.IsNullOrEmpty}}"
                                     TextWrapping="Wrap"
-                                    Classes="unknown"
+                                    asv:AsvPalette.Color="Unknown"
                                 />
                             </Grid>
                         </Border>

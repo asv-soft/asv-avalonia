@@ -83,76 +83,11 @@
         <Setter Property="Opacity" Value="0.7" />
     </Style>
 
-    <Style Selector="Border.compact-slider-accent.error">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundErrorBrush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.warning">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundWarningBrush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.success">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundSuccessBrush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.unknown">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundUnknownBrush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info1">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo1Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info2">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo2Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info3">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo3Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info4">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo4Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info5">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo5Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info6">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo6Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info7">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo7Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info8">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo8Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info9">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo9Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info10">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo10Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info11">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo11Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info12">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo12Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info13">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo13Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info14">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo14Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info15">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo15Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info16">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo16Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info17">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo17Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info18">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo18Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info19">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo19Brush}" />
-    </Style>
-    <Style Selector="Border.compact-slider-accent.info20">
-        <Setter Property="Background" Value="{DynamicResource AsvForegroundInfo20Brush}" />
+    <Style Selector="Border.compact-slider-accent.asv-palette">
+        <Setter Property="Background" Value="{DynamicResource AsvPaletteForegroundBrush}" />
+        <Setter
+            Property="BorderBrush"
+            Value="{DynamicResource SystemControlBackgroundBaseLowBrush}"
+        />
     </Style>
 </Styles>

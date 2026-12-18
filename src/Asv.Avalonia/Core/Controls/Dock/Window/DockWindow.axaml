@@ -29,7 +29,7 @@
                 DockPanel.Dock="Right"
                 Click="Button_OnClick"
             >
-                <avalonia1:MaterialIcon Classes="unknown" Kind="Close" />
+                <avalonia1:MaterialIcon avalonia:AsvPalette.Color="Unknown" Kind="Close" />
                 <ToolTip.Tip>
                     <TextBlock Text="{x:Static avalonia:RS.ShellView_WindowControlButton_Close}" />
                 </ToolTip.Tip>

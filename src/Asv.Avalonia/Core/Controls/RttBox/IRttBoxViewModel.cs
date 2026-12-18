@@ -8,6 +8,8 @@ public interface IRttBoxViewModel : IHeadlinedViewModel
 
     AsvColorKind Status { get; }
 
+    AsvAnimationKind StatusAnimation { get; }
+
     double Progress { get; }
 
     AsvColorKind? ProgressStatus { get; }

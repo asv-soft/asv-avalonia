@@ -26,6 +26,7 @@
         SmallContent="{Binding ShortStatusText}"
         SmallHeader="{Binding ShortHeader}"
         avalonia:AsvPalette.Color="{Binding Status}"
+        avalonia:AsvPalette.Animation="{Binding StatusAnimation}"
     >
         <Grid RowDefinitions="*,*,*,4,Auto,4,Auto" ColumnDefinitions="Auto,5,*">
             <TextBlock
@@ -73,7 +74,7 @@
                 Maximum="1"
                 Value="{Binding Progress}"
                 IsIndeterminate="{Binding Progress, Converter={x:Static avalonia:DoubleTrueIfNanConverter.Instance}}"
-                avalonia:AsvPalette.Color="{Binding ProgressStatus}"
+                avalonia:AsvPalette.Color="{Binding ProgressStatus, TargetNullValue=None}"
             />
             <TextBlock
                 Foreground="{DynamicResource AsvForegroundUnknownBrush}"

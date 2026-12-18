@@ -29,18 +29,19 @@ MarkdownViewer отображает безопасное подмножеств�
 
 ## Строчные токены
 
-- Токен иконки: \[icon=CheckCircle;color=Success;]
+- Токен иконки: \[icon=CheckCircle;color=Success;animation=Blink;]
 - Токен цвета текста: \[color=Warning;]предупреждающий текст\[/color]
 - Полужирный текст: **важный текст**
 - Разделитель атрибутов: ставьте точку с запятой после каждой пары «ключ-значение».
-- Флаги цвета: комбинируйте значения AsvColorKind через |, например Error|Blink.
+- Значения палитры: используйте AsvColorKind для color= и AsvAnimationKind для animation=.
 
 ## Примеры отрисовки
 
 - [icon=CheckCircle;color=Success;] Успешный пункт с иконкой Material.
 - [icon=AlertCircle;color=Warning;] Предупреждающий пункт с AsvColorKind.Warning.
 - [icon=Information;color=Info5;] Информационный пункт с Info5.
-- Текст может содержать [color=Success;]зелёные фрагменты успеха[/color], [color=Warning;]предупреждающие фрагменты[/color] и [color=Error|Blink;]мигающие фрагменты ошибки[/color].
+- [icon=AlertCircle;color=Error;animation=Blink;] Анимированная иконка ошибки с AsvColorKind.Error и AsvAnimationKind.Blink.
+- Текст может содержать [color=Success;]зелёные фрагменты успеха[/color], [color=Warning;]предупреждающие фрагменты[/color] и [color=Error;]фрагменты ошибки[/color].
 - Строчное форматирование умеет сочетать [color=Warning;]**полужирные предупреждающие фрагменты**[/color] с обычным текстом.
 
 1. [icon=Cog;color=Info7;] Нумерованный пункт с иконкой.

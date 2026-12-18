@@ -81,6 +81,7 @@
                         Width="{Binding IconSize}"
                         Height="{Binding IconSize}"
                         avalonia1:AsvPalette.Color="{Binding IconColor}"
+                        avalonia1:AsvPalette.Animation="{Binding IconAnimation}"
                         Kind="{Binding Icon}"
                     />
                 </DataTemplate>
@@ -128,7 +129,7 @@
         </map:AltitudeLayer>
 
         <Border
-            avalonia1:AsvPalette.Color="{Binding Interaction.Accent.Value}"
+            avalonia1:AsvPalette.Color="{Binding Interaction.Accent.Value, TargetNullValue=None}"
             IsVisible="{Binding Interaction.Accent.Value, Converter={x:Static ObjectConverters.IsNotNull}}"
             Background="Transparent"
             BorderThickness="3"
