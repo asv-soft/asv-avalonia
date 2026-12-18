@@ -5,6 +5,21 @@ namespace Asv.Avalonia;
 /// <summary>Shared calendar rules for typed input and picker selections.</summary>
 internal static class DatePickerValidator
 {
+    /// <summary>Intersects user limits with the natural range of a standalone component.</summary>
+    public static (int Minimum, int Maximum) GetPartRange(DatePart part, int? minimum, int? maximum)
+    {
+        var last = part switch
+        {
+            DatePart.Day => 31,
+            DatePart.Month => 12,
+            _ => 9999,
+        };
+        return (Math.Max(1, minimum ?? 1), Math.Min(last, maximum ?? last));
+    }
+
+    public static bool IsAllowed(int value, (int Minimum, int Maximum) range) =>
+        value >= range.Minimum && value <= range.Maximum;
+
     /// <summary>Shares the same hidden components between exact parsing and date resolution.</summary>
     public static DateOnly GetSourceDate(
         (DateOnly? Selected, DateOnly? Default) dates,

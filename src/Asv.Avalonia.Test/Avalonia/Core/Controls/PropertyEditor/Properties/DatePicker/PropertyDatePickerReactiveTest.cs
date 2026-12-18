@@ -15,7 +15,7 @@ public sealed class PropertyDatePickerReactiveTest
     {
         // Arrange
         using var model = new ReactiveProperty<DateOnly?>(Initial);
-        using var property = PropertyDatePickerReactive.Create("date", model);
+        using var property = new PropertyCalendarPickerReactive<DateOnly>("date", model);
         var writes = new List<DateOnly?>();
         using var changes = model.Skip(1).Subscribe(writes.Add);
         var publications = 0;
@@ -44,7 +44,7 @@ public sealed class PropertyDatePickerReactiveTest
         var initial = new DateTimeOffset(2026, 4, 15, 1, 30, 0, TimeSpan.FromHours(3)).AddTicks(1);
         var final = initial.ToUniversalTime();
         using var model = new ReactiveProperty<DateTimeOffset?>(initial);
-        using var property = PropertyDatePickerReactive.Create("date", model);
+        using var property = new PropertyCalendarPickerReactive<DateTimeOffset>("date", model);
         using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
         var publications = 0;
         using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
@@ -76,7 +76,7 @@ public sealed class PropertyDatePickerReactiveTest
         var initial = Initial.ToDateTime(new TimeOnly(16, 45), DateTimeKind.Local);
         var latest = DateTime.SpecifyKind(initial, DateTimeKind.Utc);
         using var model = new ReactiveProperty<DateTime?>(initial);
-        using var property = PropertyDatePickerReactive.Create("date", model);
+        using var property = new PropertyCalendarPickerReactive<DateTime>("date", model);
         var publications = 0;
         using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
         property.Value.Value = initial.AddYears(4);
@@ -101,7 +101,10 @@ public sealed class PropertyDatePickerReactiveTest
         // Arrange
         using var model = new ReactiveProperty<int?>(2026);
         using var limit = model.Where(year => year > 2030).Subscribe(_ => model.Value = 2030);
-        using var property = PropertyDatePickerReactive.Create("year", model);
+        using var property = new PropertyDatePartPickerReactive("year", model)
+        {
+            Part = DatePart.Year,
+        };
         property.Value.Value = 2029;
 
         // Act
@@ -122,7 +125,10 @@ public sealed class PropertyDatePickerReactiveTest
     {
         // Arrange
         using var model = new ReactiveProperty<int?>(2026);
-        using var property = PropertyDatePickerReactive.Create("year", model, enableUndo: false);
+        using var property = new PropertyDatePartPickerReactive("year", model, enableUndo: false)
+        {
+            Part = DatePart.Year,
+        };
         var publications = 0;
         using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
         property.Value.Value = null;
@@ -146,7 +152,7 @@ public sealed class PropertyDatePickerReactiveTest
     {
         // Arrange
         using var model = new ReactiveProperty<DateOnly?>();
-        using var property = PropertyDatePickerReactive.Create("date", model);
+        using var property = new PropertyCalendarPickerReactive<DateOnly>("date", model);
         var publications = 0;
         using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
         property.Value.Value = Initial;
@@ -167,7 +173,7 @@ public sealed class PropertyDatePickerReactiveTest
     {
         // Arrange
         using var model = new ReactiveProperty<DateOnly?>(Initial);
-        using var property = PropertyDatePickerReactive.Create("date", model);
+        using var property = new PropertyCalendarPickerReactive<DateOnly>("date", model);
         property.Value.Value = Initial.AddDays(3);
         property.HasPendingText = true;
 
@@ -189,7 +195,7 @@ public sealed class PropertyDatePickerReactiveTest
     {
         // Arrange
         using var model = new ReactiveProperty<DateOnly?>(Initial);
-        using var property = PropertyDatePickerReactive.Create("date", model);
+        using var property = new PropertyCalendarPickerReactive<DateOnly>("date", model);
         property.HasPendingText = true;
 
         // Act
@@ -213,7 +219,10 @@ public sealed class PropertyDatePickerReactiveTest
     {
         // Arrange
         using var model = new ReactiveProperty<int?>(2026);
-        using var property = PropertyDatePickerReactive.Create("year", model);
+        using var property = new PropertyDatePartPickerReactive("year", model)
+        {
+            Part = DatePart.Year,
+        };
         var publications = 0;
         using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
         property.Value.Value = 2030;
@@ -232,7 +241,7 @@ public sealed class PropertyDatePickerReactiveTest
     {
         // Arrange
         using var model = new ReactiveProperty<int?>(2026);
-        var property = PropertyDatePickerReactive.Create("year", model);
+        var property = new PropertyDatePartPickerReactive("year", model) { Part = DatePart.Year };
         var changes = new List<int?>();
         using var subscription = property.Value.Skip(1).Subscribe(changes.Add);
         var worker = new Thread(() => model.Value = 2027);

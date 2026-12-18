@@ -13,6 +13,7 @@ public static class PropertyEditorRegistrations
                 >()
                 .RegisterViewFor<ExtendedPropertyEditorViewModel, ExtendedPropertyEditorView>()
                 .RegisterViewFor<PropertyTextBoxViewModel, PropertyTextBoxView>()
+                .RegisterViewFor<IDatePickerEditor, PropertyDatePickerView>()
                 .RegisterViewFor<PropertyComboBoxViewModel, PropertyComboBoxView>()
                 .RegisterViewFor<
                     PropertyToggleButtonGroupViewModel,

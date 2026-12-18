@@ -1,0 +1,225 @@
+<UserControl
+    x:Name="PART_Root"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:avalonia="clr-namespace:Asv.Avalonia"
+    xmlns:avalonia1="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    mc:Ignorable="d"
+    d:DesignWidth="380"
+    d:DesignHeight="60"
+    x:Class="Asv.Avalonia.PropertyDatePickerView"
+    x:DataType="avalonia:PropertyViewModel"
+>
+    <Design.DataContext>
+        <avalonia:PropertyDatePickerDesign />
+    </Design.DataContext>
+
+    <UserControl.Resources>
+        <ControlTheme
+            x:Key="PropertyMenuNodeTheme"
+            TargetType="MenuItem"
+            BasedOn="{StaticResource {x:Type MenuItem}}"
+            x:DataType="avalonia:MenuNode"
+        >
+            <Setter
+                Property="Icon"
+                Value="{Binding Base.Icon, Converter={x:Static avalonia:MaterialIconConverter.Instance}}"
+            />
+            <Setter Property="Header" Value="{Binding Base.Header}" />
+            <Setter Property="ItemsSource" Value="{Binding Items}" />
+            <Setter Property="Command" Value="{Binding Base.Command}" />
+            <Setter Property="CommandParameter" Value="{Binding Base.CommandParameter}" />
+            <Setter Property="IsEnabled" Value="{Binding Base.IsEnabled}" />
+            <Setter Property="IsVisible" Value="{Binding Base.IsVisible}" />
+            <Setter Property="StaysOpenOnClick" Value="{Binding Base.StaysOpenOnClick}" />
+            <Setter Property="InputGesture" Value="{Binding Base.HotKey}" />
+            <Setter Property="IsChecked" Value="{Binding Base.IsChecked}" />
+            <Setter Property="ToggleType" Value="{Binding Base.ToggleType}" />
+            <Setter Property="GroupName" Value="{Binding Base.GroupName}" />
+        </ControlTheme>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border.property-border">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="Border.property-border:pointerover">
+            <Setter
+                Property="Background"
+                Value="{DynamicResource TextControlBackgroundPointerOver}"
+            />
+            <Setter
+                Property="BorderBrush"
+                Value="{DynamicResource TextControlBorderBrushPointerOver}"
+            />
+        </Style>
+        <Style Selector=":is(avalonia|DatePickerBase)" x:DataType="avalonia:IDatePickerEditor">
+            <Setter Property="InputMode" Value="{Binding InputMode}" />
+            <Setter Property="DisplayFormat" Value="{Binding DisplayFormat}" />
+            <Setter Property="EditFormat" Value="{Binding EditFormat}" />
+            <Setter Property="IsClearable" Value="{Binding IsClearable}" />
+        </Style>
+        <Style
+            Selector=":is(avalonia|CalendarPickerBase)"
+            x:DataType="avalonia:ICalendarPickerEditor"
+        >
+            <Setter Property="Parts" Value="{Binding Parts}" />
+            <Setter Property="UseRelativeDates" Value="{Binding UseRelativeDates}" />
+            <Setter Property="FirstDayOfWeek" Value="{Binding FirstDayOfWeek}" />
+            <Setter Property="IsTodayHighlighted" Value="{Binding IsTodayHighlighted}" />
+            <Setter Property="MinDate" Value="{Binding MinDate}" />
+            <Setter Property="MaxDate" Value="{Binding MaxDate}" />
+            <Setter Property="BlackoutDates" Value="{Binding BlackoutDates}" />
+            <Setter Property="TextConverter" Value="{Binding TextConverter}" />
+        </Style>
+        <Style
+            Selector="avalonia|DatePickerForDateOnly"
+            x:DataType="avalonia:ICalendarPickerEditor"
+        >
+            <Setter Property="DefaultValue" Value="{Binding DefaultValue}" />
+        </Style>
+        <Style
+            Selector="avalonia|DatePickerForDateTime"
+            x:DataType="avalonia:ICalendarPickerEditor"
+        >
+            <Setter Property="DefaultValue" Value="{Binding DefaultValue}" />
+        </Style>
+        <Style
+            Selector="avalonia|DatePickerForDateTimeOffset"
+            x:DataType="avalonia:ICalendarPickerEditor"
+        >
+            <Setter Property="DefaultValue" Value="{Binding DefaultValue}" />
+        </Style>
+        <Style
+            Selector="avalonia|DatePartPicker"
+            x:DataType="avalonia:PropertyDatePartPickerReactive"
+        >
+            <Setter Property="Part" Value="{Binding Part}" />
+            <Setter Property="Minimum" Value="{Binding Minimum}" />
+            <Setter Property="Maximum" Value="{Binding Maximum}" />
+        </Style>
+        <Style
+            Selector=":is(avalonia|DatePickerBase) /template/ TextBox#PART_TextBox"
+            x:DataType="avalonia:PropertyViewModel"
+        >
+            <Setter
+                Property="avalonia:NavigationHelper.IsFocused"
+                Value="{Binding IsFocused, Mode=OneWay}"
+            />
+        </Style>
+    </UserControl.Styles>
+
+    <Border
+        Classes="property-border"
+        VerticalAlignment="Top"
+        HorizontalAlignment="Stretch"
+        BorderThickness="1"
+        CornerRadius="4"
+        Padding="4,2"
+    >
+        <Border.ContextMenu>
+            <ContextMenu
+                IsVisible="{Binding MenuView, Converter={x:Static ObjectConverters.IsNotNull}}"
+                ItemsSource="{Binding MenuView.Items}"
+            >
+                <ContextMenu.ItemContainerTheme>
+                    <StaticResource ResourceKey="PropertyMenuNodeTheme" />
+                </ContextMenu.ItemContainerTheme>
+            </ContextMenu>
+        </Border.ContextMenu>
+        <Grid HorizontalAlignment="Stretch">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition SharedSizeGroup="PrefixIcon" Width="Auto" />
+                <ColumnDefinition SharedSizeGroup="PrefixName" Width="Auto" />
+                <ColumnDefinition />
+                <ColumnDefinition SharedSizeGroup="PostfixStatus" Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <avalonia1:MaterialIcon
+                Grid.Column="0"
+                Margin="2,0,0,0"
+                avalonia:AsvPalette.Color="{Binding IconColor}"
+                Kind="{Binding Icon}"
+            >
+                <avalonia1:MaterialIcon.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="Icon" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                        <Binding
+                            Path="(avalonia:PropertyEditorDisplayOptions.ShowPrefixIcon)"
+                            RelativeSource="{RelativeSource Self}"
+                        />
+                    </MultiBinding>
+                </avalonia1:MaterialIcon.IsVisible>
+            </avalonia1:MaterialIcon>
+            <TextBlock
+                MinWidth="20"
+                Margin="4,0,4,0"
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Classes="description"
+                Text="{Binding ShortHeader}"
+            >
+                <TextBlock.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding
+                            Path="ShortHeader"
+                            Converter="{x:Static StringConverters.IsNotNullOrEmpty}"
+                        />
+                        <Binding
+                            Path="(avalonia:PropertyEditorDisplayOptions.ShowShortHeader)"
+                            RelativeSource="{RelativeSource Self}"
+                        />
+                    </MultiBinding>
+                </TextBlock.IsVisible>
+            </TextBlock>
+
+            <ContentControl
+                x:Name="PART_Field"
+                Grid.Column="2"
+                MinWidth="136"
+                IsEnabled="{Binding !IsBusy}"
+                HorizontalContentAlignment="Stretch"
+            />
+            <Panel Grid.Column="3" Width="24" x:DataType="avalonia:IDatePickerEditor">
+                <avalonia:PropertyStatusView
+                    VerticalAlignment="Center"
+                    IsVisible="{Binding IsSync}"
+                />
+                <Button
+                    x:Name="PART_Apply"
+                    IsVisible="{Binding !IsSync}"
+                    Focusable="False"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    Padding="2"
+                    Theme="{DynamicResource TransparentButton}"
+                    Click="OnApply"
+                    AutomationProperties.Name="{x:Static avalonia:RS.HotKeyEditor_Apply}"
+                    ToolTip.Tip="{x:Static avalonia:RS.HotKeyEditor_Apply}"
+                >
+                    <avalonia1:MaterialIcon
+                        Width="20"
+                        Height="20"
+                        Kind="Pencil"
+                        Foreground="{DynamicResource AsvForegroundSuccessBrush}"
+                    />
+                </Button>
+            </Panel>
+            <Border
+                Background="Transparent"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+            >
+                <ToolTip.Tip>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="h1" Text="{Binding Header}" />
+                        <TextBlock Classes="description" Text="{Binding Description}" />
+                    </StackPanel>
+                </ToolTip.Tip>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

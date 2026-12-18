@@ -4,17 +4,13 @@ using R3;
 namespace Asv.Avalonia;
 
 /// <summary>Supplies a date and a local model for the Property Editor preview.</summary>
-public sealed class PropertyDatePickerDesign : PropertyDatePickerReactive<DateOnly>
+public sealed class PropertyDatePickerDesign : PropertyCalendarPickerReactive<DateOnly>
 {
     public PropertyDatePickerDesign()
         : base(
             DesignTime.Id.TypeId,
-            _ =>
-                DatePickerPropertyCore.Create(
-                    new ReactiveProperty<DateOnly?>(DateOnly.FromDateTime(DateTime.Today)),
-                    null,
-                    "Value"
-                )
+            new ReactiveProperty<DateOnly?>(DateOnly.FromDateTime(DateTime.Today)),
+            enableUndo: false
         )
     {
         DesignTime.ThrowIfNotDesignMode();

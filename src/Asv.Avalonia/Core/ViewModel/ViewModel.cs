@@ -133,9 +133,21 @@ public abstract class ViewModel : IViewModel
     /// <returns>
     /// <c>true</c> if the field value was changed; otherwise, <c>false</c>.
     /// </returns>
-    protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    protected bool SetField<T>(
+        ref T field,
+        T value,
+        [CallerMemberName] string? propertyName = null
+    ) => SetField(ref field, value, EqualityComparer<T>.Default, propertyName);
+
+    /// <summary>Uses a specific comparer when default equality omits observable differences.</summary>
+    private protected bool SetField<T>(
+        ref T field,
+        T value,
+        IEqualityComparer<T> comparer,
+        [CallerMemberName] string? propertyName = null
+    )
     {
-        if (EqualityComparer<T>.Default.Equals(field, value))
+        if (comparer.Equals(field, value))
         {
             return false;
         }

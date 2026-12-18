@@ -76,25 +76,10 @@ public sealed class DatePartPicker : DatePickerBase
         set => SetValue(MaximumProperty, value);
     }
 
-    internal (int Minimum, int Maximum) Range
-    {
-        get
-        {
-            var last = Part switch
-            {
-                DatePart.Day => 31,
-                DatePart.Month => 12,
-                _ => 9999,
-            };
-            return (Math.Max(1, Minimum ?? 1), Math.Min(last, Maximum ?? last));
-        }
-    }
+    internal (int Minimum, int Maximum) Range =>
+        DatePickerValidator.GetPartRange(Part, Minimum, Maximum);
 
-    internal bool IsAllowed(int value)
-    {
-        var (minimum, maximum) = Range;
-        return value >= minimum && value <= maximum;
-    }
+    internal bool IsAllowed(int value) => DatePickerValidator.IsAllowed(value, Range);
 
     protected override string GetInputError()
     {
@@ -188,18 +173,22 @@ public sealed class DatePartPicker : DatePickerBase
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        var valueOrPartChanged =
+            change.Property == ValueProperty || change.Property == PartProperty;
         if (
-            change.Property == ValueProperty
-            || change.Property == PartProperty
-            || change.Property == CultureProperty
-            || change.Property == MinimumProperty
-            || change.Property == MaximumProperty
+            _grid?.IsOpen == true
+            && (
+                valueOrPartChanged
+                || change.Property == CultureProperty
+                || change.Property == MinimumProperty
+                || change.Property == MaximumProperty
+            )
         )
         {
-            if (_grid?.IsOpen == true)
-            {
-                ClosePicker();
-            }
+            ClosePicker();
+        }
+        if (valueOrPartChanged)
+        {
             RefreshText();
         }
     }

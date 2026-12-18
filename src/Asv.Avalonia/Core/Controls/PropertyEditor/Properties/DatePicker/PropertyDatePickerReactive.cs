@@ -1,34 +1,17 @@
+using System.Globalization;
 using Asv.Modeling;
 using R3;
 
 namespace Asv.Avalonia;
 
-/// <summary>Creates a Property Editor draft for a nullable date or a numeric date part.</summary>
-public static class PropertyDatePickerReactive
+internal interface IDatePickerEditor : IPropertyViewModel, ISupportCancel
 {
-    public static PropertyDatePickerReactive<DateOnly> Create(
-        string id,
-        ReactiveProperty<DateOnly?> model,
-        bool enableUndo = true
-    ) => new(id, undo => DatePickerPropertyCore.Create(model, enableUndo ? undo : null, "Value"));
-
-    public static PropertyDatePickerReactive<DateTime> Create(
-        string id,
-        ReactiveProperty<DateTime?> model,
-        bool enableUndo = true
-    ) => new(id, undo => DatePickerPropertyCore.Create(model, enableUndo ? undo : null, "Value"));
-
-    public static PropertyDatePickerReactive<DateTimeOffset> Create(
-        string id,
-        ReactiveProperty<DateTimeOffset?> model,
-        bool enableUndo = true
-    ) => new(id, undo => DatePickerPropertyCore.Create(model, enableUndo ? undo : null, "Value"));
-
-    public static PropertyDatePickerReactive<int> Create(
-        string id,
-        ReactiveProperty<int?> model,
-        bool enableUndo = true
-    ) => new(id, undo => DatePickerPropertyCore.Create(model, enableUndo ? undo : null, "Value"));
+    DateInputMode InputMode { get; }
+    string? DisplayFormat { get; }
+    string? EditFormat { get; }
+    bool IsClearable { get; }
+    bool IsSync { get; }
+    void ApplyFromUser();
 }
 
 /// <summary>
@@ -36,12 +19,12 @@ public static class PropertyDatePickerReactive
 /// including changes to the timestamp's kind or offset.
 /// </summary>
 /// <remarks>The caller owns the model. Edit the draft on the UI thread.</remarks>
-public class PropertyDatePickerReactive<T> : PropertyViewModel, ISupportCancel
+public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePickerEditor
     where T : struct
 {
     private T? _committed;
 
-    internal PropertyDatePickerReactive(
+    private protected PropertyDatePickerReactive(
         string id,
         Func<IUndoController, DatePickerPropertyCore<T>> create
     )
@@ -55,6 +38,41 @@ public class PropertyDatePickerReactive<T> : PropertyViewModel, ISupportCancel
     }
 
     private protected DatePickerPropertyCore<T> Core { get; }
+
+    /// <inheritdoc cref="DatePickerBase.InputMode"/>
+    public DateInputMode InputMode
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    /// <inheritdoc cref="DatePickerBase.Culture"/>
+    public CultureInfo? Culture
+    {
+        get;
+        set => SetField(ref field, value, ReferenceEqualityComparer.Instance);
+    }
+
+    /// <inheritdoc cref="DatePickerBase.DisplayFormat"/>
+    public string? DisplayFormat
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    /// <inheritdoc cref="DatePickerBase.EditFormat"/>
+    public string? EditFormat
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    /// <inheritdoc cref="DatePickerBase.IsClearable"/>
+    public bool IsClearable
+    {
+        get;
+        set => SetField(ref field, value);
+    } = true;
 
     /// <summary>The last valid selection or parsed input. A pending clear is represented by null.</summary>
     public BindableReactiveProperty<T?> Value => Core.Value;
@@ -80,14 +98,28 @@ public class PropertyDatePickerReactive<T> : PropertyViewModel, ISupportCancel
     public ReactiveCommand ApplyFromUserCommand { get; }
     public ReactiveCommand CancelCommand { get; }
 
+    /// <summary>Requests the field's localized validation feedback when limits changed during editing.</summary>
+    internal event Action? DraftRejected;
+
+    private protected abstract bool IsAllowed(T value);
+
     /// <summary>Processes earlier model notifications before committing a distinct, valid draft once.</summary>
     public void ApplyFromUser() =>
         Core.Dispatch(() =>
         {
-            if (!IsSync && !HasPendingText && !Core.Model.IsCompletedOrDisposed)
+            if (IsSync || HasPendingText || Core.Model.IsCompletedOrDisposed)
             {
-                Core.Edit(Value.Value);
+                return;
             }
+
+            var draft = Value.Value;
+            if (draft is { } value ? !IsAllowed(value) : !IsClearable)
+            {
+                DraftRejected?.Invoke();
+                return;
+            }
+
+            Core.Edit(draft);
         });
 
     /// <summary>Restores the latest model value without recording a change.</summary>

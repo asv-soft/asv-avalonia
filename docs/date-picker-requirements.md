@@ -39,8 +39,7 @@ subset of those use cases.
 Map each supported behavior in the project's Avalonia version to an equivalent
 interaction or configuration and a verification case. The prototype adapters
 for Avalonia's native pickers were removed in step 11. The typed controls
-provide the Historical integration. Property Editor integration follows in
-steps 12 and 13.
+support both Historical properties and the compact and extended Property Editors.
 
 ## Presentation and interaction
 
@@ -292,14 +291,27 @@ The edit changes only the editable parts of the latest value. If the resulting
 date is impossible or blocked, the model and undo history stay unchanged.
 
 In the Property Editor, selection, typing and clearing create a draft.
-Create the property with the same four model types as Historical. The caller
-owns the model. Use `enableUndo: false` to disable history for this property.
+Use `PropertyCalendarPickerReactive<T>` for `DateOnly`, `DateTime` or
+`DateTimeOffset` with a nullable R3 model. Use `PropertyDatePartPickerReactive`
+for a standalone numeric component. The caller owns the model. Pass
+`enableUndo: false` to disable history for a property.
 
 ```csharp
-using var model = new ReactiveProperty<DateOnly?>(new DateOnly(2026, 4, 15));
-using var date = PropertyDatePickerReactive.Create("date", model);
-date.Value.Value = new DateOnly(2030, 4, 15);
-date.ApplyFromUser();
+editor.ItemsSource.Add(new PropertyCalendarPickerReactive<DateOnly>("departure", departure)
+{
+    Header = "Departure",
+    Parts = DateParts.MonthYear,
+    DisplayFormat = "MMMM yyyy",
+    EditFormat = "MM/yyyy",
+});
+
+editor.ItemsSource.Add(new PropertyDatePartPickerReactive("year", year)
+{
+    Header = "Year of manufacture",
+    Part = DatePart.Year,
+    Minimum = 1990,
+    Maximum = 2050,
+});
 ```
 
 `Value` holds the typed draft, including a pending clear to `null`.
@@ -310,9 +322,15 @@ A repeated model notification preserves the draft. A distinct value,
 including a change of kind or offset, replaces it even if the notification
 is still queued when the user confirms.
 
-The pencil occupies the status position. The pencil, Enter or leaving the editor confirms
-a valid change. Escape restores the current model. Moving focus into the popup
-is part of editing.
+Confirmation checks the current date limits, exclusions and clearing policy
+again. If a draft became invalid during editing, the field shows a validation
+error and keeps the draft for correction without changing the model or history.
+
+The pencil replaces the status indicator without moving the input field.
+Clicking it, pressing Enter in the field or leaving the row confirms a valid
+change. Moving focus into the popup keeps the draft. Enter in the popup
+stages a selection. Escape closes the popup and preserves the previous draft.
+Escape in the field restores the current model.
 
 Verify that each distinct confirmed edit creates exactly one undo entry when
 history is enabled. Cancellation, model refresh, formatting, undo and redo

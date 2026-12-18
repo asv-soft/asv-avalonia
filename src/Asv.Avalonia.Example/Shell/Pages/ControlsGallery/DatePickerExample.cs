@@ -16,20 +16,14 @@ internal sealed class DatePickerExample(
     public static DatePickerExample Numeric =>
         new(RS.DateFormats_Numeric, RS.DateFormats_Numeric_Description, "dd", "MM", "yy");
     public static DatePickerExample Abbreviated =>
-        new(
-            RS.DateFormats_Abbreviated,
-            RS.DateFormats_Abbreviated_Description,
-            "%d",
-            "MMM",
-            "yyyy"
-        );
+        new(RS.DateFormats_Abbreviated, RS.DateFormats_Abbreviated_Description, "d", "MMM", "yyyy");
 
     public static IReadOnlyList<DatePickerExample> FullDates =>
         [
             Numeric,
             new(RS.DateFormats_Unpadded, RS.DateFormats_Unpadded_Description, "%d", "%M", "%y"),
             Abbreviated,
-            new(RS.DateFormats_Full, RS.DateFormats_Full_Description, "%d", "MMMM", "yyyy"),
+            new(RS.DateFormats_Full, RS.DateFormats_Full_Description, "d", "MMMM", "yyyy"),
         ];
 
     public static IReadOnlyList<DatePickerExample> PartialDates =>
@@ -76,6 +70,7 @@ internal sealed class DatePickerExample(
         format switch
         {
             "%d" => RS.DateFormats_Pattern_Day,
+            "d" => RS.DateFormats_Pattern_Day.TrimStart('%'),
             "dd" => RS.DateFormats_Pattern_DayPadded,
             "ddd d" => RS.DateFormats_Pattern_DayWithShortWeekday,
             "dddd d" => RS.DateFormats_Pattern_DayWithFullWeekday,

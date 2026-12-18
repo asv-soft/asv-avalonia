@@ -20,6 +20,13 @@ public abstract class DatePickerBase : TemplatedControl
     private TextBox? _input;
     private string? _committedText;
 
+    /// <summary>Notifies a hosting editor when the input differs from the formatted value.</summary>
+    internal event Action<bool>? PendingTextChanged;
+
+    internal bool HasPendingText => _input is not null && _input.Text != _committedText;
+
+    internal bool HasInputError => _input is not null && DataValidationErrors.GetHasErrors(_input);
+
     public static readonly StyledProperty<DateInputMode> InputModeProperty =
         AvaloniaProperty.Register<DatePickerBase, DateInputMode>(nameof(InputMode));
 
@@ -120,7 +127,7 @@ public abstract class DatePickerBase : TemplatedControl
         if (
             _input is not null
             && (!_input.IsFocused || InputMode == DateInputMode.PickerOnly)
-            && !DataValidationErrors.GetHasErrors(_input)
+            && !HasInputError
         )
         {
             RefreshText();
@@ -138,6 +145,7 @@ public abstract class DatePickerBase : TemplatedControl
         DataValidationErrors.ClearErrors(_input);
         _committedText = FormatValue(_input.IsFocused && InputMode != DateInputMode.PickerOnly);
         _input.Text = _committedText;
+        PendingTextChanged?.Invoke(false);
     }
 
     /// <summary>Discards a draft even when the replacement source has the same value.</summary>
@@ -171,7 +179,7 @@ public abstract class DatePickerBase : TemplatedControl
     protected override void OnGotFocus(FocusChangedEventArgs e)
     {
         base.OnGotFocus(e);
-        if (_input is not null && e.Source == _input && !DataValidationErrors.GetHasErrors(_input))
+        if (_input is not null && e.Source == _input && !HasInputError)
         {
             RefreshText();
         }
@@ -186,8 +194,13 @@ public abstract class DatePickerBase : TemplatedControl
 
         _popup?.Close();
         _input?.RemoveHandler(PointerReleasedEvent, OnInputReleased);
+        if (_input is not null)
+        {
+            _input.TextChanging -= OnTextChanging;
+        }
         base.OnApplyTemplate(e);
         _input = e.NameScope.Get<TextBox>("PART_TextBox");
+        _input.TextChanging += OnTextChanging;
         _input.AddHandler(PointerReleasedEvent, OnInputReleased, handledEventsToo: true);
         _popup = e.NameScope.Find<Popup>("PART_Popup");
         _opener = e.NameScope.Find<Button>("PART_OpenButton");
@@ -204,6 +217,9 @@ public abstract class DatePickerBase : TemplatedControl
         _popup?.Close();
         base.OnDetachedFromVisualTree(e);
     }
+
+    private void OnTextChanging(object? sender, TextChangingEventArgs e) =>
+        PendingTextChanged?.Invoke(HasPendingText);
 
     private void OnInputReleased(object? sender, PointerReleasedEventArgs e)
     {
@@ -304,7 +320,7 @@ public abstract class DatePickerBase : TemplatedControl
     }
 
     /// <summary>Reports invalid typing or a selection outside the typed value's range.</summary>
-    protected void ShowInputError()
+    protected internal void ShowInputError()
     {
         if (_input is not null)
         {
@@ -312,7 +328,7 @@ public abstract class DatePickerBase : TemplatedControl
         }
     }
 
-    private void CommitInput(bool discardInvalid = false)
+    internal void CommitInput(bool discardInvalid = false)
     {
         if (_input is null)
         {
@@ -331,6 +347,11 @@ public abstract class DatePickerBase : TemplatedControl
             if (IsClearable)
             {
                 ClearValue();
+            }
+            else if (!discardInvalid)
+            {
+                ShowInputError();
+                return;
             }
         }
         else if (!TryApplyText(text) && !discardInvalid)
