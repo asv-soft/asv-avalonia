@@ -219,6 +219,7 @@
                                 <avalonia1:MaterialIcon
                                     DockPanel.Dock="Left"
                                     Kind="{TemplateBinding Icon}"
+                                    avalonia:AsvPalette.Color="{TemplateBinding IconColor}"
                                     avalonia:AsvPalette.Animation="{TemplateBinding IconAnimation}"
                                     Width="16"
                                     Height="16"
@@ -246,6 +247,7 @@
                                     <avalonia1:MaterialIcon
                                         DockPanel.Dock="Left"
                                         Kind="{TemplateBinding Icon}"
+                                        avalonia:AsvPalette.Color="{TemplateBinding IconColor}"
                                         avalonia:AsvPalette.Animation="{TemplateBinding IconAnimation}"
                                         Width="16"
                                         Height="16"

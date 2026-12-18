@@ -128,6 +128,55 @@ public class MarkdownViewerTest
         Assert.True(icon.IsAnimating(Visual.OpacityProperty));
     }
 
+    [AvaloniaFact]
+    public void Text_WithColorToken_AppliesThemeForegroundBrush()
+    {
+        // Arrange
+        var viewer = new MarkdownViewer();
+        using var scene = new UiTestScene(content: viewer, themes: [UiTestScene.AvaloniaTheme]);
+
+        // Act
+        viewer.Text = "[color=Error;]Failure[/color]";
+        scene.Flush();
+
+        // Assert
+        var root = Assert.IsType<StackPanel>(viewer.Content);
+        var block = Assert.IsType<SelectableTextBlock>(Assert.Single(root.Children));
+        Assert.NotNull(block.Inlines);
+        var run = Assert.Single(block.Inlines.OfType<Run>());
+        Assert.True(
+            viewer.TryFindResource(
+                "AsvForegroundErrorBrush",
+                viewer.ActualThemeVariant,
+                out var expectedBrush
+            )
+        );
+        Assert.Equal("Failure", run.Text);
+        Assert.Same(expectedBrush, run.Foreground);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("[color=Error|Warning;]invalid[/color]")]
+    [InlineData("[color=1;]numeric[/color]")]
+    [InlineData("[color=Unknown, Error;]comma[/color]")]
+    [InlineData("[icon=1;]")]
+    [InlineData("[icon=AlertCircle, Close;]")]
+    public void Text_WithInvalidToken_IsRejectedAsLiteralText(string markdown)
+    {
+        // Arrange
+        var viewer = new MarkdownViewer();
+
+        // Act
+        viewer.Text = markdown;
+
+        // Assert
+        var root = Assert.IsType<StackPanel>(viewer.Content);
+        var block = Assert.IsType<SelectableTextBlock>(Assert.Single(root.Children));
+        Assert.NotNull(block.Inlines);
+        var combined = string.Concat(block.Inlines.OfType<Run>().Select(static r => r.Text));
+        Assert.Equal(markdown, combined);
+    }
+
     private static IReadOnlyList<Run> GetParagraphRuns(string markdown)
     {
         var viewer = new MarkdownViewer { Text = markdown };

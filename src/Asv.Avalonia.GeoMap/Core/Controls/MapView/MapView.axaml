@@ -129,7 +129,7 @@
         </map:AltitudeLayer>
 
         <Border
-            avalonia1:AsvPalette.Color="{Binding Interaction.Accent.Value}"
+            avalonia1:AsvPalette.Color="{Binding Interaction.Accent.Value, TargetNullValue=None}"
             IsVisible="{Binding Interaction.Accent.Value, Converter={x:Static ObjectConverters.IsNotNull}}"
             Background="Transparent"
             BorderThickness="3"

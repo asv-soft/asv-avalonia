@@ -59,7 +59,7 @@ The normal application theme must be loaded for heading classes and palette brus
 | `1. item` | An ordered item; the supplied numeric marker is retained. |
 | `**important**` | Bold inline text. |
 | `[icon=CheckCircle;]` | A Material icon named by `MaterialIconKind`. |
-| `[icon=CheckCircle;color=Success;]` | A Material icon with palette classes. |
+| `[icon=CheckCircle;color=Success;]` | A Material icon with a palette color. |
 | `[icon=AlertCircle;color=Error;animation=Blink;]` | A Material icon with a palette color and animation. |
 | `[color=Warning;]text[/color]` | Text colored through a palette foreground brush. |
 
@@ -127,12 +127,13 @@ instance in local resources instead of mutating the shared static `Instance`. Co
 
 ## Palette colors and effects
 
-`AsvColorKind` is a flags enum. Choose a semantic status (`Unknown`, `Error`, `Warning`, `Success`)
-or an informational color (`Info1` through `Info20`); size flags include `Smallest`, `Small`,
-`Medium`, and `Big`. Animations are defined separately by `AsvAnimationKind` (`Blink`, `BlinkOnce`,
-`Fadein`, `FadeinBlink`, and `Fadeout`).
+`AsvColorKind` defines a single semantic status (`Unknown`, `Error`, `Warning`, `Success`)
+or an informational color (`Info1` through `Info20`). Animations are defined separately by
+`AsvAnimationKind` (`Blink`, `BlinkOnce`, `Fadein`, `FadeinBlink`, and `Fadeout`).
 
-For styled Avalonia elements, `AsvPalette.Color` synchronizes flags to lowercase classes, while
+For styled Avalonia elements, `AsvPalette.Color` and `AsvPalette.Animation` control palette
+appearance. `AsvPalette.Color` sets the element's local `AsvPaletteForegroundBrush` and
+`AsvPaletteBackgroundBrush` resources and toggles the `asv-palette` class, while
 `AsvPalette.Animation` is matched directly by `AnimationStyles` on supported controls
 (`MaterialIcon`, `Tag`, `RttBox`, `Ellipse`, `Path`, `Border`, `TextBlock`, `SelectableTextBlock`,
 `Button`, and `ProgressBar`). For example:
@@ -146,8 +147,9 @@ AsvPalette.SetColor(indicator, AsvColorKind.Error);
 AsvPalette.SetAnimation(indicator, AsvAnimationKind.Blink);
 ```
 
-The attached property adds and removes classes for colors, while `AnimationStyles` provides shared
-animations. Changing a value to `None` clears the palette classes or stops the animation. Add the
+Each control defines how `.asv-palette` maps `AsvPaletteForegroundBrush` and
+`AsvPaletteBackgroundBrush` to its properties, while `AnimationStyles` provides shared animations.
+Changing a value to `None` clears the palette resources/class or stops the animation. Add the
 `custom-animation` class to opt out of the default animation styles on a specific control.
 
 Markdown icon tokens apply `color` and optional `animation` to the embedded `MaterialIcon`

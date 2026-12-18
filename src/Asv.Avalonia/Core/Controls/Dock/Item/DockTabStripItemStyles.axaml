@@ -37,7 +37,12 @@
                 Command="{Binding TryClose}"
                 Padding="0"
             >
-                <avalonia:MaterialIcon Width="16" Height="16" Classes="unknown" Kind="Close" />
+                <avalonia:MaterialIcon
+                    Width="16"
+                    Height="16"
+                    control:AsvPalette.Color="Unknown"
+                    Kind="Close"
+                />
             </Button>
         </StackPanel>
     </DataTemplate>

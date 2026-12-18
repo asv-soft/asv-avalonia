@@ -75,6 +75,12 @@
         <Style Selector="Border#WindowFrame">
             <Setter Property="BorderBrush" Value="{DynamicResource SystemAccentColorDark3}" />
         </Style>
+        <Style Selector="Border#WindowFrame.error-frame">
+            <Setter Property="BorderBrush" Value="{DynamicResource AsvForegroundErrorBrush}" />
+        </Style>
+        <Style Selector="Border#WindowFrame.warning-frame">
+            <Setter Property="BorderBrush" Value="{DynamicResource AsvForegroundWarningBrush}" />
+        </Style>
 
         <Style Selector="avalonia|DockTabItem:selected /template/ Border#PART_SelectedPipe">
             <Setter Property="VerticalAlignment" Value="Stretch" />
@@ -91,9 +97,6 @@
         x:Name="WindowFrame"
         BorderThickness="1"
         Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}"
-        Classes.normal-frame="{Binding Messages.ErrorState,
-              Converter={x:Static avalonia:EnumToBooleanConverter.Instance},
-              ConverterParameter={x:Static avalonia:ShellErrorState.Normal} }"
         Classes.error-frame="{Binding Messages.ErrorState,
               Converter={x:Static avalonia:EnumToBooleanConverter.Instance},
               ConverterParameter={x:Static avalonia:ShellErrorState.Error} }"
@@ -401,9 +404,7 @@
                             CornerRadius="{StaticResource ControlCornerRadius}"
                             PointerPressed="InputElement_OnPointerPressed"
                             Opacity="0.95"
-                            Classes.error="{Binding  Severity, Converter={x:Static avalonia:EnumToBooleanConverter.Instance}, ConverterParameter=Error}"
-                            Classes.warning="{Binding  Severity, Converter={x:Static avalonia:EnumToBooleanConverter.Instance}, ConverterParameter=Warning}"
-                            Classes.success="{Binding  Severity, Converter={x:Static avalonia:EnumToBooleanConverter.Instance}, ConverterParameter=Success}"
+                            avalonia:AsvPalette.Color="{Binding SeverityColor}"
                         >
                             <Grid ColumnDefinitions="Auto,*,25">
                                 <Grid.RowDefinitions>
@@ -412,9 +413,7 @@
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <avalonia1:MaterialIcon
-                                    Classes.error="{Binding  Severity, Converter={x:Static avalonia:EnumToBooleanConverter.Instance}, ConverterParameter=Error}"
-                                    Classes.warning="{Binding  Severity, Converter={x:Static avalonia:EnumToBooleanConverter.Instance}, ConverterParameter=Warning}"
-                                    Classes.success="{Binding  Severity, Converter={x:Static avalonia:EnumToBooleanConverter.Instance}, ConverterParameter=Success}"
+                                    avalonia:AsvPalette.Color="{Binding SeverityColor}"
                                     HorizontalAlignment="Left"
                                     Kind="{Binding Icon}"
                                 />

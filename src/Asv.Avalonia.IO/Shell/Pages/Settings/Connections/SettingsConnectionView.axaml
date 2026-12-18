@@ -24,7 +24,7 @@
                 Margin="0,0,100,0"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Top"
-                Classes="warning"
+                avalonia1:AsvPalette.Color="Warning"
                 avalonia1:AsvPalette.Animation="BlinkOnce"
                 Kind="ArrowUpRightBold"
             />

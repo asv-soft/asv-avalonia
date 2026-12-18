@@ -9,8 +9,8 @@ with `Tag` controls through an items control.
 The component provides:
 
 - a key–value layout with an optional Material icon;
-- status classes: `error`, `warning`, `success`, `unknown`;
-- an info palette of 20 categorical colors: `info1`–`info20`;
+- status colors via `AsvPalette.Color`: `Error`, `Warning`, `Success`, `Unknown`;
+- an info palette of 20 categorical colors: `Info1`–`Info20`;
 - animations via `AsvPalette.Animation`: `Blink`, `BlinkOnce`, `Fadein`, `Fadeout`, `FadeinBlink`.
 
 Each part of the tag is optional. The icon is hidden when `Icon` is `null`, the key and the `:` separator are hidden
@@ -29,7 +29,7 @@ Add the control directly to XAML:
 
     <StackPanel Orientation="Horizontal" Spacing="4">
         <asv:Tag Key="ip" Value="127.0.0.1" />
-        <asv:Tag Value="connected" Icon="Lan" Classes="success" />
+        <asv:Tag Value="connected" Icon="Lan" asv:AsvPalette.Color="Success" />
         <asv:Tag Value="without icon" Icon="{x:Null}" />
     </StackPanel>
 </UserControl>
@@ -86,11 +86,11 @@ Render the collection with an items control and bind the view model color and an
 
 ## Styling
 
-Without any classes the tag uses the `info3` colors of the theme palette. Every color class sets a matching
-foreground and background brush pair from the theme, and the border always follows the foreground:
+Without any palette color the tag uses the `Info3` colors of the theme palette. Every `AsvColorKind` value sets a matching
+foreground and background brush pair from the theme:
 
-- `error`, `warning`, `success`, `unknown` mark a status;
-- `info1`–`info20` pick one of 20 categorical colors for grouping and labeling.
+- `Error`, `Warning`, `Success`, `Unknown` mark a status;
+- `Info1`–`Info20` pick one of 20 categorical colors for grouping and labeling.
 
 `AsvAnimationKind` values change how the tag animates:
 
@@ -104,7 +104,7 @@ foreground and background brush pair from the theme, and the border always follo
 
 > The `Design.PreviewWith` section of
 > [Tag.axaml](https://github.com/asv-soft/asv-avalonia/blob/main/src/Asv.Avalonia/Core/Controls/Tags/Tag.axaml)
-> shows all tag variants: key and value combinations, every color class, and the animations. Open it in the IDE
+> shows all tag variants: key and value combinations, every palette color, and the animations. Open it in the IDE
 > previewer to see the control live.
 > {style="note"}
 

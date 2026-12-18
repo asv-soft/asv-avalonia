@@ -59,7 +59,7 @@
                 Maximum="1"
                 Value="{Binding Progress}"
                 IsIndeterminate="{Binding Progress, Converter={x:Static avalonia:DoubleTrueIfNanConverter.Instance}}"
-                avalonia:AsvPalette.Color="{Binding ProgressStatus}"
+                avalonia:AsvPalette.Color="{Binding ProgressStatus, TargetNullValue=None}"
             />
             <TextBlock
                 Margin="0,4,0,0"

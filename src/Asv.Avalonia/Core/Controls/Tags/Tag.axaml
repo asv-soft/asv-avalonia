@@ -38,32 +38,32 @@
             </StackPanel>
             <WrapPanel Width="500" ItemSpacing="8" LineSpacing="8">
                 <!-- Status tags -->
-                <controls:Tag Classes="error" Key="class" Value="error" />
-                <controls:Tag Classes="warning" Key="class" Value="warning" />
-                <controls:Tag Classes="success" Key="class" Value="success" />
-                <controls:Tag Classes="unknown" Key="class" Value="unknown" />
+                <controls:Tag controls:AsvPalette.Color="Error" Key="color" Value="error" />
+                <controls:Tag controls:AsvPalette.Color="Warning" Key="color" Value="warning" />
+                <controls:Tag controls:AsvPalette.Color="Success" Key="color" Value="success" />
+                <controls:Tag controls:AsvPalette.Color="Unknown" Key="color" Value="unknown" />
 
                 <!-- Info palette – all 20 categorical colors -->
-                <controls:Tag Classes="info1" Key="class" Value="info1" />
-                <controls:Tag Classes="info2" Key="class" Value="info2" />
-                <controls:Tag Classes="info3" Key="class" Value="info3" />
-                <controls:Tag Classes="info4" Key="class" Value="info4" />
-                <controls:Tag Classes="info5" Key="class" Value="info5" />
-                <controls:Tag Classes="info6" Key="class" Value="info6" />
-                <controls:Tag Classes="info7" Key="class" Value="info7" />
-                <controls:Tag Classes="info8" Key="class" Value="info8" />
-                <controls:Tag Classes="info9" Key="class" Value="info9" />
-                <controls:Tag Classes="info10" Key="class" Value="info10" />
-                <controls:Tag Classes="info11" Key="class" Value="info11" />
-                <controls:Tag Classes="info12" Key="class" Value="info12" />
-                <controls:Tag Classes="info13" Key="class" Value="info13" />
-                <controls:Tag Classes="info14" Key="class" Value="info14" />
-                <controls:Tag Classes="info15" Key="class" Value="info15" />
-                <controls:Tag Classes="info16" Key="class" Value="info16" />
-                <controls:Tag Classes="info17" Key="class" Value="info17" />
-                <controls:Tag Classes="info18" Key="class" Value="info18" />
-                <controls:Tag Classes="info19" Key="class" Value="info19" />
-                <controls:Tag Classes="info20" Key="class" Value="info20" />
+                <controls:Tag controls:AsvPalette.Color="Info1" Key="color" Value="info1" />
+                <controls:Tag controls:AsvPalette.Color="Info2" Key="color" Value="info2" />
+                <controls:Tag controls:AsvPalette.Color="Info3" Key="color" Value="info3" />
+                <controls:Tag controls:AsvPalette.Color="Info4" Key="color" Value="info4" />
+                <controls:Tag controls:AsvPalette.Color="Info5" Key="color" Value="info5" />
+                <controls:Tag controls:AsvPalette.Color="Info6" Key="color" Value="info6" />
+                <controls:Tag controls:AsvPalette.Color="Info7" Key="color" Value="info7" />
+                <controls:Tag controls:AsvPalette.Color="Info8" Key="color" Value="info8" />
+                <controls:Tag controls:AsvPalette.Color="Info9" Key="color" Value="info9" />
+                <controls:Tag controls:AsvPalette.Color="Info10" Key="color" Value="info10" />
+                <controls:Tag controls:AsvPalette.Color="Info11" Key="color" Value="info11" />
+                <controls:Tag controls:AsvPalette.Color="Info12" Key="color" Value="info12" />
+                <controls:Tag controls:AsvPalette.Color="Info13" Key="color" Value="info13" />
+                <controls:Tag controls:AsvPalette.Color="Info14" Key="color" Value="info14" />
+                <controls:Tag controls:AsvPalette.Color="Info15" Key="color" Value="info15" />
+                <controls:Tag controls:AsvPalette.Color="Info16" Key="color" Value="info16" />
+                <controls:Tag controls:AsvPalette.Color="Info17" Key="color" Value="info17" />
+                <controls:Tag controls:AsvPalette.Color="Info18" Key="color" Value="info18" />
+                <controls:Tag controls:AsvPalette.Color="Info19" Key="color" Value="info19" />
+                <controls:Tag controls:AsvPalette.Color="Info20" Key="color" Value="info20" />
             </WrapPanel>
         </StackPanel>
     </Design.PreviewWith>
@@ -75,113 +75,7 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Padding" Value="8,4" />
-        <Setter Property="FontSize" Value="12"></Setter>
-        <!-- ============================================= -->
-        <!-- UNIVERSAL COLOR CLASSES – apply to any control -->
-        <!-- Sets Foreground + Background based on status/info -->
-        <!-- ============================================= -->
-        <Style Selector="^.error">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundErrorBrush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundErrorBrush}" />
-        </Style>
-
-        <Style Selector="^.warning">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundWarningBrush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundWarningBrush}" />
-        </Style>
-
-        <Style Selector="^.success">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundSuccessBrush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundSuccessBrush}" />
-        </Style>
-
-        <Style Selector="^.unknown">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundUnknownBrush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundUnknownBrush}" />
-            <!-- Исправлено: было Success! -->
-        </Style>
-
-        <!-- =============== INFO PALETTE – 20 COLORS =============== -->
-        <Style Selector="^.info1">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo1Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo1Brush}" />
-        </Style>
-        <Style Selector="^.info2">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo2Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo2Brush}" />
-        </Style>
-        <Style Selector="^.info3">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo3Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo3Brush}" />
-        </Style>
-        <Style Selector="^.info4">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo4Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo4Brush}" />
-        </Style>
-        <Style Selector="^.info5">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo5Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo5Brush}" />
-        </Style>
-        <Style Selector="^.info6">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo6Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo6Brush}" />
-        </Style>
-        <Style Selector="^.info7">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo7Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo7Brush}" />
-        </Style>
-        <Style Selector="^.info8">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo8Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo8Brush}" />
-        </Style>
-        <Style Selector="^.info9">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo9Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo9Brush}" />
-        </Style>
-        <Style Selector="^.info10">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo10Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo10Brush}" />
-        </Style>
-        <Style Selector="^.info11">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo11Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo11Brush}" />
-        </Style>
-        <Style Selector="^.info12">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo12Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo12Brush}" />
-        </Style>
-        <Style Selector="^.info13">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo13Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo13Brush}" />
-        </Style>
-        <Style Selector="^.info14">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo14Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo14Brush}" />
-        </Style>
-        <Style Selector="^.info15">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo15Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo15Brush}" />
-        </Style>
-        <Style Selector="^.info16">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo16Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo16Brush}" />
-        </Style>
-        <Style Selector="^.info17">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo17Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo17Brush}" />
-        </Style>
-        <Style Selector="^.info18">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo18Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo18Brush}" />
-        </Style>
-        <Style Selector="^.info19">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo19Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo19Brush}" />
-        </Style>
-        <Style Selector="^.info20">
-            <Setter Property="Foreground" Value="{DynamicResource AsvForegroundInfo20Brush}" />
-            <Setter Property="Background" Value="{DynamicResource AsvBackgroundInfo20Brush}" />
-        </Style>
+        <Setter Property="FontSize" Value="12" />
         <!-- Set Defaults -->
         <Setter Property="Template">
             <ControlTemplate>
@@ -229,5 +123,10 @@
                 </Border>
             </ControlTemplate>
         </Setter>
+
+        <Style Selector="^.asv-palette">
+            <Setter Property="Foreground" Value="{DynamicResource AsvPaletteForegroundBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AsvPaletteBackgroundBrush}" />
+        </Style>
     </Style>
 </Styles>

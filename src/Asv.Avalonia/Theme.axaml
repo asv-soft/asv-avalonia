@@ -96,6 +96,7 @@
     <StyleInclude Source="avares://Asv.Avalonia/Styles/Styles/TreeViewStyles.axaml" />
     <StyleInclude Source="avares://Asv.Avalonia/Styles/Styles/DataGridStyles.axaml" />
     <StyleInclude Source="avares://Asv.Avalonia/Styles/Styles/BorderStyles.axaml" />
+    <StyleInclude Source="avares://Asv.Avalonia/Styles/Styles/ButtonStyles.axaml" />
     <StyleInclude Source="avares://Asv.Avalonia/Styles/Styles/MaterialIconStyles.axaml" />
     <StyleInclude Source="avares://Asv.Avalonia/Styles/Styles/ProgressBarStyles.axaml" />
     <StyleInclude Source="avares://Asv.Avalonia/Styles/Styles/TextBlockStyles.axaml" />

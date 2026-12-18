@@ -4,6 +4,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:avalonia="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:asv="clr-namespace:Asv.Avalonia;assembly=Asv.Avalonia"
     xmlns:geoMap="clr-namespace:Asv.Avalonia.GeoMap"
     mc:Ignorable="d"
     d:DesignWidth="240"
@@ -54,7 +55,7 @@
                                 Width="16"
                                 Height="16"
                                 VerticalAlignment="Center"
-                                Classes="success"
+                                asv:AsvPalette.Color="Success"
                                 Kind="ArrowDownBold"
                             />
                             <TextBlock
@@ -74,7 +75,7 @@
                                 Width="16"
                                 Height="16"
                                 VerticalAlignment="Center"
-                                Classes="success"
+                                asv:AsvPalette.Color="Success"
                                 Kind="CloudQueue"
                             />
                             <TextBlock
@@ -95,7 +96,7 @@
                                 Width="16"
                                 Height="16"
                                 VerticalAlignment="Center"
-                                Classes="success"
+                                asv:AsvPalette.Color="Success"
                                 Kind="CableData"
                             />
                             <TextBlock

@@ -33,6 +33,14 @@ public class ShellMessageViewModel : ViewModel
     public string Title => _message.Title;
     public string Message => _message.Message;
     public ShellErrorState Severity => _message.Severity;
+    public AsvColorKind SeverityColor =>
+        Severity switch
+        {
+            ShellErrorState.Error => AsvColorKind.Error,
+            ShellErrorState.Warning => AsvColorKind.Warning,
+            ShellErrorState.Success => AsvColorKind.Success,
+            _ => AsvColorKind.None,
+        };
     public string? CommandTitle => _message.CommandTitle;
     public ICommand? Command => _message.Command;
     public object? CommandParam => _message.CommandParam;

@@ -61,7 +61,11 @@
                                     <Binding ElementName="TabScrollViewer" Path="Extent.Width" />
                                 </MultiBinding>
                             </Button.IsVisible>
-                            <avalonia1:MaterialIcon Classes="small unknown" Kind="MenuLeft" />
+                            <avalonia1:MaterialIcon
+                                Classes="small"
+                                avalonia:AsvPalette.Color="Unknown"
+                                Kind="MenuLeft"
+                            />
                         </Button>
                         <Button
                             Padding="2"
@@ -76,7 +80,11 @@
                                     <Binding ElementName="TabScrollViewer" Path="Extent.Width" />
                                 </MultiBinding>
                             </Button.IsVisible>
-                            <avalonia1:MaterialIcon Classes="small unknown" Kind="MenuRight" />
+                            <avalonia1:MaterialIcon
+                                Classes="small"
+                                avalonia:AsvPalette.Color="Unknown"
+                                Kind="MenuRight"
+                            />
                         </Button>
                         <ScrollViewer
                             HorizontalScrollBarVisibility="Hidden"
