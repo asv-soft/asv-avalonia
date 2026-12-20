@@ -41,14 +41,15 @@ This can be used as a foundation for view models that require a title and icon r
 |-------------------------------------|------------------------------------------------------------------------------------|
 | `HeadlinedViewModel(string typeId)` | Passes the type identifier to the base `ViewModel`, which builds the `Id` from it. |
 
-| Property      | Type                | Description                                           |
-|---------------|---------------------|-------------------------------------------------------|
-| `Icon`        | `MaterialIconKind?` | Gets or sets the icon associated with the view model. |
-| `IconColor`   | `AsvColorKind`      | Gets or sets the palette color kind of the icon.      |
-| `IsVisible`   | `bool`              | Gets or sets the item visibility.                     |
-| `Header`      | `string?`           | Gets or sets the header (title) of the view model.    |
-| `Description` | `string?`           | Gets or sets the description of the view model.       |
-| `Order`       | `int`               | Gets or sets the order of the view model.             |
+| Property        | Type                | Description                                               |
+|-----------------|---------------------|-----------------------------------------------------------|
+| `Icon`          | `MaterialIconKind?` | Gets or sets the icon associated with the view model.     |
+| `IconColor`     | `AsvColorKind`      | Gets or sets the palette color kind of the icon.          |
+| `IconAnimation` | `AsvAnimationKind`  | Gets or sets the palette animation kind of the icon.      |
+| `IsVisible`     | `bool`              | Gets or sets the item visibility.                         |
+| `Header`        | `string?`           | Gets or sets the header (title) of the view model.        |
+| `Description`   | `string?`           | Gets or sets the description of the view model.           |
+| `Order`         | `int`               | Gets or sets the order of the view model.                 |
 
 | Method          | Return Type               | Description                                                                         |
 |-----------------|---------------------------|-------------------------------------------------------------------------------------|

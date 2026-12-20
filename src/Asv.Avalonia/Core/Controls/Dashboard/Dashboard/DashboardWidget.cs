@@ -50,6 +50,12 @@ public class DashboardWidget : DashboardViewModel, IWorkspaceWidget
         set => SetField(ref field, value);
     }
 
+    public AsvAnimationKind IconAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public string? Header
     {
         get;
@@ -95,6 +101,7 @@ public class DashboardWidget : DashboardViewModel, IWorkspaceWidget
         {
             Icon = tile.Icon,
             IconColor = tile.IconColor,
+            IconAnimation = tile.IconAnimation,
             Order = tile.Order,
         };
         var state = new TileMenuState(tileMenu);
@@ -184,11 +191,13 @@ public class DashboardWidget : DashboardViewModel, IWorkspaceWidget
             || propertyName == nameof(ITileViewModel.Header)
             || propertyName == nameof(ITileViewModel.Icon)
             || propertyName == nameof(ITileViewModel.IconColor)
+            || propertyName == nameof(ITileViewModel.IconAnimation)
         )
         {
             state.TileItem.Header = GetTileHeader(tile);
             state.TileItem.Icon = tile.Icon;
             state.TileItem.IconColor = tile.IconColor;
+            state.TileItem.IconAnimation = tile.IconAnimation;
         }
 
         if (propertyName is null || propertyName == nameof(ITileViewModel.Density))

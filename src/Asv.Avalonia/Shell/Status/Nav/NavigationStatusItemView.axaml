@@ -35,6 +35,7 @@
                             Width="{DynamicResource AsvFontSizeSmall}"
                             Height="{DynamicResource AsvFontSizeSmall}"
                             avalonia:AsvPalette.Color="{Binding IconColor}"
+                            avalonia:AsvPalette.Animation="{Binding IconAnimation}"
                             Kind="{Binding Icon}"
                             IsVisible="{Binding HasIcon}"
                         />

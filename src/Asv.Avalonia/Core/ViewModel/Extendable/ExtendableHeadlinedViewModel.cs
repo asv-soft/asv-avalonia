@@ -26,6 +26,12 @@ public abstract class ExtendableHeadlinedViewModel<TSelfInterface>(
         set => SetField(ref field, value);
     }
 
+    public AsvAnimationKind IconAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public string? Header
     {
         get;
