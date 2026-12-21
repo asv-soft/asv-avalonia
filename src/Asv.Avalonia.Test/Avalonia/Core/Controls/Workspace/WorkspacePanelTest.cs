@@ -204,7 +204,14 @@ public class WorkspacePanelTest
             scene.Track(new WorkspaceWidget("right-2") { Position = WorkspaceDock.Right }),
             scene.Track(new WorkspaceWidget("bottom") { Position = WorkspaceDock.Bottom }),
         };
-        var workspace = new Workspace { ItemsSource = widgets };
+        var overlay = new Border
+        {
+            Width = 80,
+            Height = 32,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Bottom,
+        };
+        var workspace = new Workspace { ItemsSource = widgets, CenterOverlay = overlay };
         if (customPanel)
         {
             workspace.ItemsPanel = new FuncTemplate<Panel?>(() =>
@@ -232,6 +239,18 @@ public class WorkspacePanelTest
 
         // Act & Assert
         var panel = Assert.IsType<WorkspacePanel>(workspace.ItemsPanelRoot);
+        Assert.Same(workspace, panel.TemplatedParent);
+        Assert.Equal(32, overlay.Bounds.Height);
+        var overlayWithRightOpen = Assert.NotNull(overlay.TranslatePoint(default, panel));
+        Assert.True(overlayWithRightOpen.X >= GetPaneWidth(panel, true));
+        Assert.True(
+            overlayWithRightOpen.X + overlay.Bounds.Width
+                <= panel.Bounds.Width - GetPaneWidth(panel, false) + 0.1
+        );
+        Assert.All(
+            panel.GetVisualChildren().OfType<Grid>().Single().Children.OfType<ScrollViewer>(),
+            side => Assert.Equal(panel.Bounds.Height, side.Bounds.Height, 3)
+        );
         Assert.True(leftToggle.IsChecked);
         Assert.True(rightToggle.IsChecked);
         foreach (
@@ -251,12 +270,35 @@ public class WorkspacePanelTest
             Assert.Equal(open, left ? workspace.IsLeftPaneOpen : workspace.IsRightPaneOpen);
             Assert.Equal(open, GetPaneOpen(panel, left));
             Assert.Equal(open, GetPaneWidth(panel, left) > 0);
+            if (!left && !open)
+            {
+                var overlayWithRightClosed = Assert.NotNull(overlay.TranslatePoint(default, panel));
+                Assert.True(overlayWithRightClosed.X > overlayWithRightOpen.X);
+            }
         }
 
         scene.Window.Content = null;
         scene.Window.Content = page;
         scene.Window.UpdateLayout();
         panel = Assert.IsType<WorkspacePanel>(workspace.ItemsPanelRoot);
+
+        Assert.Same(workspace, panel.TemplatedParent);
+        Assert.Equal(32, overlay.Bounds.Height);
+        Assert.NotNull(overlay.GetVisualParent());
+
+        var replacement = new Border { Height = 24 };
+        workspace.CenterOverlay = replacement;
+        scene.Window.UpdateLayout();
+        Assert.Null(overlay.GetVisualParent());
+        Assert.Equal(24, replacement.Bounds.Height);
+
+        workspace.CenterOverlay = null;
+        scene.Window.UpdateLayout();
+        Assert.Null(replacement.GetVisualParent());
+
+        workspace.CenterOverlay = overlay;
+        scene.Window.UpdateLayout();
+        Assert.NotNull(overlay.GetVisualParent());
 
         Assert.False(workspace.IsLeftPaneOpen);
         Assert.False(panel.IsLeftPaneOpen);

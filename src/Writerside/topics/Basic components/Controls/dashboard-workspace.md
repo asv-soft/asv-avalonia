@@ -130,6 +130,11 @@ its view. Declare the `asv` namespace as `clr-namespace:Asv.Avalonia;assembly=As
 `Right`, `Bottom`, and `Center`. `WidgetSpacing` also determines resize-area spacing. Set meaningful
 minimum region sizes so a user cannot shrink a widget below its useful content size.
 
+Use `Workspace.CenterOverlay` to place persistent controls over the center region between the
+side and bottom widget panes. The overlay is clipped to the center cell, does not participate in
+widget layout persistence, and lets pointer input pass through empty areas when the overlay content
+leaves its background unset (`Background="{x:Null}"`).
+
 `WorkspaceWidget` is the general headlined widget base. `StackPanelWidgetViewModel` and
 `WrapPanelWidgetViewModel` compose child view models using their `ItemsSource`; their constructors
 accept an ID and `ILoggerFactory`. `PropertyEditorWidgetViewModel` integrates an editor into this
