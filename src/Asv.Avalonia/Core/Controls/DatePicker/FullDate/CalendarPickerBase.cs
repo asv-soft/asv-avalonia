@@ -182,12 +182,8 @@ public abstract class CalendarPickerBase : DatePickerBase
             Clear();
         }
         else if (
-            TryApplySelection(GetEditSource(), date.Value, Culture ?? CultureInfo.CurrentCulture)
+            !TryApplySelection(GetEditSource(), date.Value, Culture ?? CultureInfo.CurrentCulture)
         )
-        {
-            ApplyValue();
-        }
-        else
         {
             ShowInputError();
         }

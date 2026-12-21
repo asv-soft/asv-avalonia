@@ -113,15 +113,16 @@ public partial class PropertyDatePickerView : UserControl
         where T : struct
     {
         picker.Culture = property.Culture;
-        picker.ApplyCommand = property.ApplyFromUserCommand;
-        var binding = picker.BindValue(target, property.Value);
+        var binding = Disposable.Combine(
+            picker.BindValue(target, property.Value),
+            picker.ObserveValue(target).Subscribe(property.ApplyFromPicker)
+        );
         property.DraftRejected += picker.ShowInputError;
         picker.PendingTextChanged += OnPendingText;
         property.PropertyChanged += OnPropertyChanged;
         PART_Field.Content = picker;
         return Disposable.Create(() =>
         {
-            picker.ApplyCommand = null;
             property.PropertyChanged -= OnPropertyChanged;
             property.DraftRejected -= picker.ShowInputError;
             picker.PendingTextChanged -= OnPendingText;
@@ -153,12 +154,12 @@ public partial class PropertyDatePickerView : UserControl
     private void Confirm()
     {
         if (
-            DataContext is IDatePickerEditor { IsSync: false }
+            DataContext is IDatePickerEditor { IsSync: false } editor
             && PART_Field.Content is DatePickerBase picker
         )
         {
             picker.CommitInput();
-            picker.ApplyValue();
+            editor.ApplyFromUser();
         }
     }
 

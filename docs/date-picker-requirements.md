@@ -298,10 +298,9 @@ date is impossible or blocked, the model and undo history stay unchanged.
 
 In the Property Editor, choosing a date or a standalone number applies it
 immediately. Click a cell or press Enter or Space at the final selection
-level. Today and both Clear buttons also apply immediately. Choosing the
-same value as a typed draft confirms it once. Navigation alone never
-applies a change. Only manual input, including deleting text, awaits
-confirmation.
+level. Today and both Clear buttons also apply immediately. Opening the
+calendar or number grid commits valid text, including a permitted clear,
+and discards invalid input. Navigation alone never applies a change.
 
 Use `PropertyCalendarPickerReactive<T>` for `DateOnly`, `DateTime` or
 `DateTimeOffset` with a nullable R3 model. Use `PropertyDatePartPickerReactive`
@@ -326,7 +325,8 @@ editor.ItemsSource.Add(new PropertyDatePartPickerReactive("year", year)
 });
 ```
 
-`Value` holds the typed draft, including a pending clear to `null`.
+`Value` holds the last parsed or selected value. A draft assigned directly
+to the property still waits for confirmation.
 `IsSync` is false while the draft differs from the model or the field has
 unparsed text. Confirmation never commits an earlier selection while the
 field still has unparsed text. `Cancel()` restores the current model.
@@ -339,9 +339,10 @@ again. If a draft became invalid during editing, the field shows a validation
 error and keeps the draft for correction without changing the model or history.
 
 The pencil replaces the status indicator without moving the input field.
-Clicking it, pressing Enter in the field or leaving the row confirms a valid
-draft. Moving focus into the popup keeps the draft. Escape closes the popup
-and preserves the previous draft.
+Clicking it, pressing Enter in the field or leaving the row confirms valid
+text. Escape closes the popup and keeps the value committed on opening.
+Typing 16, opening the picker and selecting 17 creates two undo entries
+when the original value was 15. Selecting 16 again creates only one.
 Escape in the field restores the current model.
 
 Verify that each distinct confirmed edit creates exactly one undo entry when

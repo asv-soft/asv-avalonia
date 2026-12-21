@@ -20,7 +20,7 @@ or enter a Japanese date with its era.
 | Store a date or one number | `CalendarDatePicker` stores a `DateTime?` and `DatePicker` stores a `DateTimeOffset?`. | Bind a `DateOnly?` directly or store a single day, month or year as an `int?`. |
 | Edit only the year of a timestamp | [Changing the year in DatePicker](https://github.com/AvaloniaUI/Avalonia/blob/12.1.4/src/Avalonia.Controls/DateTimePickers/DatePickerPresenter.cs#L490-L499) can move February 29 to February 28 and reset the time to midnight. | `Parts="Year"` preserves the day, time and offset. Entering a non-leap year for February 29 fails validation. |
 | Show a readable date and type a short one | `CalendarDatePicker` exposes a date format and a custom converter. | Set `DisplayFormat` and `EditFormat` independently. Enable `UseRelativeDates` to show Today while the field is idle. |
-| Confirm or undo an edit | The application handles drafts and history around `SelectedDate`. | Historical properties record accepted edits. Property Editor rows let users review a draft before applying it. |
+| Confirm or undo an edit | The application handles drafts and history around `SelectedDate`. | Historical properties and Property Editor rows record accepted edits. Users can cancel typed text before opening the picker. |
 
 See [migration limits](#migrating-from-avalonia) if you need native popup events or raw text binding.
 
@@ -155,8 +155,8 @@ for valid input. A converter takes precedence over patterns and relative labels.
 
 ## Add undo and redo
 
-Use a Historical property for immediate changes or a [Property Editor](property-editor.md)
-row for a draft. The following view model shares one date across both. The editor owns
+Both a Historical property and a [Property Editor](property-editor.md) row support undo
+and redo. The following view model shares one date across both. The editor owns
 its rows. The page owns the model, the Historical property and the editor.
 
 ```c#
@@ -203,10 +203,13 @@ subscription. The editor uses the framework view locator and standard property r
 </StackPanel>
 ```
 
-The Historical field commits an accepted selection immediately. In the editor, a selection
-or clear creates a draft. Confirm with the pencil, Enter in the field or by leaving the row.
-Escape in the popup cancels navigation. Escape in the field cancels the draft.
-An invalid draft stays editable and creates no history entry.
+Both fields apply a selection or a click on Clear immediately. Opening the calendar
+or number grid commits valid text and discards invalid input. Escape in the popup
+cancels navigation and keeps the value committed on opening. Choosing a different
+value creates a separate undo entry.
+
+In the Property Editor, you can also confirm typed text with the pencil, Enter in
+the field or by leaving the row. Press Escape in the field to cancel pending text.
 
 For a standalone number use `PropertyDatePartPickerReactive` with a `ReactiveProperty<int?>`
 and set `Part`. Both row constructors accept `enableUndo: false`. Give each editor its own

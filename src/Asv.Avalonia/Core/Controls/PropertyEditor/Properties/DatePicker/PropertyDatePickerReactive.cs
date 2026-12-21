@@ -11,6 +11,7 @@ internal interface IDatePickerEditor : IPropertyViewModel, ISupportCancel
     string? EditFormat { get; }
     bool IsClearable { get; }
     bool IsSync { get; }
+    void ApplyFromUser();
 }
 
 /// <summary>
@@ -101,6 +102,20 @@ public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePi
     internal event Action? DraftRejected;
 
     private protected abstract bool IsAllowed(T value);
+
+    internal void ApplyFromPicker(T? value)
+    {
+        if (Core.Comparer.Equals(Value.Value, value))
+        {
+            return;
+        }
+
+        Value.Value = value;
+
+        // Direct timestamp properties notify before the picker refreshes its text.
+        HasPendingText = false;
+        ApplyFromUser();
+    }
 
     /// <summary>Processes earlier model notifications before committing a distinct, valid draft once.</summary>
     public void ApplyFromUser() =>

@@ -108,7 +108,10 @@ public static class HistoricalDatePicker
     )
         where T : struct
     {
-        var binding = picker.BindValue(target, property.ViewValue);
+        var binding = Disposable.Combine(
+            picker.BindValue(target, property.ViewValue),
+            picker.ObserveValue(target).Subscribe(value => property.ViewValue.Value = value)
+        );
         if (picker is not CalendarPickerBase calendar)
         {
             return binding;

@@ -14,14 +14,15 @@ internal static class DatePickerBinding
         AvaloniaProperty<T?> target,
         BindableReactiveProperty<T?> value
     )
-        where T : struct
-    {
-        return Disposable.Combine(
-            value.Subscribe(_ => picker.SetValue(target, value.Value)),
-            picker
-                .GetPropertyChangedObservable(target)
-                .ToObservable()
-                .Subscribe(_ => value.Value = (T?)picker.GetValue(target))
-        );
-    }
+        where T : struct => value.Subscribe(_ => picker.SetValue(target, value.Value));
+
+    internal static Observable<T?> ObserveValue<T>(
+        this DatePickerBase picker,
+        AvaloniaProperty<T?> target
+    )
+        where T : struct =>
+        picker
+            .GetPropertyChangedObservable(target)
+            .ToObservable()
+            .Select(_ => (T?)picker.GetValue(target));
 }
