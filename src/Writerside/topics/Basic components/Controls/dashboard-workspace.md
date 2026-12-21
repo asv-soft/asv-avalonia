@@ -92,8 +92,8 @@ The dashboard inserts tiles according to `Order` when adding or moving them betw
 It does not re-sort in response to a later `Order` mutation. Set ordering before insertion.
 
 A `TextTileViewModel` exposes `Text`, `SuperScriptText`, `SubScriptText`, `Units`, `StatusText`, and
-separate palette colors for those fields. `StatusIcon` and `StatusColor` provide additional status
-indicators. Defaults contain demonstration colors; set the colors that carry meaning in your app.
+separate palette colors for those fields. `StatusIcon`, `StatusIconColor`, and `StatusIconAnimation`
+provide additional status indicators. Defaults contain demonstration colors; set the colors that carry meaning in your app.
 `Progress` is passed through the telemetry progress converter. `double.NaN` hides the bar; either
 infinity selects indeterminate mode; a finite value is passed through unchanged. Values are not
 normalized by the converter.
@@ -126,7 +126,7 @@ its view. Declare the `asv` namespace as `clr-namespace:Asv.Avalonia;assembly=As
 ```
 
 `Workspace` creates `WorkspaceItem` containers. Widgets expose `Position`, `Header`, `Icon`,
-`IsVisible`, `CanExpand`, `IsExpanded`, `Order`, and `MenuView`. `WorkspaceDock` provides `Left`,
+`IconColor`, `IconAnimation`, `IsVisible`, `CanExpand`, `IsExpanded`, `Order`, and `MenuView`. `WorkspaceDock` provides `Left`,
 `Right`, `Bottom`, and `Center`. `WidgetSpacing` also determines resize-area spacing. Set meaningful
 minimum region sizes so a user cannot shrink a widget below its useful content size.
 

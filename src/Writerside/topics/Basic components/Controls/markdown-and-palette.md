@@ -59,7 +59,7 @@ The normal application theme must be loaded for heading classes and palette brus
 | `1. item` | An ordered item; the supplied numeric marker is retained. |
 | `**important**` | Bold inline text. |
 | `[icon=CheckCircle;]` | A Material icon named by `MaterialIconKind`. |
-| `[icon=CheckCircle;color=Success;]` | A Material icon with palette classes. |
+| `[icon=CheckCircle;color=Success;animation=Blink;]` | A Material icon with palette color and optional animation. |
 | `[color=Warning;]text[/color]` | Text colored through a palette foreground brush. |
 
 Adjacent ordinary lines form one paragraph with spaces between them. Lists are flat: indentation
@@ -71,8 +71,9 @@ lists expecting their usual Markdown behavior. This subset has no hyperlink navi
 loading. If an explanation requires those features, use an appropriate document or browser surface.
 
 Token attributes are semicolon-separated `key=value` pairs. Names are case-insensitive. Use the
-actual Material icon enum name, and use `AsvColorKind` names for colors. Malformed or unrecognized
-tokens can remain literal text; validate authored content in the running control.
+actual Material icon enum name, `AsvColorKind` names for `color=`, and `AsvAnimationKind` names
+for `animation=`. Malformed or unrecognized tokens can remain literal text; validate authored
+content in the running control.
 
 ## Escaping literal syntax
 
@@ -123,32 +124,39 @@ creates a `MarkdownViewer` with a default maximum width of 360, 14-pixel icons, 
 heading. Its `HeaderLevel` is clamped to 1–3. For different defaults, declare a separate converter
 instance in local resources instead of mutating the shared static `Instance`. Conversion is one-way.
 
-## Palette colors and effects
+## Palette colors, animations, and sizes
 
-`AsvColorKind` is a flags enum. Choose a semantic status (`Unknown`, `Error`, `Warning`, `Success`)
-or an informational color (`Info1` through `Info20`). Effects include `Blink`, `BlinkOnce`, `Fadein`,
-`FadeinBlink`, and `Fadeout`; size flags include `Smallest`, `Small`, `Medium`, and `Big`.
+Colors, animations, and sizes are separate enums:
 
-For a styled Avalonia element, `AsvPalette.Color` synchronizes flags to lowercase classes. For
-example, `Success | Blink` produces `success` and `blink`:
+- `AsvColorKind` selects a single semantic status (`Unknown`, `Error`, `Warning`, `Success`) or
+  informational color (`Info1` through `Info20`).
+- `AsvAnimationKind` selects a single animation (`Blink`, `BlinkOnce`, `Fadein`, `FadeinBlink`,
+  `Fadeout`).
+- `AsvSizeKind` selects a single size (`Smallest`, `Small`, `Medium`, `Big`).
+
+For a styled Avalonia element, `AsvPalette.Color`, `AsvPalette.Animation`, and `AsvPalette.Size`
+synchronize the selected enum value to its lowercase CSS class (for example, `AsvColorKind.Error`
+adds `error`, `AsvAnimationKind.Blink` adds `blink`, `AsvSizeKind.Small` adds `small`):
 
 ```c#
 using Asv.Avalonia;
-using Avalonia.Controls;
+using Material.Icons;
+using Material.Icons.Avalonia;
 
-var indicator = new TextBlock { Text = "Connection lost" };
-AsvPalette.SetColor(indicator, AsvColorKind.Error | AsvColorKind.Blink);
+var indicator = new MaterialIcon { Kind = MaterialIconKind.AlertCircle };
+AsvPalette.SetColor(indicator, AsvColorKind.Error);
+AsvPalette.SetAnimation(indicator, AsvAnimationKind.Blink);
+AsvPalette.SetSize(indicator, AsvSizeKind.Small);
 ```
 
-The attached property adds and removes classes; the loaded styles determine how those classes
-look for a particular control. Combine one base color with applicable effects rather than several
-competing status colors. Changing to `None` removes classes associated with the previous flags.
+Each attached property manages at most one class: changing the value replaces the previous class,
+and setting `None` (or an undefined value) removes it. The loaded control styles determine how those
+classes look and animate for each control.
 
-Markdown icon tokens apply these palette flags to the embedded `MaterialIcon`. Color spans behave
-differently: the viewer resolves the corresponding `AsvForeground...Brush` and assigns it to text
-runs. It strips animation and size flags when choosing that brush. Consequently,
-`[color=Error|Blink;]text[/color]` selects the error foreground but does **not** animate the text.
-Use an icon or a separately styled control when animation is required.
+Markdown icon tokens apply `AsvPalette.Color` and `AsvPalette.Animation` to the embedded
+`MaterialIcon`. Color spans (`[color=Warning;]text[/color]`) resolve the corresponding
+`AsvForeground...Brush` for a single `AsvColorKind` and do not animate text. Use an icon or a
+separately styled control when animation is required.
 
 ## Use descriptions consistently
 
@@ -158,6 +166,5 @@ feature is localized, preserving token and enum identifiers. Keep a textual stat
 so the explanation remains understandable without relying on hue alone.
 
 The running example's **Controls Gallery → Markdown** shows the supported blocks, token syntax,
-and tooltips. Use the palette gallery to compare status colors and effects in the actual theme.
-`MarkdownViewerTest` and `MarkdownToolTipConverterTest` contain executable examples of supported
-formatting and fallback behavior.
+and tooltips. `MarkdownViewerTest`, `MarkdownToolTipConverterTest`, and `AsvPaletteTest` contain
+executable examples of supported formatting, palette behavior, and fallback handling.

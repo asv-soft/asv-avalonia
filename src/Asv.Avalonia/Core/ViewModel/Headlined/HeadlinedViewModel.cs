@@ -26,6 +26,12 @@ public class HeadlinedViewModel(string typeId) : ViewModel(typeId), IHeadlinedVi
         set => SetField(ref field, value);
     }
 
+    public AsvAnimationKind IconAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public bool IsVisible
     {
         get;

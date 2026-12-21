@@ -35,6 +35,7 @@
                 <icons:MaterialIcon
                     Kind="{Binding Icon}"
                     local:AsvPalette.Color="{Binding IconColor}"
+                    local:AsvPalette.Animation="{Binding IconAnimation}"
                     Width="18"
                     Height="18"
                 />

@@ -15,7 +15,8 @@ public class WorkspaceTreeMenu : TreePageMenuItem
             new TagViewModel("status")
             {
                 Value = RS.WorkspaceTreeMenu_StatusTag_Value,
-                Color = AsvColorKind.Success | AsvColorKind.Blink,
+                Color = AsvColorKind.Success,
+                Animation = AsvAnimationKind.Blink,
             }
         ) { }
 }

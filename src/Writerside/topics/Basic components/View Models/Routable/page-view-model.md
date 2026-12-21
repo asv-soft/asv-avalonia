@@ -20,8 +20,8 @@ shell.Pages.Register<HomePageViewModel, HomePageView>(HomePageViewModel.PageId);
 
 ### Visuals
 
-Each page contains a Header, Icon (with color), and Status (also with color). These can be customized as needed. This
-information is typically displayed in the shell tabs.
+Each page contains a Header, Icon (with color and animation), and Status (also with color and animation). These can be
+customized as needed. This information is typically displayed in the shell tabs.
 
 ### Close Workflow
 
@@ -85,18 +85,20 @@ implementation already returns an empty collection.
 Represents a page in the application shell. Defines a common contract for navigable pages, including visual
 representation (icon, status, header), undo history, layout management, and controlled closing behavior.
 
-| Property        | Type                         | Description                                                            |
-|-----------------|------------------------------|------------------------------------------------------------------------|
-| `Icon`          | `MaterialIconKind?`          | Gets or sets the main icon representing the page in the tab menu.      |
-| `IconColor`     | `AsvColorKind`               | Gets or sets the color of the page icon.                               |
-| `Status`        | `MaterialIconKind?`          | Gets an optional status icon displayed alongside the page icon.        |
-| `StatusColor`   | `AsvColorKind`               | Gets the color of the status icon.                                     |
-| `Header`        | `string?`                    | Gets or sets the header (title) of the page displayed in the tab menu. |
-| `UndoHistory`   | `IUndoHistory<IViewModel>`   | Gets the undo history associated with the page.                        |
-| `LayoutManager` | `ILayoutManager<IViewModel>` | Gets the layout manager associated with the page.                      |
-| `TryClose`      | `ICommand`                   | Command that initiates an attempt to close the page.                   |
+| Property          | Type                         | Description                                                            |
+|-------------------|------------------------------|------------------------------------------------------------------------|
+| `Icon`            | `MaterialIconKind?`          | Gets or sets the main icon representing the page in the tab menu.      |
+| `IconColor`       | `AsvColorKind`               | Gets or sets the color of the page icon.                               |
+| `IconAnimation`   | `AsvAnimationKind`           | Gets or sets the animation of the page icon.                           |
+| `Status`          | `MaterialIconKind?`          | Gets an optional status icon displayed alongside the page icon.        |
+| `StatusColor`     | `AsvColorKind`               | Gets the color of the status icon.                                     |
+| `StatusAnimation` | `AsvAnimationKind`           | Gets the animation of the status icon.                                 |
+| `Header`          | `string?`                    | Gets or sets the header (title) of the page displayed in the tab menu. |
+| `UndoHistory`     | `IUndoHistory<IViewModel>`   | Gets the undo history associated with the page.                        |
+| `LayoutManager`   | `ILayoutManager<IViewModel>` | Gets the layout manager associated with the page.                      |
+| `TryClose`        | `ICommand`                   | Command that initiates an attempt to close the page.                   |
 
-`Status` and `StatusColor` are get-only on the contract; `PageViewModel<TContext>` exposes them as settable.
+`Status`, `StatusColor`, and `StatusAnimation` are get-only on the contract; `PageViewModel<TContext>` exposes them as settable.
 
 | Method                      | Return Type | Description                                                                                              |
 |-----------------------------|-------------|----------------------------------------------------------------------------------------------------------|

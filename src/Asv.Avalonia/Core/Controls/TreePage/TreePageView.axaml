@@ -102,6 +102,7 @@
                             Margin="0,0,4,0"
                             DockPanel.Dock="Left"
                             avalonia:AsvPalette.Color="{Binding Base.IconColor}"
+                            avalonia:AsvPalette.Animation="{Binding Base.IconAnimation}"
                             Kind="{Binding Base.Icon}"
                             Width="15"
                             Height="15"
@@ -118,6 +119,7 @@
                             Value="{Binding Value}"
                             Icon="{Binding Icon}"
                             avalonia:AsvPalette.Color="{Binding Color}"
+                            avalonia:AsvPalette.Animation="{Binding Animation}"
                         />
                         <TextBlock VerticalAlignment="Center" Text="{Binding Base.Header}" />
                     </DockPanel>
@@ -195,6 +197,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <avalonia1:MaterialIcon
                                     avalonia:AsvPalette.Color="{Binding Base.IconColor}"
+                                    avalonia:AsvPalette.Animation="{Binding Base.IconAnimation}"
                                     Kind="{Binding Base.Icon}"
                                     IsVisible="{Binding Base.Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
                                     VerticalAlignment="Center"
@@ -245,6 +248,7 @@
                                 Width="18"
                                 Height="18"
                                 avalonia:AsvPalette.Color="{Binding Item.IconColor}"
+                                avalonia:AsvPalette.Animation="{Binding Item.IconAnimation}"
                                 Kind="{Binding Item.Icon}"
                             />
                             <TextBlock
