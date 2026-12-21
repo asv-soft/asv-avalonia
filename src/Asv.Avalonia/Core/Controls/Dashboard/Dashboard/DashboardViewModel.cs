@@ -162,11 +162,18 @@ public class DashboardViewModel : ViewModel, IDashboard
         };
     }
 
-    private static void InsertByOrder(ObservableList<ITileViewModel> target, ITileViewModel tile)
+    private void InsertByOrder(ObservableList<ITileViewModel> target, ITileViewModel tile)
     {
+        var tileIndex = Tiles.IndexOf(tile);
+
         for (var i = 0; i < target.Count; i++)
         {
-            if (tile.Order < target[i].Order)
+            var current = target[i];
+            var orderComparison = tile.Order.CompareTo(current.Order);
+            if (
+                orderComparison < 0
+                || (orderComparison == 0 && tileIndex >= 0 && tileIndex < Tiles.IndexOf(current))
+            )
             {
                 target.Insert(i, tile);
                 return;

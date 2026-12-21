@@ -624,6 +624,24 @@
     <data name="WorkspacePageViewModel_GnssFix_Text" xml:space="preserve">
         <value>RTK Fixed</value>
     </data>
+    <data name="WorkspacePageViewModel_Altitude_Header" xml:space="preserve">
+        <value>Высота</value>
+    </data>
+    <data name="WorkspacePageViewModel_Altitude_ShortHeader" xml:space="preserve">
+        <value>ВЫС</value>
+    </data>
+    <data name="WorkspacePageViewModel_GroundSpeed_Header" xml:space="preserve">
+        <value>Путевая скорость</value>
+    </data>
+    <data name="WorkspacePageViewModel_GroundSpeed_ShortHeader" xml:space="preserve">
+        <value>СКР</value>
+    </data>
+    <data name="WorkspacePageViewModel_LinkQuality_Header" xml:space="preserve">
+        <value>Качество связи</value>
+    </data>
+    <data name="WorkspacePageViewModel_LinkQuality_ShortHeader" xml:space="preserve">
+        <value>СВЗ</value>
+    </data>
     <data name="PropertyEditorPageViewModel_AltitudeUnit_Header" xml:space="preserve">
         <value>Высота V2</value>
     </data>
