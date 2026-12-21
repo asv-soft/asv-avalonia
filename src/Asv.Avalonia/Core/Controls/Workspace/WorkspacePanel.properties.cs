@@ -202,6 +202,18 @@ public partial class WorkspacePanel
         set => SetValue(WidgetSpacingProperty, value);
     }
 
+    public static readonly StyledProperty<Control?> CenterOverlayProperty =
+        AvaloniaProperty.Register<WorkspacePanel, Control?>(nameof(CenterOverlay));
+
+    /// <summary>
+    /// Gets or sets optional overlay content placed over the center workspace region.
+    /// </summary>
+    public Control? CenterOverlay
+    {
+        get => GetValue(CenterOverlayProperty);
+        set => SetValue(CenterOverlayProperty, value);
+    }
+
     public static readonly RoutedEvent<WorkspaceEventArgs> WorkspaceChangedEvent =
         RoutedEvent.Register<WorkspacePanel, WorkspaceEventArgs>(
             nameof(WorkspaceChanged),
