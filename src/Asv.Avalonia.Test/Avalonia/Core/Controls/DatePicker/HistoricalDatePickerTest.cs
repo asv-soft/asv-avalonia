@@ -58,6 +58,38 @@ public sealed class HistoricalDatePickerTest
     }
 
     [AvaloniaFact]
+    public async Task Enter_WithQueuedDayAfterMatchingInput_RecordsEditAgainstLatestValue()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(15);
+        using var property = HistoricalDatePickerProperty.Create("day", model);
+        using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
+        var picker = new DatePartPicker();
+        HistoricalDatePicker.SetProperty(picker, property);
+        using var scene = new DatePickerTestScene(picker);
+        scene.Input.Focus();
+        scene.Input.SelectAll();
+        scene.Window.KeyTextInput("16");
+        model.Value = 16;
+        var worker = new Thread(() => model.Value = 17);
+
+        // Act
+        worker.Start();
+        worker.Join();
+        scene.Input.RaiseEvent(
+            new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter }
+        );
+        scene.Flush();
+        var edited = (model.Value, scene.Input.Text);
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal((16, "16"), edited);
+        Assert.Equal(17, model.Value);
+        Assert.Equal("17", scene.Input.Text);
+    }
+
+    [AvaloniaFact]
     public async Task LostFocus_WithPendingModelUpdate_AppliesYearToLatestTimestampAndHistory()
     {
         // Arrange

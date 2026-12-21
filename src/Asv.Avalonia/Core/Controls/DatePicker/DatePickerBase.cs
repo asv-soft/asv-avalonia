@@ -23,7 +23,14 @@ public abstract class DatePickerBase : TemplatedControl
     /// <summary>Notifies a hosting editor when the input differs from the formatted value.</summary>
     internal event Action<bool>? PendingTextChanged;
 
+    /// <summary>Applies queued model changes before resolving a user edit, even for an equal value.</summary>
+    internal event Action? ResolvingDate;
+
+    private protected void OnResolvingDate() => ResolvingDate?.Invoke();
+
     internal bool HasPendingText => _input is not null && _input.Text != _committedText;
+
+    internal bool IsEditing { get; private set; }
 
     internal bool HasInputError => _input is not null && DataValidationErrors.GetHasErrors(_input);
 
@@ -104,6 +111,7 @@ public abstract class DatePickerBase : TemplatedControl
     {
         if (IsClearable)
         {
+            OnResolvingDate();
             ClearValue();
             RefreshText();
         }
@@ -134,6 +142,15 @@ public abstract class DatePickerBase : TemplatedControl
         }
     }
 
+    /// <summary>Refreshes the text on value changes unless the user is editing it.</summary>
+    private protected void RefreshValueText()
+    {
+        if (!IsEditing)
+        {
+            RefreshText();
+        }
+    }
+
     /// <summary>Restores the committed value after cancellation or an external update.</summary>
     protected void RefreshText()
     {
@@ -142,6 +159,7 @@ public abstract class DatePickerBase : TemplatedControl
             return;
         }
 
+        IsEditing = false;
         DataValidationErrors.ClearErrors(_input);
         _committedText = FormatValue(_input.IsFocused && InputMode != DateInputMode.PickerOnly);
         _input.Text = _committedText;
@@ -182,6 +200,7 @@ public abstract class DatePickerBase : TemplatedControl
         if (_input is not null && e.Source == _input && !HasInputError)
         {
             RefreshText();
+            IsEditing = InputMode != DateInputMode.PickerOnly;
         }
     }
 
@@ -218,8 +237,15 @@ public abstract class DatePickerBase : TemplatedControl
         base.OnDetachedFromVisualTree(e);
     }
 
-    private void OnTextChanging(object? sender, TextChangingEventArgs e) =>
-        PendingTextChanged?.Invoke(HasPendingText);
+    private void OnTextChanging(object? sender, TextChangingEventArgs e)
+    {
+        var pending = HasPendingText;
+        if (pending)
+        {
+            IsEditing = true;
+        }
+        PendingTextChanged?.Invoke(pending);
+    }
 
     private void OnInputReleased(object? sender, PointerReleasedEventArgs e)
     {
@@ -256,6 +282,9 @@ public abstract class DatePickerBase : TemplatedControl
     {
         _popup?.Close();
         _input?.Focus();
+
+        // Focus returns before the selected value is applied.
+        IsEditing = false;
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -346,9 +375,10 @@ public abstract class DatePickerBase : TemplatedControl
         {
             if (IsClearable)
             {
-                ClearValue();
+                Clear();
+                return;
             }
-            else if (!discardInvalid)
+            if (!discardInvalid)
             {
                 ShowInputError();
                 return;

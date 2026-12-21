@@ -120,6 +120,7 @@ public partial class PropertyDatePickerView : UserControl
                     }
                 })
         );
+        picker.ResolvingDate += property.ApplyPending;
         picker.PendingTextChanged += OnPendingText;
         property.PropertyChanged += OnPropertyChanged;
         PART_Field.Content = picker;
@@ -127,6 +128,7 @@ public partial class PropertyDatePickerView : UserControl
         {
             property.PropertyChanged -= OnPropertyChanged;
             picker.PendingTextChanged -= OnPendingText;
+            picker.ResolvingDate -= property.ApplyPending;
             binding.Dispose();
             property.IsSync = true;
         });
@@ -150,24 +152,14 @@ public partial class PropertyDatePickerView : UserControl
         }
     }
 
-    private void OnApply(object? sender, RoutedEventArgs e) => Confirm();
-
-    private void Confirm()
-    {
-        if (
-            DataContext is IDatePickerEditor { IsSync: false }
-            && PART_Field.Content is DatePickerBase picker
-        )
-        {
-            picker.CommitInput();
-        }
-    }
+    private void OnApply(object? sender, RoutedEventArgs e) =>
+        (PART_Field.Content as DatePickerBase)?.CommitInput();
 
     /// <summary>Labels and blank areas can receive a click without taking keyboard focus.</summary>
     private void OnOutsideClick(object? sender, PointerPressedEventArgs e)
     {
         if (
-            DataContext is not IDatePickerEditor { IsSync: false }
+            PART_Field.Content is not DatePickerBase { IsEditing: true } picker
             || !IsEffectivelyVisible
             || e.Source is not ILogical source
             || this.IsLogicalAncestorOf(source)
@@ -179,7 +171,7 @@ public partial class PropertyDatePickerView : UserControl
         var point = e.GetCurrentPoint(this);
         if (point.Properties.IsLeftButtonPressed && !new Rect(Bounds.Size).Contains(point.Position))
         {
-            Confirm();
+            picker.CommitInput();
         }
     }
 }

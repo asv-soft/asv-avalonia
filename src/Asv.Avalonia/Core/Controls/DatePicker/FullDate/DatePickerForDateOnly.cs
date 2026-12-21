@@ -48,7 +48,7 @@ public sealed class DatePickerForDateOnly : CalendarPickerBase
         }
         if (change.Property == ValueProperty)
         {
-            RefreshText();
+            RefreshValueText();
         }
     }
 }

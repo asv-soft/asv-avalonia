@@ -15,6 +15,37 @@ namespace Asv.Avalonia.Test;
 
 public sealed class DatePartPickerTest
 {
+    [AvaloniaTheory]
+    [InlineData(Key.Enter, PhysicalKey.Enter, 16)]
+    [InlineData(Key.Escape, PhysicalKey.Escape, 17)]
+    public void Model_WhileEditing_PreservesTextUntilConfirmationOrEscape(
+        Key key,
+        PhysicalKey physical,
+        int expected
+    )
+    {
+        // Arrange
+        using var model = new BindableReactiveProperty<int?>(15);
+        var picker = new DatePartPicker { DataContext = model };
+        picker.Bind(DatePartPicker.ValueProperty, new Binding(nameof(model.Value)));
+        using var scene = new Scene(picker);
+        scene.Input.Focus();
+        scene.Input.SelectAll();
+        scene.Window.KeyTextInput("16");
+
+        // Act
+        model.Value = 17;
+        var editing = (scene.Input.Text, picker.Value);
+        scene.Press(key, physical);
+        var completed = (scene.Input.Text, model.Value);
+        model.Value = 18;
+
+        // Assert
+        Assert.Equal(("16", 17), editing);
+        Assert.Equal((expected.ToString(), expected), completed);
+        Assert.Equal("18", scene.Input.Text);
+    }
+
     [AvaloniaFact]
     public void Enter_WithTextOnly_WritesDayNumberAndPreservesNullableBinding()
     {

@@ -108,19 +108,11 @@ public static class HistoricalDatePicker
     )
         where T : struct
     {
-        var binding = Disposable.Combine(
+        picker.ResolvingDate += property.ApplyPending;
+        return Disposable.Combine(
+            Disposable.Create(() => picker.ResolvingDate -= property.ApplyPending),
             picker.BindValue(target, property.ViewValue),
             picker.ObserveValue(target).Subscribe(value => property.ViewValue.Value = value)
-        );
-        if (picker is not CalendarPickerBase calendar)
-        {
-            return binding;
-        }
-
-        calendar.ResolvingDate += property.ApplyPending;
-        return Disposable.Combine(
-            binding,
-            Disposable.Create(() => calendar.ResolvingDate -= property.ApplyPending)
         );
     }
 }

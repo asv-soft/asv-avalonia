@@ -21,8 +21,6 @@ internal interface IDatePickerEditor : IPropertyViewModel, ISupportCancel
 public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePickerEditor
     where T : struct
 {
-    private int _modelVersion;
-
     private protected PropertyDatePickerReactive(
         string id,
         Func<IUndoController, DatePickerPropertyCore<T>> create
@@ -83,6 +81,8 @@ public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePi
 
     public ReactiveCommand CancelCommand { get; }
 
+    internal void ApplyPending() => Core.ApplyPending();
+
     internal bool TryApplyFromPicker(T? value)
     {
         if (Core.Comparer.Equals(Value.Value, value))
@@ -90,10 +90,8 @@ public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePi
             return true;
         }
 
-        // A queued change invalidates the edit even if a later update restores the old value.
-        var version = _modelVersion;
         Core.ApplyPending();
-        if (version == _modelVersion && !Core.Value.IsDisposed && !Core.Model.IsCompletedOrDisposed)
+        if (!Core.Value.IsDisposed && !Core.Model.IsCompletedOrDisposed)
         {
             Core.Edit(value);
         }
@@ -121,9 +119,7 @@ public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePi
             return;
         }
 
-        _modelVersion++;
         Core.UpdateView(value);
-        IsSync = true;
         MarkUpdated();
     }
 

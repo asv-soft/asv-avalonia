@@ -156,8 +156,14 @@ public sealed class DatePartPicker : DatePickerBase
         {
             return false;
         }
-        SetCurrentValue(ValueProperty, value);
+        ApplyPart(value);
         return true;
+    }
+
+    private void ApplyPart(int value)
+    {
+        OnResolvingDate();
+        SetCurrentValue(ValueProperty, value);
     }
 
     protected override void ClearValue() => SetCurrentValue(ValueProperty, null);
@@ -187,7 +193,11 @@ public sealed class DatePartPicker : DatePickerBase
         {
             ClosePicker();
         }
-        if (valueOrPartChanged)
+        if (change.Property == ValueProperty)
+        {
+            RefreshValueText();
+        }
+        else if (change.Property == PartProperty)
         {
             RefreshText();
         }
@@ -218,7 +228,7 @@ public sealed class DatePartPicker : DatePickerBase
         if (button.Tag is int value && IsAllowed(value))
         {
             ClosePicker();
-            SetCurrentValue(ValueProperty, value);
+            ApplyPart(value);
         }
     }
 }

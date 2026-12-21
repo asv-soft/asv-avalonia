@@ -205,21 +205,25 @@ public sealed class DatePickerForDateOnlyTest
     }
 
     [AvaloniaFact]
-    public void Model_AfterUserEdit_ReplacesPendingTextAndRetainsBinding()
+    public void Model_AfterUserEdit_PreservesPendingYearAndRetainsBinding()
     {
         // Arrange
         using var scene = new Scene();
         scene.Type(LeapDay.ToString("d"));
         scene.Enter();
-        scene.Type("2026");
+        scene.Picker.Parts = DateParts.Year;
+        scene.Picker.Culture = CultureInfo.InvariantCulture;
+        scene.Type("2030");
 
         // Act
         scene.Model.Value = Original;
+        var editing = (scene.Input.Text, scene.Picker.Value);
         scene.After.Focus();
 
         // Assert
-        Assert.Equal(Original.ToString("d"), scene.Input.Text);
-        Assert.Equal(Original, scene.Picker.Value);
+        Assert.Equal(("2030", Original), editing);
+        Assert.Equal(Original.AddYears(4), scene.Model.Value);
+        Assert.Equal("2030", scene.Input.Text);
     }
 
     [AvaloniaTheory]

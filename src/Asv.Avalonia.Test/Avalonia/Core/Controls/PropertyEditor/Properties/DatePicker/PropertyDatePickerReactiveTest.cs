@@ -8,8 +8,6 @@ namespace Asv.Avalonia.Test;
 
 public sealed class PropertyDatePickerReactiveTest
 {
-    private static readonly DateOnly Initial = new(2026, 4, 15);
-
     [AvaloniaFact]
     public async Task TryApplyFromPicker_WithRepeatedSelection_RecordsOnlyOneOffsetChange()
     {
@@ -36,31 +34,6 @@ public sealed class PropertyDatePickerReactiveTest
         Assert.Equal(final, property.Value.Value, DatePickerComparers.DateTimeOffset);
         Assert.True(property.IsSync);
         Assert.Equal(1, publications);
-    }
-
-    [AvaloniaFact]
-    public void TryApplyFromPicker_WithQueuedKindChange_DiscardsStaleEdit()
-    {
-        // Arrange
-        var initial = Initial.ToDateTime(new TimeOnly(16, 45), DateTimeKind.Local);
-        var latest = DateTime.SpecifyKind(initial, DateTimeKind.Utc);
-        using var model = new ReactiveProperty<DateTime?>(initial);
-        using var property = new PropertyCalendarPickerReactive<DateTime>("date", model);
-        var publications = 0;
-        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
-        var worker = new Thread(() => model.OnNext(latest));
-
-        // Act
-        worker.Start();
-        worker.Join();
-        property.TryApplyFromPicker(initial.AddYears(4));
-        Dispatcher.UIThread.RunJobs();
-
-        // Assert
-        Assert.Equal(latest, model.Value, DatePickerComparers.DateTime);
-        Assert.Equal(latest, property.Value.Value, DatePickerComparers.DateTime);
-        Assert.True(property.IsSync);
-        Assert.Equal(0, publications);
     }
 
     [AvaloniaFact]

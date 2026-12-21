@@ -18,9 +18,6 @@ public abstract class CalendarPickerBase : DatePickerBase
 
     internal TimeProvider Clock { get; init; } = TimeProvider.System;
 
-    /// <summary>Allows the binding to apply queued model changes before resolving hidden parts.</summary>
-    internal event Action? ResolvingDate;
-
     public static readonly StyledProperty<bool> UseRelativeDatesProperty =
         AvaloniaProperty.Register<CalendarPickerBase, bool>(nameof(UseRelativeDates));
 
@@ -215,7 +212,7 @@ public abstract class CalendarPickerBase : DatePickerBase
 
     private DateOnly GetEditSource()
     {
-        ResolvingDate?.Invoke();
+        OnResolvingDate();
         return DatePickerValidator.GetSourceDate(GetCalendarDates());
     }
 

@@ -71,12 +71,17 @@ All four fields support `TextAndPicker` (the default), `TextOnly` and `PickerOnl
 Use `TextOnly` to omit the popup entirely. In `PickerOnly`, clicking the field or pressing
 Enter or Space opens the grid. In both popup modes, Alt+Down and Ctrl+Down also open it.
 
-- Press Enter or leave the field to commit typed text. Escape restores the last accepted value.
+- Press Enter or leave the field to commit typed text. Escape restores the latest model value.
 - Opening the picker accepts valid text and discards invalid text before navigation.
 - Use the arrows to move focus. Select the heading to move up a level. Click a choice or
   press Enter or Space at the finest level to accept it. Escape cancels navigation.
 - Use the clear button or call `Clear()` to set the value to null. Set `IsClearable="False"`
   to prevent clearing through the field.
+
+In standalone fields and Property Editor rows, model updates preserve your input while
+you edit. Confirmation uses the latest value for hidden date parts, time and offset
+or kind. For example, if you type `2030` in a year field and the model changes
+to May 19, 2027, confirming sets May 19, 2030.
 
 For a full date, `Parts` accepts `All`, `DayMonth`, `MonthYear`, `DayYear`, `Day`, `Month`
 or `Year`. The popup opens at the finest editable level and skips hidden levels.
@@ -211,8 +216,7 @@ or number grid commits valid text and discards invalid input. Escape in the popu
 cancels navigation and keeps the value committed on opening. Choosing a different
 value creates a separate undo entry.
 
-In the Property Editor, you can also confirm typed text with the pencil, Enter in
-the field or by leaving the row. Press Escape in the field to cancel pending text.
+In the Property Editor, you can also confirm typed text with the pencil or by leaving the row.
 
 For a standalone number use `PropertyDatePartPickerReactive` with a `ReactiveProperty<int?>`
 and set `Part`. Both row constructors accept `enableUndo: false`. Give each editor its own

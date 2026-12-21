@@ -7,6 +7,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using R3;
@@ -232,15 +233,7 @@ public sealed class PropertyDatePickerViewTest
         scene.Type("16");
 
         // Act
-        if (moveFocus)
-        {
-            scene.After.Focus();
-        }
-        else
-        {
-            scene.Click(scene.Background);
-        }
-        scene.Flush();
+        scene.Leave(moveFocus);
 
         // Assert
         Assert.Equal(16, model.Value);
@@ -473,8 +466,79 @@ public sealed class PropertyDatePickerViewTest
         Assert.False(scene.Pencil.IsVisible);
     }
 
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Focus_WithoutTyping_DefersExternalNumberUntilLeaving(bool moveFocus)
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(15);
+        using var property = new PropertyDatePartPickerReactive("day", model);
+        using var scene = new Scene(property);
+        scene.Input.Focus();
+
+        // Act
+        model.Value = 17;
+        var focused = (scene.Input.Text, property.Value.Value, property.IsSync);
+        scene.Leave(moveFocus);
+        var afterLeaving = (scene.Input.Text, model.Value);
+        model.Value = 18;
+
+        // Assert
+        Assert.Equal(("15", 17, true), focused);
+        Assert.Equal(("17", 17), afterLeaving);
+        Assert.Equal("18", scene.Input.Text);
+    }
+
     [AvaloniaFact]
-    public void CommitInput_AfterQueuedChangeAndRestore_DiscardsStaleText()
+    public void Enter_WhileStillFocused_AllowsLaterModelUpdates()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(15);
+        using var property = new PropertyDatePartPickerReactive("day", model);
+        using var scene = new Scene(property);
+        scene.Type("16");
+        scene.Press(Key.Enter, PhysicalKey.Enter);
+
+        // Act
+        model.Value = 17;
+
+        // Assert
+        Assert.True(scene.Input.IsFocused);
+        Assert.Equal("17", scene.Input.Text);
+        Assert.True(property.IsSync);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(Key.Enter, PhysicalKey.Enter)]
+    [InlineData(Key.Escape, PhysicalKey.Escape)]
+    public void Type_AfterEnterOrEscape_ResumesEditingUntilLeaving(Key key, PhysicalKey physical)
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(15);
+        using var property = new PropertyDatePartPickerReactive("day", model);
+        using var scene = new Scene(property);
+        scene.Type("16");
+        scene.Press(key, physical);
+        model.Value = 17;
+        Assert.True(scene.Input.IsFocused);
+        Assert.Equal("17", scene.Input.Text);
+
+        // Act
+        scene.Type("18");
+        scene.Type("17");
+        model.Value = 19;
+        var editing = (scene.Input.Text, property.IsSync);
+        scene.Leave(moveFocus: false);
+
+        // Assert
+        Assert.Equal(("17", true), editing);
+        Assert.Equal("19", scene.Input.Text);
+        Assert.Equal(19, model.Value);
+    }
+
+    [AvaloniaFact]
+    public void CommitInput_AfterQueuedChangeAndRestore_AppliesTypedNumber()
     {
         // Arrange
         using var model = new ReactiveProperty<int?>(15);
@@ -493,13 +557,64 @@ public sealed class PropertyDatePickerViewTest
         scene.Picker.CommitInput();
 
         // Assert
+        Assert.Equal(16, model.Value);
+        Assert.Equal("16", scene.Input.Text);
+        Assert.True(property.IsSync);
+    }
+
+    [AvaloniaFact]
+    public void ChooseCurrentPart_WithQueuedChange_AppliesSelection()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(15);
+        using var property = new PropertyDatePartPickerReactive("day", model);
+        using var scene = new Scene(property);
+        scene.Input.Focus();
+        scene.Open();
+        var grid = Assert.IsType<Border>(scene.Popup.Child);
+        var day = grid.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Tag, 15));
+        var worker = new Thread(() => model.Value = 17);
+
+        // Act
+        worker.Start();
+        worker.Join();
+        day.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        scene.Flush();
+
+        // Assert
         Assert.Equal(15, model.Value);
         Assert.Equal("15", scene.Input.Text);
         Assert.True(property.IsSync);
     }
 
+    [AvaloniaTheory]
+    [InlineData(16)]
+    [InlineData(null)]
+    public void Leave_WithQueuedChangeAfterMatchingDraft_AppliesInput(int? expected)
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(15);
+        using var property = new PropertyDatePartPickerReactive("day", model);
+        using var scene = new Scene(property);
+        scene.Input.Focus();
+        scene.Input.Text = expected?.ToString() ?? string.Empty;
+        model.Value = expected;
+        var worker = new Thread(() => model.Value = 17);
+
+        // Act
+        worker.Start();
+        worker.Join();
+        scene.After.Focus();
+        scene.Flush();
+
+        // Assert
+        Assert.Equal(expected, model.Value);
+        Assert.Equal(expected?.ToString(), scene.Input.Text);
+        Assert.True(property.IsSync);
+    }
+
     [AvaloniaFact]
-    public void Enter_WithQueuedModelUpdate_DiscardsPendingYear()
+    public void Enter_WithQueuedLeapDay_RejectsImpossibleYear()
     {
         // Arrange
         using var model = new ReactiveProperty<DateOnly?>(Initial);
@@ -519,7 +634,149 @@ public sealed class PropertyDatePickerViewTest
 
         // Assert
         Assert.Equal(latest, model.Value);
-        Assert.Equal("2028", scene.Input.Text);
+        Assert.Equal("2030", scene.Input.Text);
+        Assert.True(DataValidationErrors.GetHasErrors(scene.Input));
+        Assert.False(property.IsSync);
+    }
+
+    [AvaloniaFact]
+    public async Task Leave_WithQueuedTimestamp_AppliesYearToLatestValueAndUndo()
+    {
+        // Arrange
+        var initial = new DateTimeOffset(2026, 4, 15, 0, 15, 0, TimeSpan.FromHours(14)).AddTicks(1);
+        var latest = initial.ToUniversalTime();
+        using var model = new ReactiveProperty<DateTimeOffset?>(initial);
+        using var property = new PropertyCalendarPickerReactive<DateTimeOffset>("date", model)
+        {
+            Parts = DateParts.Year,
+        };
+        using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
+        using var scene = new Scene(property);
+        scene.Type("2030");
+        var worker = new Thread(() => model.OnNext(latest));
+
+        // Act
+        worker.Start();
+        worker.Join();
+        scene.After.Focus();
+        var applied = model.Value;
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+        var restored = model.Value;
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(latest.AddYears(4), applied, DatePickerComparers.DateTimeOffset);
+        Assert.Equal(latest, restored, DatePickerComparers.DateTimeOffset);
+        Assert.Equal(applied, model.Value, DatePickerComparers.DateTimeOffset);
+        Assert.True(property.IsSync);
+    }
+
+    [AvaloniaFact]
+    public void CommitInput_WithQueuedKindChange_PreservesLatestKind()
+    {
+        // Arrange
+        var initial = Initial.ToDateTime(new TimeOnly(16, 45), DateTimeKind.Local);
+        var latest = DateTime.SpecifyKind(initial, DateTimeKind.Utc);
+        using var model = new ReactiveProperty<DateTime?>(initial);
+        using var property = new PropertyCalendarPickerReactive<DateTime>("date", model)
+        {
+            Parts = DateParts.Year,
+        };
+        using var scene = new Scene(property);
+        scene.Type("2030");
+        var worker = new Thread(() => model.OnNext(latest));
+
+        // Act
+        worker.Start();
+        worker.Join();
+        scene.Picker.CommitInput();
+        scene.Flush();
+
+        // Assert
+        Assert.Equal(latest.AddYears(4), model.Value, DatePickerComparers.DateTime);
+        Assert.Equal(model.Value, property.Value.Value, DatePickerComparers.DateTime);
+        Assert.True(property.IsSync);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(2027)]
+    [InlineData(2030)]
+    public void ChooseYear_WithQueuedTimestamp_PreservesLatestHiddenParts(int latestYear)
+    {
+        // Arrange
+        var initial = Initial.ToDateTime(TimeOnly.MinValue);
+        var latest = new DateTime(latestYear, 5, 25, 16, 45, 0, DateTimeKind.Utc).AddTicks(1);
+        using var model = new ReactiveProperty<DateTime?>(initial);
+        using var property = new PropertyCalendarPickerReactive<DateTime>("date", model)
+        {
+            Parts = DateParts.Year,
+            Culture = CultureInfo.InvariantCulture,
+        };
+        using var scene = new Scene(property);
+        scene.Input.Focus();
+        scene.Open();
+        var calendar = Assert.IsType<CalendarEditor>(scene.Popup.Child);
+        var year = calendar
+            .GetVisualDescendants()
+            .OfType<CalendarPeriodCell>()
+            .Single(cell => Equals(cell.Content, "2030"));
+        var worker = new Thread(() => model.Value = latest);
+
+        // Act
+        worker.Start();
+        worker.Join();
+        year.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        scene.Flush();
+
+        // Assert
+        var expected = new DateTime(2030, 5, 25, 16, 45, 0, DateTimeKind.Utc).AddTicks(1);
+        Assert.Equal(expected, model.Value, DatePickerComparers.DateTime);
+        Assert.Equal("2030", scene.Input.Text);
+        Assert.True(property.IsSync);
+    }
+
+    [AvaloniaFact]
+    public void Open_AfterModelChange_AppliesYearToLatestMonthAndDay()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateOnly?>(Initial);
+        using var property = new PropertyCalendarPickerReactive<DateOnly>("date", model)
+        {
+            Parts = DateParts.Year,
+        };
+        using var scene = new Scene(property);
+        scene.Type("2030");
+
+        // Act
+        model.Value = new DateOnly(2027, 5, 19);
+        var pending = (scene.Input.Text, property.IsSync);
+        scene.Open();
+
+        // Assert
+        Assert.Equal(("2030", false), pending);
+        Assert.Equal(new DateOnly(2030, 5, 19), model.Value);
+        Assert.True(scene.Popup.IsOpen);
+        Assert.True(property.IsSync);
+    }
+
+    [AvaloniaFact]
+    public void Escape_AfterExternalChange_RestoresLatestNumber()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(15);
+        using var property = new PropertyDatePartPickerReactive("day", model);
+        using var scene = new Scene(property);
+        scene.Type("16");
+
+        // Act
+        model.Value = 17;
+        var pending = (scene.Input.Text, property.IsSync);
+        scene.Press(Key.Escape, PhysicalKey.Escape);
+
+        // Assert
+        Assert.Equal(("16", false), pending);
+        Assert.Equal("17", scene.Input.Text);
+        Assert.Equal(17, model.Value);
         Assert.True(property.IsSync);
     }
 
@@ -730,7 +987,7 @@ public sealed class PropertyDatePickerViewTest
     }
 
     [AvaloniaFact]
-    public void Model_AfterRecoverableError_ReplacesPendingTextAndClearsError()
+    public void Model_AfterRecoverableError_PreservesPendingTextAndClearsError()
     {
         // Arrange
         using var model = new ReactiveProperty<int?>(15);
@@ -742,13 +999,15 @@ public sealed class PropertyDatePickerViewTest
         model.OnErrorResume(new InvalidOperationException("Unavailable"));
         var duringInput = (property.ErrorMessage, scene.Input.Text, property.IsSync);
         model.Value = 17;
+        var updated = (scene.Input.Text, property.Value.Value, property.IsSync);
         scene.After.Focus();
 
         // Assert
         Assert.Equal(("Unavailable", "16", false), duringInput);
+        Assert.Equal(("16", 17, false), updated);
         Assert.Null(property.ErrorMessage);
-        Assert.Equal("17", scene.Input.Text);
-        Assert.Equal(17, model.Value);
+        Assert.Equal("16", scene.Input.Text);
+        Assert.Equal(16, model.Value);
         Assert.True(property.IsSync);
     }
 
@@ -1095,6 +1354,19 @@ public sealed class PropertyDatePickerViewTest
         }
 
         public void Press(Key key, PhysicalKey physicalKey) => PressKey(key, physicalKey);
+
+        public void Leave(bool moveFocus)
+        {
+            if (moveFocus)
+            {
+                After.Focus();
+                Flush();
+            }
+            else
+            {
+                Click(Background);
+            }
+        }
 
         public void Click(Control target)
         {

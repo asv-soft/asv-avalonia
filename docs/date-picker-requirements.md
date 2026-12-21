@@ -163,6 +163,10 @@ Keep the resolved date as a `DateOnly` when exchanging it with the calendar.
 For values outside that calendar's range, display a localized unavailable
 message and preserve the value. Allow replacement with a supported full date.
 Use `EditFormat` on focus when supplied, otherwise retain `DisplayFormat`.
+Standalone fields and Property Editor rows keep the text stable during an
+edit while `Value` reflects incoming changes. Confirmation applies the input
+to the latest value. Escape or leaving an unchanged field displays that value
+without recording an edit.
 Discard pending input and validation errors when the data context changes,
 even if the next object has the same date.
 
@@ -327,11 +331,13 @@ editor.ItemsSource.Add(new PropertyDatePartPickerReactive("year", year)
 
 The row's read-only `Value` reflects the latest model value delivered to the
 UI thread. To change it from code, update the model passed to the constructor.
-Only the text field holds a draft. `IsSync` is false while the text differs
-from the formatted value. `Cancel()` discards the text and restores the display.
-A repeated model notification preserves the text. A distinct value,
-including a change of kind or offset, replaces it even if the notification
-is still queued when the user confirms.
+Only the text field holds a draft. `IsSync` is false while the user has pending
+text. Calling `Cancel()` on a draft restores the latest model value.
+
+Confirmation applies the user's input to the latest model value, including
+updates queued before date resolution. Hidden date parts, time, kind and
+offset come from that value. If it is empty, the usual default rules apply.
+Undo restores the value immediately before confirmation.
 
 Change picker and Property Editor row settings on the UI thread. This includes
 defaults, limits, excluded dates and the clearing policy. The reactive model
