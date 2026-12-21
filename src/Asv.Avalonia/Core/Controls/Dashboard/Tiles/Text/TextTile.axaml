@@ -62,9 +62,11 @@
 
     <Style Selector="controls|TextTile">
         <!-- Set Defaults -->
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
+                    x:Name="PART_Border"
                     Margin="2"
                     Background="{TemplateBinding Background}"
                     BoxShadow="0 2 8 0 #40000000"
@@ -73,7 +75,7 @@
                     CornerRadius="4"
                     Padding="2"
                 >
-                    <DockPanel>
+                    <DockPanel IsHitTestVisible="False">
                         <DockPanel DockPanel.Dock="Top">
                             <avalonia:MaterialIcon
                                 Margin="0,0,4,0"
@@ -181,13 +183,16 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
+                    x:Name="PART_Border"
                     HorizontalAlignment="Stretch"
+                    Background="{TemplateBinding Background}"
                     BorderThickness="1"
+                    BorderBrush="Transparent"
                     Margin="2"
                     Padding="2"
                     CornerRadius="4"
                 >
-                    <Grid ColumnSpacing="8" HorizontalAlignment="Stretch">
+                    <Grid ColumnSpacing="8" HorizontalAlignment="Stretch" IsHitTestVisible="False">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition SharedSizeGroup="RttIcon" Width="Auto" />
                             <ColumnDefinition SharedSizeGroup="RttHeader" Width="Auto" />
@@ -238,5 +243,8 @@
                 </Border>
             </ControlTemplate>
         </Setter>
+    </Style>
+    <Style Selector="controls|TextTile.inline:pointerover /template/ Border#PART_Border">
+        <Setter Property="BorderBrush" Value="{DynamicResource ButtonBackground}" />
     </Style>
 </Styles>
