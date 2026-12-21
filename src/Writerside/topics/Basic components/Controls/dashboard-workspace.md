@@ -86,13 +86,17 @@ view model. Avoid the parameterless constructors at runtime: they are intended f
 
 `Tiles` is the source collection. `Regular` and `Inline` are derived observable collections consumed
 by `DashboardView`. Assign `TileDensity.Regular` for detailed tiles and `TileDensity.Inline` for the
-compact strip. Changing `Density` moves a tile to the corresponding collection immediately.
+compact strip. Changing `Density` moves a tile to the corresponding collection immediately. Users can
+also switch a tile's density by double-clicking a `TextTile`, dragging a tile to the other density
+section (empty sections collapse when idle, appear as drop targets during a drag, and cancel on
+`Esc`), or using the `DashboardWidget` context menu.
 
-The dashboard inserts tiles according to `Order` when adding or moving them between density groups.
-It does not re-sort in response to a later `Order` mutation. Set ordering before insertion.
+The dashboard inserts tiles according to `Order` (preserving their original position in `Tiles` when
+`Order` values are equal) when adding or moving them between density groups. It does not re-sort in
+response to a later `Order` mutation. Set ordering before insertion.
 
 A `TextTileViewModel` exposes `Text`, `SuperScriptText`, `SubScriptText`, `Units`, `StatusText`, and
-separate palette colors for those fields. `StatusIcon` and `StatusColor` provide additional status
+separate palette colors for those fields. `StatusIcon` and `StatusIconColor` provide additional status
 indicators. Defaults contain demonstration colors; set the colors that carry meaning in your app.
 `Progress` is passed through the telemetry progress converter. `double.NaN` hides the bar; either
 infinity selects indeterminate mode; a finite value is passed through unchanged. Values are not
@@ -155,4 +159,4 @@ attach them to the view-model tree so the layout manager can identify the same l
 
 The running example's **Controls Gallery → Workspace** shows region layout and resize behavior.
 `WorkspacePageViewModel` and `WorkspacePageView.axaml` provide a complete page, while
-`TileDashboardViewModelTest` covers density regrouping, ordering, and dashboard menu behavior.
+`TileDashboardViewModelTest` covers density regrouping, ordering, and `MarkUpdated()` behavior.
