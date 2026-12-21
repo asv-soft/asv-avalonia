@@ -297,6 +297,25 @@ public class WorkspacePageViewModel : ControlsGallerySubPage
         );
 
         dashboard.Tiles.Add(
+            new TextTileViewModel("workspace-dashboard-altitude")
+            {
+                Density = TileDensity.Regular,
+                Header = RS.WorkspacePageViewModel_Altitude_Header,
+                ShortHeader = RS.WorkspacePageViewModel_Altitude_ShortHeader,
+                Icon = MaterialIconKind.Altimeter,
+                IconColor = AsvColorKind.Info3,
+                StatusIcon = MaterialIconKind.CheckCircle,
+                StatusIconColor = AsvColorKind.Success,
+                Text = "128",
+                SubScriptText = ".4",
+                TextColor = AsvColorKind.Info3,
+                Units = "m",
+                StatusText = "AGL 124.1 m",
+                StatusTextColor = AsvColorKind.Unknown,
+            }
+        );
+
+        dashboard.Tiles.Add(
             new TextTileViewModel("workspace-dashboard-fix")
             {
                 Density = TileDensity.Inline,
@@ -308,6 +327,42 @@ public class WorkspacePageViewModel : ControlsGallerySubPage
                 StatusIconColor = AsvColorKind.Success,
                 Text = RS.WorkspacePageViewModel_GnssFix_Text,
                 TextColor = AsvColorKind.Success,
+            }
+        );
+
+        dashboard.Tiles.Add(
+            new TextTileViewModel("workspace-dashboard-speed")
+            {
+                Density = TileDensity.Inline,
+                Header = RS.WorkspacePageViewModel_GroundSpeed_Header,
+                ShortHeader = RS.WorkspacePageViewModel_GroundSpeed_ShortHeader,
+                Icon = MaterialIconKind.Speedometer,
+                IconColor = AsvColorKind.Info2,
+                StatusIcon = MaterialIconKind.CheckCircle,
+                StatusIconColor = AsvColorKind.Success,
+                Text = "14.2",
+                TextColor = AsvColorKind.Info2,
+                Units = "m/s",
+            }
+        );
+
+        dashboard.Tiles.Add(
+            new TextTileViewModel("workspace-dashboard-link")
+            {
+                Density = TileDensity.Inline,
+                Header = RS.WorkspacePageViewModel_LinkQuality_Header,
+                ShortHeader = RS.WorkspacePageViewModel_LinkQuality_ShortHeader,
+                Icon = MaterialIconKind.Wifi,
+                IconColor = AsvColorKind.Success,
+                StatusIcon = MaterialIconKind.CheckCircle,
+                StatusIconColor = AsvColorKind.Success,
+                Text = "98",
+                TextColor = AsvColorKind.Success,
+                Units = "%",
+                StatusText = "-62 dBm",
+                StatusTextColor = AsvColorKind.Unknown,
+                Progress = 98,
+                ProgressColor = AsvColorKind.Success,
             }
         );
 

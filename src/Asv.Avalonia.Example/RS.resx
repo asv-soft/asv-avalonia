@@ -632,6 +632,24 @@ Used to confirm saving information.
     <data name="WorkspacePageViewModel_GnssFix_Text" xml:space="preserve">
         <value>RTK Fixed</value>
     </data>
+    <data name="WorkspacePageViewModel_Altitude_Header" xml:space="preserve">
+        <value>Altitude</value>
+    </data>
+    <data name="WorkspacePageViewModel_Altitude_ShortHeader" xml:space="preserve">
+        <value>ALT</value>
+    </data>
+    <data name="WorkspacePageViewModel_GroundSpeed_Header" xml:space="preserve">
+        <value>Ground Speed</value>
+    </data>
+    <data name="WorkspacePageViewModel_GroundSpeed_ShortHeader" xml:space="preserve">
+        <value>SPD</value>
+    </data>
+    <data name="WorkspacePageViewModel_LinkQuality_Header" xml:space="preserve">
+        <value>Link Quality</value>
+    </data>
+    <data name="WorkspacePageViewModel_LinkQuality_ShortHeader" xml:space="preserve">
+        <value>LINK</value>
+    </data>
     <data name="PropertyEditorPageViewModel_AltitudeUnit_Header" xml:space="preserve">
         <value>Altitude V2</value>
     </data>
