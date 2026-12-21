@@ -397,6 +397,76 @@ public sealed class PropertyDatePickerViewTest
     }
 
     [AvaloniaFact]
+    public void DefaultValue_FromWorker_UpdatesOnlyTheAttachedPicker()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateOnly?>();
+        using var property = new PropertyCalendarPickerReactive<DateOnly>("date", model);
+        using var replacement = new PropertyCalendarPickerReactive<DateOnly>("next", model)
+        {
+            DefaultValue = Initial.AddYears(1),
+        };
+        using var scene = new Scene(property);
+        var previous = Assert.IsType<DatePickerForDateOnly>(scene.Picker);
+
+        // Act
+        SetFromWorker(Initial);
+        scene.Flush();
+        var applied = previous.DefaultValue;
+        SetFromWorker(Initial.AddDays(1));
+        scene.Row.DataContext = replacement;
+        var detached = previous.DefaultValue;
+        scene.Flush();
+
+        // Assert
+        Assert.Equal(Initial, applied);
+        Assert.Equal(detached, previous.DefaultValue);
+        Assert.Equal(
+            replacement.DefaultValue,
+            Assert.IsType<DatePickerForDateOnly>(scene.Picker).DefaultValue
+        );
+
+        void SetFromWorker(DateOnly day)
+        {
+            Exception? error = null;
+            var worker = new Thread(() =>
+                error = Record.Exception(() => property.DefaultValue = day)
+            );
+            worker.Start();
+            worker.Join();
+            Assert.Null(error);
+        }
+    }
+
+    [AvaloniaFact]
+    public void DefaultValue_WithNewOffset_CalendarUsesLatestDayForDraft()
+    {
+        // Arrange
+        var original = new DateTimeOffset(2026, 4, 14, 0, 15, 0, TimeSpan.FromHours(14));
+        using var model = new ReactiveProperty<DateTimeOffset?>();
+        using var property = new PropertyCalendarPickerReactive<DateTimeOffset>("date", model)
+        {
+            DefaultValue = original,
+        };
+        using var scene = new Scene(property);
+        scene.Input.Focus();
+        scene.Open();
+
+        // Act
+        property.DefaultValue = original.ToUniversalTime();
+        scene.Flush();
+        scene.Press(Key.Enter, PhysicalKey.Enter);
+        var draft = property.Value.Value;
+        var beforeApply = model.Value;
+        scene.Click(scene.Pencil);
+
+        // Assert
+        Assert.Null(beforeApply);
+        Assert.Equal(original.ToUniversalTime(), draft, DatePickerComparers.DateTimeOffset);
+        Assert.Equal(draft, model.Value, DatePickerComparers.DateTimeOffset);
+    }
+
+    [AvaloniaFact]
     public void DefaultValue_WithSameInstant_AppliesLatestOffsetToFirstSelection()
     {
         // Arrange

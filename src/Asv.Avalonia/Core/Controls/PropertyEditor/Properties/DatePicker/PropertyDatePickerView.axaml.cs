@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
@@ -59,20 +60,23 @@ public partial class PropertyDatePickerView : UserControl
     {
         _binding = DataContext switch
         {
-            PropertyCalendarPickerReactive<DateOnly> date => BindPicker(
+            PropertyCalendarPickerReactive<DateOnly> date => BindCalendarPicker(
                 date,
                 new DatePickerForDateOnly(),
-                DatePickerForDateOnly.ValueProperty
+                DatePickerForDateOnly.ValueProperty,
+                DatePickerForDateOnly.DefaultValueProperty
             ),
-            PropertyCalendarPickerReactive<DateTime> date => BindPicker(
+            PropertyCalendarPickerReactive<DateTime> date => BindCalendarPicker(
                 date,
                 new DatePickerForDateTime(),
-                DatePickerForDateTime.ValueProperty
+                DatePickerForDateTime.ValueProperty,
+                DatePickerForDateTime.DefaultValueProperty
             ),
-            PropertyCalendarPickerReactive<DateTimeOffset> date => BindPicker(
+            PropertyCalendarPickerReactive<DateTimeOffset> date => BindCalendarPicker(
                 date,
                 new DatePickerForDateTimeOffset(),
-                DatePickerForDateTimeOffset.ValueProperty
+                DatePickerForDateTimeOffset.ValueProperty,
+                DatePickerForDateTimeOffset.DefaultValueProperty
             ),
             PropertyDatePartPickerReactive part => BindPicker(
                 part,
@@ -82,6 +86,24 @@ public partial class PropertyDatePickerView : UserControl
             _ => null,
         };
     }
+
+    private IDisposable BindCalendarPicker<T>(
+        PropertyCalendarPickerReactive<T> property,
+        CalendarPickerBase picker,
+        AvaloniaProperty<T?> target,
+        AvaloniaProperty<T?> defaultTarget
+    )
+        where T : struct =>
+        Disposable.Combine(
+            picker.Bind(
+                defaultTarget,
+                CompiledBinding.Create(
+                    (PropertyCalendarPickerReactive<T> editor) => editor.DefaultValue,
+                    source: property
+                )
+            ),
+            BindPicker(property, picker, target)
+        );
 
     private IDisposable BindPicker<T>(
         PropertyDatePickerReactive<T> property,

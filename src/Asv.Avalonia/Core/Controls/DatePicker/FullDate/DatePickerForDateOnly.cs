@@ -42,6 +42,10 @@ public sealed class DatePickerForDateOnly : CalendarPickerBase
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == ValueProperty || change.Property == DefaultValueProperty)
+        {
+            RefreshCalendar();
+        }
         if (change.Property == ValueProperty)
         {
             RefreshText();

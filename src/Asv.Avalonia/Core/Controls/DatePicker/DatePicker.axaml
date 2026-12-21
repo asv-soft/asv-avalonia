@@ -35,6 +35,7 @@
                 Value="2026-04-14T00:15:00+05:45"
                 DisplayFormat="yyyy-MM-dd"
             />
+            <controls:DatePickerForDateTimeOffset DefaultValue="2026-04-14T00:15:00+14:00" />
             <controls:DatePartPicker Part="Day" Value="31" InputMode="TextOnly" />
             <controls:DatePartPicker Part="Month" Value="4" />
             <controls:DatePartPicker
@@ -171,50 +172,17 @@
             x:Key="{x:Type controls:DatePickerForDateOnly}"
             TargetType="controls:DatePickerForDateOnly"
             BasedOn="{StaticResource {x:Type controls:CalendarPickerBase}}"
-        >
-            <Style Selector="^ /template/ controls|CalendarEditor#PART_Calendar">
-                <Setter
-                    Property="SelectedDate"
-                    Value="{Binding $parent[controls:DatePickerForDateOnly].Value, Mode=OneWay}"
-                />
-                <Setter
-                    Property="DefaultDate"
-                    Value="{Binding $parent[controls:DatePickerForDateOnly].DefaultValue, Mode=OneWay}"
-                />
-            </Style>
-        </ControlTheme>
+        />
         <ControlTheme
             x:Key="{x:Type controls:DatePickerForDateTime}"
             TargetType="controls:DatePickerForDateTime"
             BasedOn="{StaticResource {x:Type controls:CalendarPickerBase}}"
-        >
-            <Style Selector="^ /template/ controls|CalendarEditor#PART_Calendar">
-                <Setter
-                    Property="SelectedDate"
-                    Value="{Binding $parent[controls:DatePickerForDateTime].Value, Mode=OneWay, Converter={x:Static controls:CalendarDateConverters.FromDateTime}}"
-                />
-                <Setter
-                    Property="DefaultDate"
-                    Value="{Binding $parent[controls:DatePickerForDateTime].DefaultValue, Mode=OneWay, Converter={x:Static controls:CalendarDateConverters.FromDateTime}}"
-                />
-            </Style>
-        </ControlTheme>
+        />
         <ControlTheme
             x:Key="{x:Type controls:DatePickerForDateTimeOffset}"
             TargetType="controls:DatePickerForDateTimeOffset"
             BasedOn="{StaticResource {x:Type controls:CalendarPickerBase}}"
-        >
-            <Style Selector="^ /template/ controls|CalendarEditor#PART_Calendar">
-                <Setter
-                    Property="SelectedDate"
-                    Value="{Binding $parent[controls:DatePickerForDateTimeOffset].Value, Mode=OneWay, Converter={x:Static controls:CalendarDateConverters.FromDateTimeOffset}}"
-                />
-                <Setter
-                    Property="DefaultDate"
-                    Value="{Binding $parent[controls:DatePickerForDateTimeOffset].DefaultValue, Mode=OneWay, Converter={x:Static controls:CalendarDateConverters.FromDateTimeOffset}}"
-                />
-            </Style>
-        </ControlTheme>
+        />
         <ControlTheme
             x:Key="{x:Type controls:DatePartPicker}"
             TargetType="controls:DatePartPicker"

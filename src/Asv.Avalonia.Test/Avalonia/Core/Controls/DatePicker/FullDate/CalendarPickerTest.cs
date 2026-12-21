@@ -21,6 +21,58 @@ public sealed class CalendarPickerTest
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
+    public void Enter_AfterDefaultValueChangesOffset_FocusesAndCommitsLatestDay(bool openFirst)
+    {
+        // Arrange
+        var original = new DateTimeOffset(2026, 4, 14, 0, 15, 0, TimeSpan.FromHours(14));
+        var picker = new DatePickerForDateTimeOffset { DefaultValue = original };
+        using var scene = new Scene(picker);
+        if (openFirst)
+        {
+            scene.Open();
+        }
+
+        // Act
+        picker.DefaultValue = original.ToUniversalTime();
+        if (!openFirst)
+        {
+            scene.Open();
+        }
+        scene.Flush();
+        var focused = scene.Day(new DateOnly(2026, 4, 13)).IsFocused;
+        var selected = scene.Calendar.SelectedDate;
+        var before = picker.Value;
+        scene.Enter();
+
+        // Assert
+        Assert.Null(before);
+        Assert.Null(selected);
+        Assert.True(focused);
+        Assert.Equal(original.ToUniversalTime(), picker.Value, DatePickerComparers.DateTimeOffset);
+    }
+
+    [AvaloniaFact]
+    public void Clear_AfterDefaultValueChangesOffset_FocusesLatestDefaultWithoutSelection()
+    {
+        // Arrange
+        var original = new DateTimeOffset(2026, 4, 14, 0, 15, 0, TimeSpan.FromHours(14));
+        var picker = new DatePickerForDateTimeOffset { Value = original, DefaultValue = original };
+        using var scene = new Scene(picker);
+        picker.DefaultValue = original.ToUniversalTime();
+
+        // Act
+        picker.Clear();
+        scene.Open();
+
+        // Assert
+        Assert.Null(scene.Calendar.SelectedDate);
+        Assert.True(scene.Day(new DateOnly(2026, 4, 13)).IsFocused);
+        Assert.True(string.IsNullOrEmpty(scene.Input.Text));
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
     public void SelectYear_WithPendingHistoricalUpdate_ChecksLatestDateAgainstBlackouts(
         bool blocked
     )

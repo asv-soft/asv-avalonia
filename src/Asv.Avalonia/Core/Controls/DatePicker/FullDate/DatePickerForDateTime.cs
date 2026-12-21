@@ -21,20 +21,19 @@ public sealed class DatePickerForDateTime : CalendarPickerBase
         get;
         set
         {
-            if (DatePickerComparers.DateTime.Equals(field, value))
+            if (SetTimestamp(ValueProperty, ref field, value, DatePickerComparers.DateTime))
             {
-                return;
+                RefreshText();
             }
-
-            var previous = field;
-            field = value;
-            RaisePropertyChanged(ValueProperty, previous, value);
-            RefreshText();
         }
     }
 
-    public static readonly StyledProperty<DateTime?> DefaultValueProperty =
-        AvaloniaProperty.Register<DatePickerForDateTime, DateTime?>(nameof(DefaultValue));
+    public static readonly DirectProperty<DatePickerForDateTime, DateTime?> DefaultValueProperty =
+        AvaloniaProperty.RegisterDirect<DatePickerForDateTime, DateTime?>(
+            nameof(DefaultValue),
+            picker => picker.DefaultValue,
+            (picker, value) => picker.DefaultValue = value
+        );
 
     /// <summary>
     /// Supplies hidden parts, time and kind when the field is empty.
@@ -42,8 +41,8 @@ public sealed class DatePickerForDateTime : CalendarPickerBase
     /// </summary>
     public DateTime? DefaultValue
     {
-        get => GetValue(DefaultValueProperty);
-        set => SetValue(DefaultValueProperty, value);
+        get;
+        set => SetTimestamp(DefaultValueProperty, ref field, value, DatePickerComparers.DateTime);
     }
 
     /// <summary>

@@ -23,22 +23,24 @@ public sealed class DatePickerForDateTimeOffset : CalendarPickerBase
         get;
         set
         {
-            if (DatePickerComparers.DateTimeOffset.Equals(field, value))
+            if (SetTimestamp(ValueProperty, ref field, value, DatePickerComparers.DateTimeOffset))
             {
-                return;
+                RefreshText();
             }
-
-            var previous = field;
-            field = value;
-            RaisePropertyChanged(ValueProperty, previous, value);
-            RefreshText();
         }
     }
 
-    public static readonly StyledProperty<DateTimeOffset?> DefaultValueProperty =
-        AvaloniaProperty.Register<DatePickerForDateTimeOffset, DateTimeOffset?>(
-            nameof(DefaultValue)
-        );
+    public static readonly DirectProperty<
+        DatePickerForDateTimeOffset,
+        DateTimeOffset?
+    > DefaultValueProperty = AvaloniaProperty.RegisterDirect<
+        DatePickerForDateTimeOffset,
+        DateTimeOffset?
+    >(
+        nameof(DefaultValue),
+        picker => picker.DefaultValue,
+        (picker, value) => picker.DefaultValue = value
+    );
 
     /// <summary>
     /// Supplies hidden parts, time and UTC offset when the field is empty.
@@ -46,8 +48,14 @@ public sealed class DatePickerForDateTimeOffset : CalendarPickerBase
     /// </summary>
     public DateTimeOffset? DefaultValue
     {
-        get => GetValue(DefaultValueProperty);
-        set => SetValue(DefaultValueProperty, value);
+        get;
+        set =>
+            SetTimestamp(
+                DefaultValueProperty,
+                ref field,
+                value,
+                DatePickerComparers.DateTimeOffset
+            );
     }
 
     /// <summary>

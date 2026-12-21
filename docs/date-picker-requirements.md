@@ -124,9 +124,10 @@ Each typed picker implements the following hook on `CalendarPickerBase`.
 protected abstract (DateOnly? Selected, DateOnly? Default) GetCalendarDates();
 ```
 
-The hook reads `Value` and `DefaultValue` on demand. The AXAML converters
-and the hook use the same date conversion functions. The base class needs
-no public copies of these values or manual synchronization with the popup.
+The hook reads `Value` and `DefaultValue` on demand. Both text input and the
+popup use this projection. The base picker updates the optional calendar
+when the template is applied, before focusing it on open and whenever either
+value changes. Changing the default preserves pending text.
 
 `DatePickerFormatter` completes partial input before the calendar strategy
 parses it. Both typing and calendar selection use `DatePickerValidator.TryResolve`
@@ -243,9 +244,14 @@ selection alone supplies no time zone. `DatePickerForDateTimeOffset` uses
 the system's local offset at midnight on the selected date. Applications
 that require a specific offset or kind can supply a typed `DefaultValue`.
 
-Both timestamp controls expose `Value` as an Avalonia direct property with
-two-way binding by default. Direct assignments compare the kind or offset
-as well as the timestamp. Use the styled `DefaultValue` for style defaults.
+Both timestamp controls expose `Value` and `DefaultValue` as Avalonia direct
+properties. Only `Value` binds two-way by default. Direct assignments compare
+the kind or offset as well as the timestamp. Set defaults directly on the
+control or bind them there. For example, this empty field opens on April 14.
+
+```xml
+<asv:DatePickerForDateTimeOffset DefaultValue="2026-04-14T00:15:00+14:00" />
+```
 
 ### Reactive updates
 
@@ -381,7 +387,7 @@ criteria. An open item has no equivalent public contract in the Asv pickers.
 | `Clear()` and nullable selection | `Clear()` sets the value to null when `IsClearable` permits it. | `Clear_AfterEdit_RetainsTwoWayBinding` and `Enter_WithDeletedText_RespectsIsClearable` |
 | Observe `SelectedDateChanged` | Observe `ValueProperty` or the model. There is no matching CLR event. In a Property Editor row, the draft and the committed model can differ. | `Enter_InsideCalendar_OnlyStagesTheChosenDay` and `Pencil_AfterTyping_CommitsOnceWithoutMovingTheField` |
 | Set `VerticalContentAlignment` in either picker or `HorizontalContentAlignment` in CalendarDatePicker | Use a template style for the inner text box. The native content alignment properties have no direct field equivalent. | Inspect `PART_TextBox` in the text-only and popup templates after applying the style. |
-| Assign values from styles | `Value` on the timestamp fields and `Culture` are direct properties. Bind or assign them on the control. | Inspect the property registrations and run `BindCulture_WithSameNameAndDifferentCalendar_RefreshesTextWithoutChangingDate`. |
+| Assign values from styles | `Value` and `DefaultValue` on the timestamp fields and `Culture` are direct properties. Bind or assign them on the control. | Inspect the property registrations and run `BindCulture_WithSameNameAndDifferentCalendar_RefreshesTextWithoutChangingDate`. |
 | Undo and redo in Historical and both Property Editor layouts | Use `HistoricalDatePicker.Property` for immediate confirmation or a reactive property row for drafts. | `Enter_WithSharedDate_CommitsOnceAndRefreshesBothPickersOnUndo`, `Editor_WithAllModelTypes_ResolvesTypedPickers` and `ApplyFromUser_WithRepeatedConfirmation_RecordsOnlyFinalTimestamp` |
 
 The open items above prevent a claim of complete native compatibility. A single independent

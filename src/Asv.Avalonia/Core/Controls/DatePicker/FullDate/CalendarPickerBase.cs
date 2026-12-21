@@ -112,6 +112,36 @@ public abstract class CalendarPickerBase : DatePickerBase
     /// <summary>Reads the calendar components of the typed value and its default on demand.</summary>
     protected abstract (DateOnly? Selected, DateOnly? Default) GetCalendarDates();
 
+    private protected bool SetTimestamp<T>(
+        DirectPropertyBase<T> property,
+        ref T storage,
+        T value,
+        IEqualityComparer<T> comparer
+    )
+    {
+        if (comparer.Equals(storage, value))
+        {
+            return false;
+        }
+
+        var previous = storage;
+        storage = value;
+        RaisePropertyChanged(property, previous, value);
+        RefreshCalendar();
+        return true;
+    }
+
+    /// <summary>Updates the optional calendar without replacing pending text.</summary>
+    protected void RefreshCalendar()
+    {
+        if (_calendar is { } calendar)
+        {
+            var (selected, fallback) = GetCalendarDates();
+            calendar.SelectedDate = selected;
+            calendar.DefaultDate = fallback;
+        }
+    }
+
     /// <summary>Extracts the calendar day without converting the source to a different time zone.</summary>
     internal static DateOnly? ToDateOnly(DateTime? value) =>
         value is { } date ? DateOnly.FromDateTime(date) : null;
@@ -134,10 +164,15 @@ public abstract class CalendarPickerBase : DatePickerBase
         if (_calendar is not null)
         {
             _calendar.DateChosen += OnDateChosen;
+            RefreshCalendar();
         }
     }
 
-    protected override void OnPickerOpened() => _calendar?.FocusSelection();
+    protected override void OnPickerOpened()
+    {
+        RefreshCalendar();
+        _calendar?.FocusSelection();
+    }
 
     private void OnDateChosen(DateOnly? date)
     {

@@ -76,24 +76,6 @@
             <Setter Property="TextConverter" Value="{Binding TextConverter}" />
         </Style>
         <Style
-            Selector="avalonia|DatePickerForDateOnly"
-            x:DataType="avalonia:ICalendarPickerEditor"
-        >
-            <Setter Property="DefaultValue" Value="{Binding DefaultValue}" />
-        </Style>
-        <Style
-            Selector="avalonia|DatePickerForDateTime"
-            x:DataType="avalonia:ICalendarPickerEditor"
-        >
-            <Setter Property="DefaultValue" Value="{Binding DefaultValue}" />
-        </Style>
-        <Style
-            Selector="avalonia|DatePickerForDateTimeOffset"
-            x:DataType="avalonia:ICalendarPickerEditor"
-        >
-            <Setter Property="DefaultValue" Value="{Binding DefaultValue}" />
-        </Style>
-        <Style
             Selector="avalonia|DatePartPicker"
             x:DataType="avalonia:PropertyDatePartPickerReactive"
         >

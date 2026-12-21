@@ -1,7 +1,9 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Data;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using R3;
 using Xunit;
 
@@ -9,6 +11,39 @@ namespace Asv.Avalonia.Test;
 
 public sealed class DatePickerForDateTimeTest
 {
+    [AvaloniaFact]
+    public void DefaultValue_WithNewKind_PreservesPendingYearAndNotifiesOnce()
+    {
+        // Arrange
+        var original = new DateTime(2026, 4, 14, 10, 15, 0, DateTimeKind.Local);
+        var picker = new DatePickerForDateTime
+        {
+            DefaultValue = original,
+            Parts = DateParts.Year,
+            Culture = CultureInfo.InvariantCulture,
+            InputMode = DateInputMode.TextOnly,
+        };
+        using var scene = new DatePickerTestScene(picker);
+        var changes = 0;
+        using var subscription = picker
+            .GetPropertyChangedObservable(DatePickerForDateTime.DefaultValueProperty)
+            .ToObservable()
+            .Subscribe(_ => changes++);
+        scene.Input.Focus();
+        scene.Window.KeyTextInput("2030");
+
+        // Act
+        var latest = DateTime.SpecifyKind(original, DateTimeKind.Utc);
+        picker.DefaultValue = latest;
+        picker.DefaultValue = latest;
+        scene.Window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        scene.Window.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+
+        // Assert
+        Assert.Equal(latest.AddYears(4), picker.Value, DatePickerComparers.DateTime);
+        Assert.Equal(1, changes);
+    }
+
     [AvaloniaFact]
     public void Enter_AfterContextSwitchWithEqualTicks_PreservesNewKind()
     {

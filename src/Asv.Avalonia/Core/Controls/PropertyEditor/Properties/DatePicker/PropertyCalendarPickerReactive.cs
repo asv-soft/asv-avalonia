@@ -15,7 +15,6 @@ internal interface ICalendarPickerEditor : IDatePickerEditor
     DateOnly? MaxDate { get; }
     IReadOnlyList<(DateOnly Start, DateOnly End)> BlackoutDates { get; }
     IValueConverter? TextConverter { get; }
-    object? DefaultValue { get; }
 }
 
 /// <summary>Edits calendar parts of a nullable DateOnly, DateTime or DateTimeOffset value.</summary>
@@ -72,8 +71,6 @@ public class PropertyCalendarPickerReactive<T>
         get;
         set => SetField(ref field, value, Core.Comparer);
     }
-
-    object? ICalendarPickerEditor.DefaultValue => DefaultValue;
 
     /// <inheritdoc cref="CalendarPickerBase.Parts"/>
     public DateParts Parts
