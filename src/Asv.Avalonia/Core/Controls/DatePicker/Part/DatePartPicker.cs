@@ -156,14 +156,8 @@ public sealed class DatePartPicker : DatePickerBase
         {
             return false;
         }
-        ApplyPart(value);
-        return true;
-    }
-
-    private void ApplyPart(int value)
-    {
-        OnResolvingDate();
         SetCurrentValue(ValueProperty, value);
+        return true;
     }
 
     protected override void ClearValue() => SetCurrentValue(ValueProperty, null);
@@ -228,7 +222,7 @@ public sealed class DatePartPicker : DatePickerBase
         if (button.Tag is int value && IsAllowed(value))
         {
             ClosePicker();
-            ApplyPart(value);
+            SetCurrentValue(ValueProperty, value);
         }
     }
 }

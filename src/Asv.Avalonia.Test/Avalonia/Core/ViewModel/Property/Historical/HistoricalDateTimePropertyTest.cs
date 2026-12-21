@@ -1,6 +1,5 @@
 using Asv.Modeling;
 using Avalonia.Headless.XUnit;
-using Avalonia.Threading;
 using R3;
 using Xunit;
 
@@ -30,24 +29,22 @@ public sealed class HistoricalDateTimePropertyTest
     }
 
     [AvaloniaFact]
-    public async Task Model_BackgroundChange_UpdatesViewOnDispatcherWithoutPublishing()
+    public void Model_AfterRepeatedAssignment_UpdatesViewOnceWithoutPublishing()
     {
         // Arrange
         using var model = new ReactiveProperty<DateTime?>();
         using var property = HistoricalDatePickerProperty.Create("date", model);
         var publications = 0;
         using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
-        var changes = new List<bool>();
-        using var subscription = property
-            .ViewValue.Skip(1)
-            .Subscribe(_ => changes.Add(Dispatcher.UIThread.CheckAccess()));
+        var changes = new List<DateTime?>();
+        using var subscription = property.ViewValue.Skip(1).Subscribe(changes.Add);
 
         // Act
-        await Task.Run(() => model.Value = LeapDay, TestContext.Current.CancellationToken);
-        Dispatcher.UIThread.RunJobs();
+        model.Value = LeapDay;
+        model.Value = LeapDay;
 
         // Assert
-        Assert.Equal([true], changes);
+        Assert.Equal([LeapDay], changes);
         Assert.Equal(LeapDay, property.ViewValue.Value);
         Assert.Equal(0, publications);
     }

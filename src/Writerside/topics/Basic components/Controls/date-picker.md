@@ -109,8 +109,9 @@ the typed default. If both are empty, the first selection uses midnight with
 
 ### Restrict day selection
 
-Change picker settings on the UI thread, including settings on a Property Editor
-row. The reactive model can publish value changes from a background thread.
+Change picker settings and update reactive models on the UI thread. This applies
+to both historical properties and Property Editor rows. If a result arrives on
+a background thread, dispatch it to the UI thread before updating the model.
 
 `MinDate` and `MaxDate` include their endpoints. Each pair in `BlackoutDates` excludes both
 endpoints and all days between them. These restrictions apply to typing, grid choices and

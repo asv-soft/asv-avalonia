@@ -29,9 +29,12 @@ public static class HistoricalDatePickerProperty
 
 /// <summary>
 /// Commits accepted picker values immediately. Model updates and undo or redo
-/// refresh the view on the UI thread without recording a new edit.
+/// refresh the view without recording a new edit.
 /// </summary>
-/// <remarks>The caller owns the model. Dispose this property to release its subscriptions.</remarks>
+/// <remarks>
+/// The caller owns the model and must publish changes on the UI thread.
+/// Dispose this property to release its subscriptions.
+/// </remarks>
 public sealed class HistoricalDatePickerProperty<T>
     : BindablePropertyBase<T?, T?>,
         IHistoricalProperty<T?>
@@ -57,8 +60,6 @@ public sealed class HistoricalDatePickerProperty<T>
     public override ReactiveProperty<T?> ModelValue => _core.Model;
     public override BindableReactiveProperty<T?> ViewValue => _core.Value;
 
-    internal void ApplyPending() => _core.ApplyPending();
-
     protected override Exception? ValidateUserValue(T? userValue) => null;
 
     protected override ValueTask OnChangedByUser(T? userValue, CancellationToken cancel)
@@ -67,10 +68,6 @@ public sealed class HistoricalDatePickerProperty<T>
         return ValueTask.CompletedTask;
     }
 
-    /// <summary>Capture the value accepted by earlier subscribers before dispatching to the UI.</summary>
-    protected override void OnChangeByModel(T? modelValue)
-    {
-        var current = ModelValue.Value;
-        _core.Dispatch(() => _core.UpdateView(current));
-    }
+    /// <summary>An earlier subscriber may already have normalized the incoming value.</summary>
+    protected override void OnChangeByModel(T? modelValue) => _core.UpdateView(ModelValue.Value);
 }

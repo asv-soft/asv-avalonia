@@ -1,6 +1,5 @@
 using Asv.Modeling;
 using Avalonia.Headless.XUnit;
-using Avalonia.Threading;
 using R3;
 using Xunit;
 
@@ -76,24 +75,21 @@ public sealed class PropertyDatePickerReactiveTest
     }
 
     [AvaloniaFact]
-    public void Dispose_WithQueuedUpdate_StopsNotificationsAndLeavesModelUsable()
+    public void Dispose_AfterModelChange_StopsNotificationsAndLeavesModelUsable()
     {
         // Arrange
         using var model = new ReactiveProperty<int?>(2026);
         var property = new PropertyDatePartPickerReactive("year", model) { Part = DatePart.Year };
         var changes = new List<int?>();
         using var subscription = property.Value.AsObservable().Skip(1).Subscribe(changes.Add);
-        var worker = new Thread(() => model.Value = 2027);
-        worker.Start();
-        worker.Join();
+        model.Value = 2027;
 
         // Act
         property.Dispose();
-        Dispatcher.UIThread.RunJobs();
         model.Value = 2028;
 
         // Assert
-        Assert.Empty(changes);
+        Assert.Equal([2027], changes);
         Assert.Equal(2028, model.Value);
     }
 }

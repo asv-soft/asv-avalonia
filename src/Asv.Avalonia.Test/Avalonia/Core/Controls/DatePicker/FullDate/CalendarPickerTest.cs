@@ -7,7 +7,6 @@ using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using R3;
 using Xunit;
@@ -73,9 +72,7 @@ public sealed class CalendarPickerTest
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
-    public void SelectYear_WithPendingHistoricalUpdate_ChecksLatestDateAgainstBlackouts(
-        bool blocked
-    )
+    public void SelectYear_AfterHistoricalUpdate_ChecksLatestDateAgainstBlackouts(bool blocked)
     {
         // Arrange
         var latest = new DateTime(2026, 5, 25, 16, 45, 0, DateTimeKind.Utc);
@@ -91,14 +88,12 @@ public sealed class CalendarPickerTest
         HistoricalDatePicker.SetProperty(picker, property);
         using var scene = new Scene(picker);
         scene.Open();
-        var year = scene.Period("2030");
-        var worker = new Thread(() => model.Value = latest);
 
         // Act
-        worker.Start();
-        worker.Join();
-        year.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        scene.Flush();
+        model.Value = latest;
+        var year = scene.Period("2030");
+        var enabled = year.IsEnabled;
+        scene.Click(year);
 
         // Assert
         Assert.Equal(
@@ -107,7 +102,7 @@ public sealed class CalendarPickerTest
             DatePickerComparers.DateTime
         );
         Assert.Equal(model.Value, picker.Value, DatePickerComparers.DateTime);
-        Assert.Equal(blocked, DataValidationErrors.GetHasErrors(scene.Input));
+        Assert.Equal(!blocked, enabled);
     }
 
     [AvaloniaTheory]

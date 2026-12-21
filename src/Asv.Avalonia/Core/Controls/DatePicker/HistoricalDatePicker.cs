@@ -106,13 +106,9 @@ public static class HistoricalDatePicker
         AvaloniaProperty<T?> target,
         HistoricalDatePickerProperty<T> property
     )
-        where T : struct
-    {
-        picker.ResolvingDate += property.ApplyPending;
-        return Disposable.Combine(
-            Disposable.Create(() => picker.ResolvingDate -= property.ApplyPending),
+        where T : struct =>
+        Disposable.Combine(
             picker.BindValue(target, property.ViewValue),
             picker.ObserveValue(target).Subscribe(value => property.ViewValue.Value = value)
         );
-    }
 }

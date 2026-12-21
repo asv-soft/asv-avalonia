@@ -23,11 +23,6 @@ public abstract class DatePickerBase : TemplatedControl
     /// <summary>Notifies a hosting editor when the input differs from the formatted value.</summary>
     internal event Action<bool>? PendingTextChanged;
 
-    /// <summary>Applies queued model changes before resolving a user edit, even for an equal value.</summary>
-    internal event Action? ResolvingDate;
-
-    private protected void OnResolvingDate() => ResolvingDate?.Invoke();
-
     internal bool HasPendingText => _input is not null && _input.Text != _committedText;
 
     internal bool IsEditing { get; private set; }
@@ -111,7 +106,6 @@ public abstract class DatePickerBase : TemplatedControl
     {
         if (IsClearable)
         {
-            OnResolvingDate();
             ClearValue();
             RefreshText();
         }

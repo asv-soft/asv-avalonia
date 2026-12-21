@@ -120,7 +120,6 @@ public partial class PropertyDatePickerView : UserControl
                     }
                 })
         );
-        picker.ResolvingDate += property.ApplyPending;
         picker.PendingTextChanged += OnPendingText;
         property.PropertyChanged += OnPropertyChanged;
         PART_Field.Content = picker;
@@ -128,7 +127,6 @@ public partial class PropertyDatePickerView : UserControl
         {
             property.PropertyChanged -= OnPropertyChanged;
             picker.PendingTextChanged -= OnPendingText;
-            picker.ResolvingDate -= property.ApplyPending;
             binding.Dispose();
             property.IsSync = true;
         });

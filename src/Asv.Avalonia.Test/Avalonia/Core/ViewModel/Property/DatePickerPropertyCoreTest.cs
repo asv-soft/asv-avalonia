@@ -1,6 +1,5 @@
 using Asv.Modeling;
 using Avalonia.Headless.XUnit;
-using Avalonia.Threading;
 using R3;
 using Xunit;
 
@@ -123,46 +122,17 @@ public sealed class DatePickerPropertyCoreTest
     }
 
     [AvaloniaFact]
-    public void Dispatch_WithPendingBackgroundWork_RunsCallbacksInOrderOnce()
-    {
-        // Arrange
-        using var model = new ReactiveProperty<DateTimeOffset?>();
-        using var core = DatePickerPropertyCore.Create(model, null, "date");
-        var calls = new List<string>();
-        var worker = new Thread(() => core.Dispatch(() => calls.Add("background")));
-        worker.Start();
-        worker.Join();
-        var pendingCount = calls.Count;
-
-        // Act
-        core.Dispatch(() => calls.Add("ui"));
-        var immediate = calls.ToArray();
-        Dispatcher.UIThread.RunJobs();
-
-        // Assert
-        Assert.Equal(0, pendingCount);
-        Assert.Equal(["background", "ui"], immediate);
-        Assert.Equal(immediate, calls);
-    }
-
-    [AvaloniaFact]
-    public void Dispose_WithPendingWork_DiscardsUpdatesAndPreservesModel()
+    public void Dispose_ReleasesViewAndPreservesModel()
     {
         // Arrange
         using var model = new ReactiveProperty<DateTimeOffset?>();
         var core = DatePickerPropertyCore.Create(model, null, "date");
-        var wasCalled = false;
-        var worker = new Thread(() => core.Dispatch(() => wasCalled = true));
-        worker.Start();
-        worker.Join();
 
         // Act
         core.Dispose();
-        Dispatcher.UIThread.RunJobs();
         model.Value = Date;
 
         // Assert
-        Assert.False(wasCalled);
         Assert.True(core.Value.IsDisposed);
         Assert.Equal(Date, model.Value);
     }
@@ -284,27 +254,24 @@ public sealed class DatePickerPropertyCoreTest
     }
 
     [AvaloniaFact]
-    public async Task Dispatch_WithQueuedYearUpdate_UndoesToLatestModelYear()
+    public async Task Edit_AfterModelChange_UndoesToLatestModelYear()
     {
         // Arrange
         using var model = new ReactiveProperty<int?>(2024);
         using var owner = new UndoOwner();
         using var core = DatePickerPropertyCore.Create(model, owner.Undo, "year");
         using var history = new UndoHistory<IViewModel>(owner, new InMemoryUndoHistoryStore());
-        using var changes = model.Subscribe(year => core.Dispatch(() => core.UpdateView(year)));
+        using var changes = model.Subscribe(core.UpdateView);
         using var edits = core.Value.Skip(1).Subscribe(core.Edit);
         var publications = 0;
         using var events = owner.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
-        var worker = new Thread(() => model.Value = 2025);
-        worker.Start();
-        worker.Join();
+        model.Value = 2025;
 
         // Act
-        core.Dispatch(() => core.Edit(core.Value.Value + 1));
+        core.Edit(core.Value.Value + 1);
         await history.UndoAsync(TestContext.Current.CancellationToken);
         var restored = core.Value.Value;
         await history.RedoAsync(TestContext.Current.CancellationToken);
-        Dispatcher.UIThread.RunJobs();
 
         // Assert
         Assert.Equal(2025, restored);

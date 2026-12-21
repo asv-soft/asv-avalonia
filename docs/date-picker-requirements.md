@@ -269,8 +269,8 @@ update before it reaches the setter when only the kind changes or the same
 instant gets a new offset. For example, `2026-04-14T00:15:00+14:00` becomes
 April 13 in UTC.
 
-Historical properties subscribe to the R3 model and dispatch changes to the
-UI thread. Create the property with the matching nullable model type
+Historical properties subscribe directly to the R3 model. Publish model
+changes on the UI thread. Create the property with the matching nullable model type
 (`DateOnly?`, `DateTime?`, `DateTimeOffset?` or `int?`). The caller owns the
 model and the property. Set the routable parent to participate in page history.
 
@@ -295,8 +295,7 @@ exact comparer or pass `equalityComparer: null` to emit every assignment.
 
 ## Property integrations and verification
 
-Historical properties commit accepted user selections directly. Before a
-field commits text or a calendar selection, it applies queued model updates.
+Historical properties commit accepted user selections directly.
 The edit changes only the editable parts of the latest value. If the resulting
 date is impossible or blocked, the model and undo history stay unchanged.
 
@@ -329,19 +328,19 @@ editor.ItemsSource.Add(new PropertyDatePartPickerReactive("year", year)
 });
 ```
 
-The row's read-only `Value` reflects the latest model value delivered to the
-UI thread. To change it from code, update the model passed to the constructor.
+The row's read-only `Value` reflects the latest model value.
+To change it from code, update the model passed to the constructor.
 Only the text field holds a draft. `IsSync` is false while the user has pending
 text. Calling `Cancel()` on a draft restores the latest model value.
 
-Confirmation applies the user's input to the latest model value, including
-updates queued before date resolution. Hidden date parts, time, kind and
-offset come from that value. If it is empty, the usual default rules apply.
+Confirmation applies the user's input to the latest model value. Hidden date
+parts, time, kind and offset come from that value. If it is empty, the usual
+default rules apply.
 Undo restores the value immediately before confirmation.
 
-Change picker and Property Editor row settings on the UI thread. This includes
-defaults, limits, excluded dates and the clearing policy. The reactive model
-can still publish value changes from a background thread.
+Change picker settings and publish reactive model updates on the UI thread
+for both historical properties and Property Editor rows. Callers must marshal
+background results to the UI thread before updating the model.
 
 The picker checks the current limits, exclusions and clearing policy when
 parsing text. Invalid input stays editable after Enter, a pencil click or
@@ -357,7 +356,7 @@ Escape in the field restores the current model.
 
 Verify that each distinct confirmed edit creates exactly one undo entry when
 history is enabled. Cancellation, model refresh, formatting, undo and redo
-create none. Exercise shared models, background updates, clearing and restoration,
+create none. Exercise shared models, updates during editing, clearing and restoration,
 the seven part combinations, English and Russian display, and both relative
 display settings. Include a date rollover without a model change.
 

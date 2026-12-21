@@ -4,7 +4,6 @@ using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Threading;
 using R3;
 using Xunit;
 
@@ -58,7 +57,7 @@ public sealed class HistoricalDatePickerTest
     }
 
     [AvaloniaFact]
-    public async Task Enter_WithQueuedDayAfterMatchingInput_RecordsEditAgainstLatestValue()
+    public async Task Enter_AfterModelChangesDuringInput_RecordsEditAgainstLatestValue()
     {
         // Arrange
         using var model = new ReactiveProperty<int?>(15);
@@ -71,11 +70,9 @@ public sealed class HistoricalDatePickerTest
         scene.Input.SelectAll();
         scene.Window.KeyTextInput("16");
         model.Value = 16;
-        var worker = new Thread(() => model.Value = 17);
 
         // Act
-        worker.Start();
-        worker.Join();
+        model.Value = 17;
         scene.Input.RaiseEvent(
             new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter }
         );
@@ -90,7 +87,7 @@ public sealed class HistoricalDatePickerTest
     }
 
     [AvaloniaFact]
-    public async Task LostFocus_WithPendingModelUpdate_AppliesYearToLatestTimestampAndHistory()
+    public async Task LostFocus_AfterModelUpdate_AppliesYearToLatestTimestampAndHistory()
     {
         // Arrange
         var initial = new DateTimeOffset(2026, 4, 15, 1, 30, 0, TimeSpan.FromHours(3));
@@ -109,14 +106,11 @@ public sealed class HistoricalDatePickerTest
         scene.Input.Focus();
         scene.Input.SelectAll();
         scene.Window.KeyTextInput("2030");
-        var worker = new Thread(() => model.Value = latest);
 
         // Act
-        worker.Start();
-        worker.Join();
+        model.Value = latest;
         other.Focus();
         var edited = model.Value;
-        Dispatcher.UIThread.RunJobs();
         await history.UndoAsync(TestContext.Current.CancellationToken);
         var restored = model.Value;
         await history.RedoAsync(TestContext.Current.CancellationToken);
@@ -130,7 +124,7 @@ public sealed class HistoricalDatePickerTest
     }
 
     [AvaloniaFact]
-    public void Enter_WithPendingLeapDay_RejectsImpossibleYearWithoutHistory()
+    public void Enter_AfterModelChangesToLeapDay_RejectsImpossibleYearWithoutHistory()
     {
         // Arrange
         var latest = new DateOnly(2028, 2, 29);
@@ -144,11 +138,9 @@ public sealed class HistoricalDatePickerTest
         scene.Input.Focus();
         scene.Input.SelectAll();
         scene.Window.KeyTextInput("2030");
-        var worker = new Thread(() => model.Value = latest);
 
         // Act
-        worker.Start();
-        worker.Join();
+        model.Value = latest;
         scene.Input.RaiseEvent(
             new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter }
         );

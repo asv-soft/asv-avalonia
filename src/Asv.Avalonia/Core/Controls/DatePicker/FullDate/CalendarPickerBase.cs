@@ -179,7 +179,11 @@ public abstract class CalendarPickerBase : DatePickerBase
             Clear();
         }
         else if (
-            !TryApplySelection(GetEditSource(), date.Value, Culture ?? CultureInfo.CurrentCulture)
+            !TryApplySelection(
+                DatePickerValidator.GetSourceDate(GetCalendarDates()),
+                date.Value,
+                Culture ?? CultureInfo.CurrentCulture
+            )
         )
         {
             ShowInputError();
@@ -210,15 +214,9 @@ public abstract class CalendarPickerBase : DatePickerBase
         return string.Format(RS.DatePicker_InvalidDate, FormatDate(source, true));
     }
 
-    private DateOnly GetEditSource()
-    {
-        OnResolvingDate();
-        return DatePickerValidator.GetSourceDate(GetCalendarDates());
-    }
-
     protected override bool TryApplyText(string text)
     {
-        var source = GetEditSource();
+        var source = DatePickerValidator.GetSourceDate(GetCalendarDates());
         var culture = Culture ?? CultureInfo.CurrentCulture;
         return ParseDate(text, source, culture) is { } input
             && TryApplySelection(source, input, culture);

@@ -15,8 +15,7 @@ internal interface IDatePickerEditor : IPropertyViewModel, ISupportCancel
 
 /// <summary>Reflects accepted model values while the picker owns unconfirmed text.</summary>
 /// <remarks>
-/// Change picker settings on the UI thread. The caller owns the model and may
-/// publish model values from a background thread.
+/// The caller owns the model. Change picker settings and publish model updates on the UI thread.
 /// </remarks>
 public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePickerEditor
     where T : struct
@@ -29,7 +28,8 @@ public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePi
     {
         Core = create(Undo).AddTo(ref DisposableBag);
         CancelCommand = new ReactiveCommand(_ => Cancel()).AddTo(ref DisposableBag);
-        Core.Model.Subscribe(_ => OnModelChanged(), OnError, OnCompleted).AddTo(ref DisposableBag);
+        Core.Model.Subscribe(_ => OnModelChanged(), ApplyErrorFromModel, OnCompleted)
+            .AddTo(ref DisposableBag);
     }
 
     private protected DatePickerPropertyCore<T> Core { get; }
@@ -69,7 +69,7 @@ public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePi
         set => SetField(ref field, value);
     } = true;
 
-    /// <summary>The latest model value delivered to the UI thread.</summary>
+    /// <summary>The latest accepted model value.</summary>
     public IReadOnlyBindableReactiveProperty<T?> Value => Core.Value;
 
     /// <summary>True when the picker has no pending text.</summary>
@@ -81,8 +81,6 @@ public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePi
 
     public ReactiveCommand CancelCommand { get; }
 
-    internal void ApplyPending() => Core.ApplyPending();
-
     internal bool TryApplyFromPicker(T? value)
     {
         if (Core.Comparer.Equals(Value.Value, value))
@@ -90,7 +88,6 @@ public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePi
             return true;
         }
 
-        Core.ApplyPending();
         if (!Core.Value.IsDisposed && !Core.Model.IsCompletedOrDisposed)
         {
             Core.Edit(value);
@@ -99,20 +96,12 @@ public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePi
     }
 
     /// <summary>Discards pending text without recording a change.</summary>
-    public void Cancel() => Core.Dispatch(() => IsSync = true);
+    public void Cancel() => IsSync = true;
 
-    /// <summary>
-    /// An earlier subscriber may already have normalized the incoming value.
-    /// Capture the current value before dispatch to preserve the order of queued updates.
-    /// </summary>
+    /// <summary>An earlier subscriber may already have normalized the incoming value.</summary>
     private void OnModelChanged()
     {
-        var current = Core.Model.Value;
-        Core.Dispatch(() => ApplyFromModel(current));
-    }
-
-    private void ApplyFromModel(T? value)
-    {
+        var value = Core.Model.Value;
         ClearModelErrors();
         if (Core.Comparer.Equals(Value.Value, value))
         {
@@ -123,13 +112,11 @@ public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePi
         MarkUpdated();
     }
 
-    private void OnError(Exception error) => Core.Dispatch(() => ApplyErrorFromModel(error));
-
     private void OnCompleted(Result result)
     {
         if (result.Exception is { } error)
         {
-            OnError(error);
+            ApplyErrorFromModel(error);
         }
     }
 }

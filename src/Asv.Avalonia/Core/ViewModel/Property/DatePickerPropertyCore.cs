@@ -1,6 +1,4 @@
-using System.Collections.Concurrent;
 using Asv.Modeling;
-using Avalonia.Threading;
 using R3;
 
 namespace Asv.Avalonia;
@@ -64,7 +62,6 @@ internal static class DatePickerPropertyCore
 internal sealed class DatePickerPropertyCore<T> : IDisposable
     where T : struct
 {
-    private readonly ConcurrentQueue<Action> _pending = new();
     private IDisposable? _undo;
     private Action<T?, T?>? _publish;
     private bool _updatingView;
@@ -126,33 +123,6 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
     /// <summary>Compares model values and history entries with the same precision as the picker.</summary>
     public IEqualityComparer<T?> Comparer { get; }
 
-    /// <summary>
-    /// Processes updates on the UI thread in the order they were queued, including
-    /// background values and errors that arrived before a synchronous UI update.
-    /// </summary>
-    public void Dispatch(Action update)
-    {
-        _pending.Enqueue(update);
-        if (Dispatcher.UIThread.CheckAccess())
-        {
-            ApplyPending();
-        }
-        else
-        {
-            Dispatcher.UIThread.Post(ApplyPending);
-        }
-    }
-
-    /// <summary>Drains this property's queued updates on the UI thread before an edit reads hidden components.</summary>
-    public void ApplyPending()
-    {
-        Dispatcher.UIThread.VerifyAccess();
-        while (!Value.IsDisposed && _pending.TryDequeue(out var update))
-        {
-            update();
-        }
-    }
-
     public void UpdateView(T? date)
     {
         _updatingView = true;
@@ -201,6 +171,5 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
     {
         _undo?.Dispose();
         Value.Dispose();
-        _pending.Clear();
     }
 }
