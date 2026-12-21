@@ -91,7 +91,7 @@ public class TextTileViewModel : TileViewModel
     {
         Icon = MaterialIconKind.Telecoil;
         IconColor = AsvColorKind.Error;
-        StatusColor = AsvColorKind.Info3 | AsvColorKind.Blink;
+        StatusColor = AsvColorKind.Info3;
         StatusIconColor = AsvColorKind.Unknown;
         StatusTextColor = AsvColorKind.Unknown;
         TextColor = AsvColorKind.Error;
@@ -110,7 +110,7 @@ public class TextTileViewModel : TileViewModel
 
         Icon = MaterialIconKind.CrosshairsGps;
         IconColor = AsvColorKind.Info5;
-        StatusColor = AsvColorKind.Success | AsvColorKind.Blink;
+        StatusColor = AsvColorKind.Success;
         StatusIcon = MaterialIconKind.CheckCircle;
         StatusIconColor = AsvColorKind.Success;
 

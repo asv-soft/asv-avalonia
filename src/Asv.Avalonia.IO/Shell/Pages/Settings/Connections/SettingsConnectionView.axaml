@@ -187,6 +187,7 @@
                                             Value="{Binding Value}"
                                             Icon="{Binding Icon}"
                                             avalonia1:AsvPalette.Color="{Binding Color}"
+                                            avalonia1:AsvPalette.Animation="{Binding Animation}"
                                         />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>

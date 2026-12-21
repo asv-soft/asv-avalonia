@@ -64,6 +64,7 @@
                                         <avalonia:MaterialIcon
                                             Classes="big"
                                             asv:AsvPalette.Color="{Binding IconColor}"
+                                            asv:AsvPalette.Animation="{Binding IconAnimation}"
                                             Grid.Column="0"
                                             VerticalAlignment="Top"
                                             Kind="{Binding Icon}"

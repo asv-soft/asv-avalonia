@@ -160,7 +160,8 @@ public class WorkspacePageViewModel : ControlsGallerySubPage
             {
                 Position = WorkspaceDock.Bottom,
                 Icon = MaterialIconKind.Map,
-                IconColor = AsvColorKind.Error | AsvColorKind.Blink,
+                IconColor = AsvColorKind.Error,
+                IconAnimation = AsvAnimationKind.Blink,
                 Header = RS.WorkspacePageViewModel_MapWidget_Header,
                 IsExpanded = true,
                 CanExpand = true,
@@ -169,7 +170,8 @@ public class WorkspacePageViewModel : ControlsGallerySubPage
             {
                 Position = WorkspaceDock.Bottom,
                 Icon = MaterialIconKind.Map,
-                IconColor = AsvColorKind.Error | AsvColorKind.Blink,
+                IconColor = AsvColorKind.Error,
+                IconAnimation = AsvAnimationKind.Blink,
                 Header = RS.WorkspacePageViewModel_MapWidget2_Header,
                 IsExpanded = true,
                 CanExpand = true,
