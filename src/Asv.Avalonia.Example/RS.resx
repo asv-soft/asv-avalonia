@@ -1035,7 +1035,7 @@ Used to confirm saving information.
         <value>Clear error</value>
     </data>
     <data name="PropertyEditorPageView_DateHint" xml:space="preserve">
-        <value>All three editors show the same values. Click the pencil, press Enter or leave the row to confirm a date. Escape cancels the edit.</value>
+        <value>All three editors share the same values. Calendar and grid selections and the Clear button apply immediately. Confirm typed input with the pencil, Enter or by leaving the row. Escape cancels typing.</value>
     </data>
     <data name="PropertyEditorPageView_ShowHeaders_Text" xml:space="preserve">
         <value>Show property headers</value>

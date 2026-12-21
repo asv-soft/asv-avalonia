@@ -219,6 +219,7 @@ public sealed class DatePartPicker : DatePickerBase
         {
             ClosePicker();
             SetCurrentValue(ValueProperty, value);
+            ApplyValue();
         }
     }
 }

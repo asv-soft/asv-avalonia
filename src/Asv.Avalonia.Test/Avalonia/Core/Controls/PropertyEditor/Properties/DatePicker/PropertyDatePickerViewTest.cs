@@ -170,7 +170,7 @@ public sealed class PropertyDatePickerViewTest
     }
 
     [AvaloniaFact]
-    public void Escape_AfterClear_RestoresValueWithoutHistory()
+    public void Click_ClearButton_AppliesOnceWithoutLeavingField()
     {
         // Arrange
         using var model = new ReactiveProperty<int?>(15);
@@ -180,17 +180,18 @@ public sealed class PropertyDatePickerViewTest
         using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
 
         // Act
-        scene.After.Focus();
+        scene.Type("21");
         scene.Click(scene.Button("PART_ClearButton"));
-        var draft = (property.Value.Value, model.Value, scene.Pencil.IsVisible);
+        var cleared = (model.Value, scene.Pencil.IsVisible);
         scene.Press(Key.Escape, PhysicalKey.Escape);
 
         // Assert
-        Assert.Equal(((int?)null, 15, true), draft);
-        Assert.Equal("15", scene.Input.Text);
-        Assert.Equal(15, property.Value.Value);
+        Assert.Null(cleared.Value);
+        Assert.False(cleared.IsVisible);
+        Assert.Null(model.Value);
+        Assert.True(string.IsNullOrEmpty(scene.Input.Text));
         Assert.True(property.IsSync);
-        Assert.Equal(0, publications);
+        Assert.Equal(1, publications);
     }
 
     [AvaloniaFact]
@@ -246,30 +247,39 @@ public sealed class PropertyDatePickerViewTest
         Assert.True(property.IsSync);
     }
 
-    [AvaloniaFact]
-    public void Enter_InsideCalendar_OnlyStagesTheChosenDay()
+    [AvaloniaTheory]
+    [InlineData(Key.Enter, PhysicalKey.Enter)]
+    [InlineData(Key.Space, PhysicalKey.Space)]
+    public void ChooseDay_InsideCalendar_AppliesOnceBeforeLeaving(Key key, PhysicalKey physical)
     {
         // Arrange
         using var model = new ReactiveProperty<DateOnly?>(Initial);
         using var property = new PropertyCalendarPickerReactive<DateOnly>("date", model);
         using var scene = new Scene(property);
+        var publications = 0;
+        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
         scene.Input.Focus();
 
         // Act
         scene.Open();
         scene.Press(Key.Right, PhysicalKey.ArrowRight);
-        scene.Press(Key.Enter, PhysicalKey.Enter);
-        var draft = (model.Value, property.Value.Value, scene.Pencil.IsVisible);
-        scene.Press(Key.Enter, PhysicalKey.Enter);
+        var preview = model.Value;
+        scene.Press(key, physical);
+        var chosen = (model.Value, scene.Pencil.IsVisible, scene.Popup.IsOpen);
+        scene.After.Focus();
+        scene.Flush();
 
         // Assert
-        Assert.Equal((Initial, Initial.AddDays(1), true), draft);
-        Assert.Equal(Initial.AddDays(1), model.Value);
+        Assert.Equal(Initial, preview);
+        Assert.Equal((Initial.AddDays(1), false, false), chosen);
+        Assert.Equal(1, publications);
         Assert.True(property.IsSync);
     }
 
-    [AvaloniaFact]
-    public void Click_InsideCalendar_ReplacesTypedDraftWithoutCommittingIt()
+    [AvaloniaTheory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Click_InsideCalendar_CommitsOnlyTheChosenDay(int days)
     {
         // Arrange
         using var model = new ReactiveProperty<DateOnly?>(Initial);
@@ -286,64 +296,146 @@ public sealed class PropertyDatePickerViewTest
         var day = calendar
             .GetVisualDescendants()
             .OfType<CalendarDayCell>()
-            .Single(c => c.Date == Initial.AddDays(2));
+            .Single(c => c.Date == Initial.AddDays(days));
 
         // Act
+        var before = model.Value;
         scene.Click(day);
-        var staged = (model.Value, property.Value.Value, scene.Pencil.IsVisible);
-        scene.Click(scene.Pencil);
 
         // Assert
-        Assert.Equal((Initial, Initial.AddDays(2), true), staged);
-        Assert.Equal(Initial.AddDays(2), Assert.Single(writes));
+        Assert.Equal(Initial, before);
+        Assert.Equal(Initial.AddDays(days), Assert.Single(writes));
+        Assert.False(scene.Pencil.IsVisible);
+        Assert.True(property.IsSync);
     }
 
     [AvaloniaFact]
-    public void Enter_InPickerOnlyMode_OpensThenConfirmsInTheField()
+    public void Escape_InsideCalendar_KeepsTypedDraftUntilLeaving()
     {
         // Arrange
-        using var model = new ReactiveProperty<int?>(15);
-        using var property = new PropertyDatePartPickerReactive("day", model)
+        using var model = new ReactiveProperty<DateOnly?>(Initial);
+        using var property = new PropertyCalendarPickerReactive<DateOnly>("date", model)
+        {
+            DisplayFormat = "O",
+        };
+        using var scene = new Scene(property);
+        scene.Type("2026-04-16");
+        scene.Open();
+
+        // Act
+        scene.Press(Key.Right, PhysicalKey.ArrowRight);
+        scene.Press(Key.Escape, PhysicalKey.Escape);
+        var dismissed = (model.Value, property.Value.Value, scene.Pencil.IsVisible);
+        scene.After.Focus();
+        scene.Flush();
+
+        // Assert
+        Assert.Equal((Initial, Initial.AddDays(1), true), dismissed);
+        Assert.Equal(Initial.AddDays(1), model.Value);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("PART_ClearButton")]
+    [InlineData("PART_TodayButton")]
+    public void Click_CalendarShortcut_AppliesImmediately(string name)
+    {
+        // Arrange
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        using var model = new ReactiveProperty<DateOnly?>(today.AddDays(-1));
+        using var property = new PropertyCalendarPickerReactive<DateOnly>("date", model)
         {
             InputMode = DateInputMode.PickerOnly,
         };
         using var scene = new Scene(property);
         scene.Input.Focus();
+        scene.Open();
+        var calendar = Assert.IsType<CalendarEditor>(scene.Popup.Child);
+        var button = calendar.GetTemplateDescendants().OfType<Button>().Single(b => b.Name == name);
+
+        // Act
+        scene.Click(button);
+
+        // Assert
+        if (name == "PART_ClearButton")
+        {
+            Assert.Null(model.Value);
+        }
+        else
+        {
+            Assert.Contains(
+                model.Value,
+                new DateOnly?[] { today, DateOnly.FromDateTime(DateTime.Today) }
+            );
+        }
+        Assert.True(property.IsSync);
+        Assert.False(scene.Popup.IsOpen);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(DatePart.Day, 15, Key.Enter, PhysicalKey.Enter)]
+    [InlineData(DatePart.Month, 3, Key.Space, PhysicalKey.Space)]
+    [InlineData(DatePart.Year, 2029, Key.Enter, PhysicalKey.Enter)]
+    public void ChoosePart_InPickerOnlyMode_AppliesOnceBeforeLeaving(
+        DatePart part,
+        int initial,
+        Key key,
+        PhysicalKey physical
+    )
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(initial);
+        using var property = new PropertyDatePartPickerReactive("part", model)
+        {
+            Part = part,
+            InputMode = DateInputMode.PickerOnly,
+        };
+        using var scene = new Scene(property);
+        var publications = 0;
+        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+        scene.Input.Focus();
 
         // Act
         scene.Press(Key.Enter, PhysicalKey.Enter);
         scene.Press(Key.Right, PhysicalKey.ArrowRight);
-        scene.Press(Key.Enter, PhysicalKey.Enter);
-        var draft = (model.Value, property.Value.Value, scene.Popup.IsOpen);
-        scene.Press(Key.Enter, PhysicalKey.Enter);
+        var preview = model.Value;
+        scene.Press(key, physical);
+        var selected = (model.Value, scene.Popup.IsOpen, scene.Pencil.IsVisible);
+        scene.After.Focus();
+        scene.Flush();
 
         // Assert
-        Assert.Equal((15, 16, false), draft);
-        Assert.Equal(16, model.Value);
-        Assert.False(scene.Popup.IsOpen);
+        Assert.Equal(initial, preview);
+        Assert.Equal((initial + 1, false, false), selected);
+        Assert.Equal(1, publications);
+        Assert.True(property.IsSync);
     }
 
-    [AvaloniaFact]
-    public void Open_WithTypedPart_KeepsDraftUntilRowExit()
+    [AvaloniaTheory]
+    [InlineData(16)]
+    [InlineData(17)]
+    public void Click_WithTypedPart_CommitsOnlyTheChosenNumber(int chosen)
     {
         // Arrange
         using var model = new ReactiveProperty<int?>(15);
         using var property = new PropertyDatePartPickerReactive("day", model);
         using var scene = new Scene(property);
+        var writes = new List<int?>();
+        using var changes = model.Skip(1).Subscribe(writes.Add);
         scene.Type("16");
 
         // Act
         scene.Open();
         var open = (model.Value, property.Value.Value, scene.Popup.IsOpen);
-        scene.Press(Key.Right, PhysicalKey.ArrowRight);
-        scene.Press(Key.Enter, PhysicalKey.Enter);
-        var selected = (model.Value, property.Value.Value);
-        scene.Click(scene.Background);
+        var grid = Assert.IsType<Border>(scene.Popup.Child);
+        scene.Click(
+            grid.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Tag, chosen))
+        );
 
         // Assert
         Assert.Equal((15, 16, true), open);
-        Assert.Equal((15, 17), selected);
-        Assert.Equal(17, model.Value);
+        Assert.Equal(chosen, Assert.Single(writes));
+        Assert.True(property.IsSync);
+        Assert.False(scene.Pencil.IsVisible);
     }
 
     [AvaloniaFact]
@@ -439,7 +531,7 @@ public sealed class PropertyDatePickerViewTest
     }
 
     [AvaloniaFact]
-    public void DefaultValue_WithNewOffset_CalendarUsesLatestDayForDraft()
+    public void DefaultValue_WithNewOffset_CalendarCommitsLatestDay()
     {
         // Arrange
         var original = new DateTimeOffset(2026, 4, 14, 0, 15, 0, TimeSpan.FromHours(14));
@@ -456,14 +548,10 @@ public sealed class PropertyDatePickerViewTest
         property.DefaultValue = original.ToUniversalTime();
         scene.Flush();
         scene.Press(Key.Enter, PhysicalKey.Enter);
-        var draft = property.Value.Value;
-        var beforeApply = model.Value;
-        scene.Click(scene.Pencil);
 
         // Assert
-        Assert.Null(beforeApply);
-        Assert.Equal(original.ToUniversalTime(), draft, DatePickerComparers.DateTimeOffset);
-        Assert.Equal(draft, model.Value, DatePickerComparers.DateTimeOffset);
+        Assert.Equal(original.ToUniversalTime(), model.Value, DatePickerComparers.DateTimeOffset);
+        Assert.True(property.IsSync);
     }
 
     [AvaloniaFact]
@@ -566,7 +654,7 @@ public sealed class PropertyDatePickerViewTest
     }
 
     [AvaloniaFact]
-    public void Enter_WhenSelectedDayBecomesBlocked_ShowsErrorWithoutHistory()
+    public void Enter_WhenTypedDraftBecomesBlocked_ShowsErrorWithoutHistory()
     {
         // Arrange
         using var model = new ReactiveProperty<DateOnly?>(Initial);
@@ -574,11 +662,11 @@ public sealed class PropertyDatePickerViewTest
         using var scene = new Scene(property);
         var publications = 0;
         using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
-        scene.Input.Focus();
-        scene.Open();
-        scene.Press(Key.Right, PhysicalKey.ArrowRight);
-        scene.Press(Key.Enter, PhysicalKey.Enter);
         var blocked = Initial.AddDays(1);
+        property.DisplayFormat = "O";
+        scene.Type("2026-04-16");
+        scene.Open();
+        scene.Press(Key.Escape, PhysicalKey.Escape);
 
         // Act
         property.BlackoutDates = [(blocked, blocked)];
@@ -600,8 +688,9 @@ public sealed class PropertyDatePickerViewTest
         using var model = new ReactiveProperty<int?>(15);
         using var property = new PropertyDatePartPickerReactive("day", model);
         using var scene = new Scene(property);
-        scene.Input.Focus();
-        ((DatePartPicker)scene.Picker).Value = 21;
+        scene.Type("21");
+        scene.Open();
+        scene.Press(Key.Escape, PhysicalKey.Escape);
         property.Maximum = 20;
         scene.Flush();
 
@@ -631,7 +720,7 @@ public sealed class PropertyDatePickerViewTest
         using var scene = new Scene(property);
         var publications = 0;
         using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
-        scene.SelectNextDay();
+        scene.Input.Focus();
         scene.Input.SelectAll();
         scene.Press(Key.Back, PhysicalKey.Backspace);
 
@@ -663,7 +752,6 @@ public sealed class PropertyDatePickerViewTest
         using var scene = new Scene(property);
         var publications = 0;
         using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
-        scene.SelectNextDay();
         scene.Type(text);
 
         // Act
@@ -687,7 +775,10 @@ public sealed class PropertyDatePickerViewTest
         using var property = new PropertyDatePartPickerReactive("day", model);
         using var scene = new Scene(property);
         scene.Input.Focus();
-        scene.Click(scene.Button("PART_ClearButton"));
+        scene.Input.SelectAll();
+        scene.Press(Key.Back, PhysicalKey.Backspace);
+        scene.Open();
+        scene.Press(Key.Escape, PhysicalKey.Escape);
 
         // Act
         property.IsClearable = false;
@@ -695,8 +786,34 @@ public sealed class PropertyDatePickerViewTest
 
         // Assert
         Assert.Equal(15, model.Value);
+        Assert.Null(property.Value.Value);
         Assert.True(DataValidationErrors.GetHasErrors(scene.Input));
         Assert.False(property.IsSync);
+    }
+
+    [AvaloniaFact]
+    public void Escape_AfterDeletingText_RestoresValueWithoutHistory()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(15);
+        using var property = new PropertyDatePartPickerReactive("day", model);
+        using var scene = new Scene(property);
+        scene.Input.Focus();
+        var publications = 0;
+        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+
+        // Act
+        scene.Input.SelectAll();
+        scene.Press(Key.Back, PhysicalKey.Backspace);
+        var draft = (model.Value, scene.Pencil.IsVisible);
+        scene.Press(Key.Escape, PhysicalKey.Escape);
+
+        // Assert
+        Assert.Equal((15, true), draft);
+        Assert.Equal(15, model.Value);
+        Assert.Equal("15", scene.Input.Text);
+        Assert.True(property.IsSync);
+        Assert.Equal(0, publications);
     }
 
     private sealed class Scene : UiTestScene
@@ -730,14 +847,6 @@ public sealed class PropertyDatePickerViewTest
             Input.SelectAll();
             Window.KeyTextInput(text);
             Flush();
-        }
-
-        public void SelectNextDay()
-        {
-            Input.Focus();
-            Open();
-            Press(Key.Right, PhysicalKey.ArrowRight);
-            Press(Key.Enter, PhysicalKey.Enter);
         }
 
         public void Open()

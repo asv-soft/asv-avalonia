@@ -1987,7 +1987,7 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
-        ///     Looks up a localized string similar to All three editors show the same values. Click the pencil, press Enter or leave the row to confirm a date. Escape cancels the edit..
+        ///     Looks up a localized string similar to All three editors share the same values. Calendar and grid selections and the Clear button apply immediately. Confirm typed input with the pencil, Enter or by leaving the row. Escape cancels typing..
         /// </summary>
         public static string PropertyEditorPageView_DateHint {
             get {

@@ -296,7 +296,13 @@ field commits text or a calendar selection, it applies queued model updates.
 The edit changes only the editable parts of the latest value. If the resulting
 date is impossible or blocked, the model and undo history stay unchanged.
 
-In the Property Editor, selection, typing and clearing create a draft.
+In the Property Editor, choosing a date or a standalone number applies it
+immediately. Click a cell or press Enter or Space at the final selection
+level. Today and both Clear buttons also apply immediately. Choosing the
+same value as a typed draft confirms it once. Navigation alone never
+applies a change. Only manual input, including deleting text, awaits
+confirmation.
+
 Use `PropertyCalendarPickerReactive<T>` for `DateOnly`, `DateTime` or
 `DateTimeOffset` with a nullable R3 model. Use `PropertyDatePartPickerReactive`
 for a standalone numeric component. The caller owns the model. Pass
@@ -334,8 +340,8 @@ error and keeps the draft for correction without changing the model or history.
 
 The pencil replaces the status indicator without moving the input field.
 Clicking it, pressing Enter in the field or leaving the row confirms a valid
-change. Moving focus into the popup keeps the draft. Enter in the popup
-stages a selection. Escape closes the popup and preserves the previous draft.
+draft. Moving focus into the popup keeps the draft. Escape closes the popup
+and preserves the previous draft.
 Escape in the field restores the current model.
 
 Verify that each distinct confirmed edit creates exactly one undo entry when
@@ -385,10 +391,10 @@ criteria. An open item has no equivalent public contract in the Asv pickers.
 | Edit dates in a non-Gregorian calendar | The [native wheels](https://github.com/AvaloniaUI/Avalonia/blob/12.1.4/src/Avalonia.Controls/DateTimePickers/DatePickerPresenter.cs#L149-L157) and [native grid](https://github.com/AvaloniaUI/Avalonia/blob/12.1.4/src/Avalonia.Controls/Calendar/CalendarItem.cs#L46) use Gregorian arithmetic. Asv uses the field's calendar for navigation and input. | `Navigate_WithPersianCalendar_ShowsNextMonthWithoutSelecting`, `SelectMonth_InHebrewLeapYear_OffersThirteenMonths` and `TryParse_WithExplicitEra_RespectsEnteredEra` |
 | Change only the year of a leap day | The [native year selector](https://github.com/AvaloniaUI/Avalonia/blob/12.1.4/src/Avalonia.Controls/DateTimePickers/DatePickerPresenter.cs#L490-L499) can clamp the day and reset the time. Asv rejects impossible combinations and preserves the timestamp. | `TryResolve_LeapDayInNonLeapYear_RejectsYearChange` and `Enter_WithValueOrDefault_PreservesClockTimeOffsetAndHiddenDate` |
 | `Clear()` and nullable selection | `Clear()` sets the value to null when `IsClearable` permits it. | `Clear_AfterEdit_RetainsTwoWayBinding` and `Enter_WithDeletedText_RespectsIsClearable` |
-| Observe `SelectedDateChanged` | Observe `ValueProperty` or the model. There is no matching CLR event. In a Property Editor row, the draft and the committed model can differ. | `Enter_InsideCalendar_OnlyStagesTheChosenDay` and `Pencil_AfterTyping_CommitsOnceWithoutMovingTheField` |
+| Observe `SelectedDateChanged` | Observe `ValueProperty` or the model. In a Property Editor row, a calendar choice applies immediately while typed input can remain a draft. | `ChooseDay_InsideCalendar_AppliesOnceBeforeLeaving` and `Pencil_AfterTyping_CommitsOnceWithoutMovingTheField` |
 | Set `VerticalContentAlignment` in either picker or `HorizontalContentAlignment` in CalendarDatePicker | Use a template style for the inner text box. The native content alignment properties have no direct field equivalent. | Inspect `PART_TextBox` in the text-only and popup templates after applying the style. |
 | Assign values from styles | `Value` and `DefaultValue` on the timestamp fields and `Culture` are direct properties. Bind or assign them on the control. | Inspect the property registrations and run `BindCulture_WithSameNameAndDifferentCalendar_RefreshesTextWithoutChangingDate`. |
-| Undo and redo in Historical and both Property Editor layouts | Use `HistoricalDatePicker.Property` for immediate confirmation or a reactive property row for drafts. | `Enter_WithSharedDate_CommitsOnceAndRefreshesBothPickersOnUndo`, `Editor_WithAllModelTypes_ResolvesTypedPickers` and `ApplyFromUser_WithRepeatedConfirmation_RecordsOnlyFinalTimestamp` |
+| Undo and redo in Historical and both Property Editor layouts | Both integrations apply calendar choices immediately. Reactive property rows also support text drafts. | `Enter_WithSharedDate_CommitsOnceAndRefreshesBothPickersOnUndo`, `Editor_WithAllModelTypes_ResolvesTypedPickers` and `ApplyFromUser_WithRepeatedConfirmation_RecordsOnlyFinalTimestamp` |
 
 The open items above prevent a claim of complete native compatibility. A single independent
 numeric part uses `DatePartPicker`. A combination such as month and year currently edits

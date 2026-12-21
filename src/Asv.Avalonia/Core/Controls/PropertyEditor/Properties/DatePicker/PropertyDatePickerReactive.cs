@@ -11,7 +11,6 @@ internal interface IDatePickerEditor : IPropertyViewModel, ISupportCancel
     string? EditFormat { get; }
     bool IsClearable { get; }
     bool IsSync { get; }
-    void ApplyFromUser();
 }
 
 /// <summary>

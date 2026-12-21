@@ -1027,7 +1027,7 @@
         <value>Очистить ошибку</value>
     </data>
     <data name="PropertyEditorPageView_DateHint" xml:space="preserve">
-        <value>У трёх редакторов общие значения. Подтвердите дату карандашом, клавишей Enter или переходом в другую строку. Escape отменяет правку.</value>
+        <value>У трёх редакторов общие значения. Выбор в календаре или сетке и очистка кнопкой применяются сразу. Ручной ввод подтвердите карандашом, клавишей Enter или переходом в другую строку. Escape отменяет ввод.</value>
     </data>
     <data name="PropertyEditorPageView_ShowHeaders_Text" xml:space="preserve">
         <value>Показывать заголовки свойств</value>

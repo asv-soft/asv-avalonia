@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
@@ -22,6 +23,17 @@ public abstract class DatePickerBase : TemplatedControl
 
     /// <summary>Notifies a hosting editor when the input differs from the formatted value.</summary>
     internal event Action<bool>? PendingTextChanged;
+
+    internal ICommand? ApplyCommand { get; set; }
+
+    /// <summary>A selection can confirm a typed draft without changing the picker's value.</summary>
+    internal void ApplyValue()
+    {
+        if (ApplyCommand is { } command && command.CanExecute(null))
+        {
+            command.Execute(null);
+        }
+    }
 
     internal bool HasPendingText => _input is not null && _input.Text != _committedText;
 
@@ -106,6 +118,7 @@ public abstract class DatePickerBase : TemplatedControl
         {
             ClearValue();
             RefreshText();
+            ApplyValue();
         }
     }
 
