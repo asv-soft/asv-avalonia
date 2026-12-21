@@ -104,6 +104,9 @@ the typed default. If both are empty, the first selection uses midnight with
 
 ### Restrict day selection
 
+Change picker settings on the UI thread, including settings on a Property Editor
+row. The reactive model can publish value changes from a background thread.
+
 `MinDate` and `MaxDate` include their endpoints. Each pair in `BlackoutDates` excludes both
 endpoints and all days between them. These restrictions apply to typing, grid choices and
 the Today button. Users can still browse excluded periods.

@@ -11,34 +11,7 @@ public sealed class PropertyDatePickerReactiveTest
     private static readonly DateOnly Initial = new(2026, 4, 15);
 
     [AvaloniaFact]
-    public void Cancel_AfterSelectionAndClear_RestoresModelWithoutHistory()
-    {
-        // Arrange
-        using var model = new ReactiveProperty<DateOnly?>(Initial);
-        using var property = new PropertyCalendarPickerReactive<DateOnly>("date", model);
-        var writes = new List<DateOnly?>();
-        using var changes = model.Skip(1).Subscribe(writes.Add);
-        var publications = 0;
-        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
-
-        // Act
-        property.Value.Value = Initial.AddDays(1);
-        var syncAfterSelection = property.IsSync;
-        property.Value.Value = null;
-        var syncAfterClear = property.IsSync;
-        property.Cancel();
-
-        // Assert
-        Assert.False(syncAfterSelection);
-        Assert.False(syncAfterClear);
-        Assert.True(property.IsSync);
-        Assert.Equal(Initial, property.Value.Value);
-        Assert.Empty(writes);
-        Assert.Equal(0, publications);
-    }
-
-    [AvaloniaFact]
-    public async Task ApplyFromUser_WithRepeatedConfirmation_RecordsOnlyFinalTimestamp()
+    public async Task TryApplyFromPicker_WithRepeatedSelection_RecordsOnlyOneOffsetChange()
     {
         // Arrange
         var initial = new DateTimeOffset(2026, 4, 15, 1, 30, 0, TimeSpan.FromHours(3)).AddTicks(1);
@@ -50,18 +23,14 @@ public sealed class PropertyDatePickerReactiveTest
         using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
 
         // Act
-        property.Value.Value = initial.AddDays(1);
-        property.Value.Value = final;
-        var before = model.Value;
-        property.ApplyFromUserCommand.Execute(Unit.Default);
+        property.TryApplyFromPicker(final);
         var applied = model.Value;
-        property.ApplyFromUser();
+        property.TryApplyFromPicker(final);
         await history.UndoAsync(TestContext.Current.CancellationToken);
         var restored = property.Value.Value;
         await history.RedoAsync(TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Equal(initial, before, DatePickerComparers.DateTimeOffset);
         Assert.Equal(final, applied, DatePickerComparers.DateTimeOffset);
         Assert.Equal(initial, restored, DatePickerComparers.DateTimeOffset);
         Assert.Equal(final, property.Value.Value, DatePickerComparers.DateTimeOffset);
@@ -70,7 +39,7 @@ public sealed class PropertyDatePickerReactiveTest
     }
 
     [AvaloniaFact]
-    public void ApplyFromUser_WithQueuedKindChange_DiscardsStaleDraft()
+    public void TryApplyFromPicker_WithQueuedKindChange_DiscardsStaleEdit()
     {
         // Arrange
         var initial = Initial.ToDateTime(new TimeOnly(16, 45), DateTimeKind.Local);
@@ -79,13 +48,12 @@ public sealed class PropertyDatePickerReactiveTest
         using var property = new PropertyCalendarPickerReactive<DateTime>("date", model);
         var publications = 0;
         using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
-        property.Value.Value = initial.AddYears(4);
         var worker = new Thread(() => model.OnNext(latest));
 
         // Act
         worker.Start();
         worker.Join();
-        property.ApplyFromUser();
+        property.TryApplyFromPicker(initial.AddYears(4));
         Dispatcher.UIThread.RunJobs();
 
         // Assert
@@ -96,7 +64,7 @@ public sealed class PropertyDatePickerReactiveTest
     }
 
     [AvaloniaFact]
-    public void Cancel_AfterNestedModelUpdate_RestoresLatestAcceptedYear()
+    public void TryApplyFromPicker_AfterNestedModelUpdate_ReflectsOnlyAcceptedYear()
     {
         // Arrange
         using var model = new ReactiveProperty<int?>(2026);
@@ -105,145 +73,43 @@ public sealed class PropertyDatePickerReactiveTest
         {
             Part = DatePart.Year,
         };
-        property.Value.Value = 2029;
+        var changes = new List<int?>();
+        using var subscription = property.Value.AsObservable().Skip(1).Subscribe(changes.Add);
 
         // Act
-        model.Value = 2031;
-        var displayed = property.Value.Value;
-        property.Value.Value = 2028;
-        property.Cancel();
+        property.TryApplyFromPicker(2031);
 
         // Assert
-        Assert.Equal(2030, displayed);
+        Assert.Equal(2030, Assert.Single(changes));
         Assert.Equal(2030, model.Value);
         Assert.Equal(model.Value, property.Value.Value);
         Assert.True(property.IsSync);
     }
 
     [AvaloniaFact]
-    public void Model_WithRepeatedValue_PreservesPendingClearUntilConfirmation()
+    public void TryApplyFromPicker_AfterDisposal_LeavesModelUnchanged()
     {
         // Arrange
-        using var model = new ReactiveProperty<int?>(2026);
-        using var property = new PropertyDatePartPickerReactive("year", model, enableUndo: false)
-        {
-            Part = DatePart.Year,
-        };
-        var publications = 0;
-        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
-        property.Value.Value = null;
+        using var model = new ReactiveProperty<int?>(15);
+        var property = new PropertyDatePartPickerReactive("day", model);
+        property.Dispose();
 
         // Act
-        model.OnNext(2026);
-        var before = model.Value;
-        var syncAfterRepeat = property.IsSync;
-        property.ApplyFromUser();
+        var accepted = property.TryApplyFromPicker(16);
 
         // Assert
-        Assert.Equal(2026, before);
-        Assert.False(syncAfterRepeat);
-        Assert.Null(model.Value);
-        Assert.True(property.IsSync);
-        Assert.Equal(0, publications);
+        Assert.False(accepted);
+        Assert.Equal(15, model.Value);
     }
 
     [AvaloniaFact]
-    public void Model_WhenUpdateMatchesDraft_MarksItSynchronizedWithoutHistory()
-    {
-        // Arrange
-        using var model = new ReactiveProperty<DateOnly?>();
-        using var property = new PropertyCalendarPickerReactive<DateOnly>("date", model);
-        var publications = 0;
-        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
-        property.Value.Value = Initial;
-
-        // Act
-        model.Value = Initial;
-        var synchronized = property.IsSync;
-        property.ApplyFromUser();
-
-        // Assert
-        Assert.True(synchronized);
-        Assert.Equal(Initial, property.Value.Value);
-        Assert.Equal(0, publications);
-    }
-
-    [AvaloniaFact]
-    public void ApplyFromUser_WithUnparsedText_DoesNotCommitEarlierSelection()
-    {
-        // Arrange
-        using var model = new ReactiveProperty<DateOnly?>(Initial);
-        using var property = new PropertyCalendarPickerReactive<DateOnly>("date", model);
-        property.Value.Value = Initial.AddDays(3);
-        property.HasPendingText = true;
-
-        // Act
-        property.ApplyFromUser();
-        var syncAfterApply = property.IsSync;
-        property.CancelCommand.Execute(Unit.Default);
-
-        // Assert
-        Assert.False(syncAfterApply);
-        Assert.Equal(Initial, model.Value);
-        Assert.Equal(Initial, property.Value.Value);
-        Assert.False(property.HasPendingText);
-        Assert.True(property.IsSync);
-    }
-
-    [AvaloniaFact]
-    public void Model_AfterRecoverableError_ReplacesPendingTextAndClearsError()
-    {
-        // Arrange
-        using var model = new ReactiveProperty<DateOnly?>(Initial);
-        using var property = new PropertyCalendarPickerReactive<DateOnly>("date", model);
-        property.HasPendingText = true;
-
-        // Act
-        model.OnErrorResume(new InvalidOperationException("Unavailable"));
-        var message = property.ErrorMessage;
-        var syncDuringInput = property.IsSync;
-        model.Value = null;
-        property.ApplyFromUser();
-
-        // Assert
-        Assert.Equal("Unavailable", message);
-        Assert.False(syncDuringInput);
-        Assert.Null(property.ErrorMessage);
-        Assert.Null(property.Value.Value);
-        Assert.False(property.HasPendingText);
-        Assert.True(property.IsSync);
-    }
-
-    [AvaloniaFact]
-    public void ApplyFromUser_AfterModelFailure_DoesNotPublishUnacceptedEdit()
-    {
-        // Arrange
-        using var model = new ReactiveProperty<int?>(2026);
-        using var property = new PropertyDatePartPickerReactive("year", model)
-        {
-            Part = DatePart.Year,
-        };
-        var publications = 0;
-        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
-        property.Value.Value = 2030;
-
-        // Act
-        model.OnCompleted(Result.Failure(new InvalidOperationException("Disconnected")));
-        property.ApplyFromUser();
-
-        // Assert
-        Assert.Equal("Disconnected", property.ErrorMessage);
-        Assert.Equal(0, publications);
-    }
-
-    [AvaloniaFact]
-    public void Dispose_WithQueuedUpdate_ReleasesDraftAndLeavesModelUsable()
+    public void Dispose_WithQueuedUpdate_StopsNotificationsAndLeavesModelUsable()
     {
         // Arrange
         using var model = new ReactiveProperty<int?>(2026);
         var property = new PropertyDatePartPickerReactive("year", model) { Part = DatePart.Year };
         var changes = new List<int?>();
-        using var subscription = property.Value.Skip(1).Subscribe(changes.Add);
+        using var subscription = property.Value.AsObservable().Skip(1).Subscribe(changes.Add);
         var worker = new Thread(() => model.Value = 2027);
         worker.Start();
         worker.Join();
@@ -254,7 +120,6 @@ public sealed class PropertyDatePickerReactiveTest
         model.Value = 2028;
 
         // Assert
-        Assert.True(property.Value.IsDisposed);
         Assert.Empty(changes);
         Assert.Equal(2028, model.Value);
     }

@@ -12,9 +12,10 @@ internal static class DatePickerBinding
     internal static IDisposable BindValue<T>(
         this DatePickerBase picker,
         AvaloniaProperty<T?> target,
-        BindableReactiveProperty<T?> value
+        IReadOnlyBindableReactiveProperty<T?> value
     )
-        where T : struct => value.Subscribe(_ => picker.SetValue(target, value.Value));
+        where T : struct =>
+        value.AsObservable().Subscribe(_ => picker.SetValue(target, value.Value));
 
     internal static Observable<T?> ObserveValue<T>(
         this DatePickerBase picker,

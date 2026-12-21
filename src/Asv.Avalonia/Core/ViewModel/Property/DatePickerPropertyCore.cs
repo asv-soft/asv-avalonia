@@ -123,7 +123,7 @@ internal sealed class DatePickerPropertyCore<T> : IDisposable
     public ReactiveProperty<T?> Model { get; }
     public BindableReactiveProperty<T?> Value { get; }
 
-    /// <summary>Compares drafts and history entries with the same precision as the picker.</summary>
+    /// <summary>Compares model values and history entries with the same precision as the picker.</summary>
     public IEqualityComparer<T?> Comparer { get; }
 
     /// <summary>

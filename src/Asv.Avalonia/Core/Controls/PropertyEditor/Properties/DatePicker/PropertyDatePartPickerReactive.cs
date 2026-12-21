@@ -27,12 +27,6 @@ public sealed class PropertyDatePartPickerReactive : PropertyDatePickerReactive<
         : base(id, undo => DatePickerPropertyCore.Create(model, enableUndo ? undo : null, "Value"))
     { }
 
-    private protected override bool IsAllowed(int value) =>
-        DatePickerValidator.IsAllowed(
-            value,
-            DatePickerValidator.GetPartRange(Part, Minimum, Maximum)
-        );
-
     /// <inheritdoc cref="DatePartPicker.Part"/>
     public DatePart Part
     {

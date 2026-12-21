@@ -16,12 +16,7 @@ public partial class PropertyDatePickerView : UserControl
     private IDisposable? _binding;
     private IDisposable? _outsideClick;
 
-    public PropertyDatePickerView()
-    {
-        InitializeComponent();
-        AddHandler(KeyDownEvent, OnInputKey, RoutingStrategies.Tunnel);
-        LostFocus += OnEditorLostFocus;
-    }
+    public PropertyDatePickerView() => InitializeComponent();
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -115,22 +110,28 @@ public partial class PropertyDatePickerView : UserControl
         picker.Culture = property.Culture;
         var binding = Disposable.Combine(
             picker.BindValue(target, property.Value),
-            picker.ObserveValue(target).Subscribe(property.ApplyFromPicker)
+            picker
+                .ObserveValue(target)
+                .Subscribe(value =>
+                {
+                    if (!property.TryApplyFromPicker(value))
+                    {
+                        picker.SetValue(target, property.Value.Value);
+                    }
+                })
         );
-        property.DraftRejected += picker.ShowInputError;
         picker.PendingTextChanged += OnPendingText;
         property.PropertyChanged += OnPropertyChanged;
         PART_Field.Content = picker;
         return Disposable.Create(() =>
         {
             property.PropertyChanged -= OnPropertyChanged;
-            property.DraftRejected -= picker.ShowInputError;
             picker.PendingTextChanged -= OnPendingText;
             binding.Dispose();
-            property.HasPendingText = false;
+            property.IsSync = true;
         });
 
-        void OnPendingText(bool pending) => property.HasPendingText = pending;
+        void OnPendingText(bool pending) => property.IsSync = !pending;
 
         void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
@@ -154,45 +155,11 @@ public partial class PropertyDatePickerView : UserControl
     private void Confirm()
     {
         if (
-            DataContext is IDatePickerEditor { IsSync: false } editor
+            DataContext is IDatePickerEditor { IsSync: false }
             && PART_Field.Content is DatePickerBase picker
         )
         {
             picker.CommitInput();
-            editor.ApplyFromUser();
-        }
-    }
-
-    private void OnInputKey(object? sender, KeyEventArgs e)
-    {
-        if (
-            e.Source is not TextBox
-            || DataContext is not IDatePickerEditor editor
-            || PART_Field.Content is not DatePickerBase picker
-        )
-        {
-            return;
-        }
-
-        if (e.Key == Key.Escape)
-        {
-            picker.ResetEdit();
-            editor.Cancel();
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Enter && !editor.IsSync)
-        {
-            Confirm();
-            e.Handled = true;
-        }
-    }
-
-    /// <summary>The popup is part of the editor even when hosted in another visual tree.</summary>
-    private void OnEditorLostFocus(object? sender, FocusChangedEventArgs e)
-    {
-        if (e.NewFocusedElement is not ILogical next || !this.IsLogicalAncestorOf(next))
-        {
-            Confirm();
         }
     }
 

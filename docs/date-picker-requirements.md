@@ -325,18 +325,22 @@ editor.ItemsSource.Add(new PropertyDatePartPickerReactive("year", year)
 });
 ```
 
-`Value` holds the last parsed or selected value. A draft assigned directly
-to the property still waits for confirmation.
-`IsSync` is false while the draft differs from the model or the field has
-unparsed text. Confirmation never commits an earlier selection while the
-field still has unparsed text. `Cancel()` restores the current model.
-A repeated model notification preserves the draft. A distinct value,
+The row's read-only `Value` reflects the latest model value delivered to the
+UI thread. To change it from code, update the model passed to the constructor.
+Only the text field holds a draft. `IsSync` is false while the text differs
+from the formatted value. `Cancel()` discards the text and restores the display.
+A repeated model notification preserves the text. A distinct value,
 including a change of kind or offset, replaces it even if the notification
 is still queued when the user confirms.
 
-Confirmation checks the current date limits, exclusions and clearing policy
-again. If a draft became invalid during editing, the field shows a validation
-error and keeps the draft for correction without changing the model or history.
+Change picker and Property Editor row settings on the UI thread. This includes
+defaults, limits, excluded dates and the clearing policy. The reactive model
+can still publish value changes from a background thread.
+
+The picker checks the current limits, exclusions and clearing policy when
+parsing text. Invalid input stays editable after Enter, a pencil click or
+focus loss without changing the model or history. If the model rejects an
+edit, the field returns to the last accepted value.
 
 The pencil replaces the status indicator without moving the input field.
 Clicking it, pressing Enter in the field or leaving the row confirms valid
@@ -395,7 +399,7 @@ criteria. An open item has no equivalent public contract in the Asv pickers.
 | Observe `SelectedDateChanged` | Observe `ValueProperty` or the model. In a Property Editor row, a calendar choice applies immediately while typed input can remain a draft. | `ChooseDay_InsideCalendar_AppliesOnceBeforeLeaving` and `Pencil_AfterTyping_CommitsOnceWithoutMovingTheField` |
 | Set `VerticalContentAlignment` in either picker or `HorizontalContentAlignment` in CalendarDatePicker | Use a template style for the inner text box. The native content alignment properties have no direct field equivalent. | Inspect `PART_TextBox` in the text-only and popup templates after applying the style. |
 | Assign values from styles | `Value` and `DefaultValue` on the timestamp fields and `Culture` are direct properties. Bind or assign them on the control. | Inspect the property registrations and run `BindCulture_WithSameNameAndDifferentCalendar_RefreshesTextWithoutChangingDate`. |
-| Undo and redo in Historical and both Property Editor layouts | Both integrations apply calendar choices immediately. Reactive property rows also support text drafts. | `Enter_WithSharedDate_CommitsOnceAndRefreshesBothPickersOnUndo`, `Editor_WithAllModelTypes_ResolvesTypedPickers` and `ApplyFromUser_WithRepeatedConfirmation_RecordsOnlyFinalTimestamp` |
+| Undo and redo in Historical and both Property Editor layouts | Both integrations apply calendar choices immediately. Reactive property rows also support text drafts. | `Enter_WithSharedDate_CommitsOnceAndRefreshesBothPickersOnUndo`, `Editor_WithAllModelTypes_ResolvesTypedPickers` and `Undo_AfterOpeningAndChoosingAnotherDay_RestoresTypedTimestampThenOriginal` |
 
 The open items above prevent a claim of complete native compatibility. A single independent
 numeric part uses `DatePartPicker`. A combination such as month and year currently edits

@@ -50,21 +50,6 @@ public class PropertyCalendarPickerReactive<T>
         return (DatePickerPropertyCore<T>)core;
     }
 
-    private protected override bool IsAllowed(T value)
-    {
-        var day = value switch
-        {
-            DateOnly date => date,
-            DateTime time => DateOnly.FromDateTime(time),
-            DateTimeOffset offset => DateOnly.FromDateTime(offset.DateTime),
-            _ => throw new NotSupportedException($"Unsupported calendar value type {typeof(T)}."),
-        };
-        return DatePickerValidator.IsSupported(
-                day,
-                (Culture ?? CultureInfo.CurrentCulture).DateTimeFormat.Calendar
-            ) && DatePickerValidator.IsAllowed(day, MinDate, MaxDate, BlackoutDates);
-    }
-
     /// <summary>Provides hidden components for the first edit of an empty field.</summary>
     public T? DefaultValue
     {
