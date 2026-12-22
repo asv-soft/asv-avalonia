@@ -81,6 +81,7 @@
             <Setter Property="Icon" Value="{Binding Icon}" />
             <Setter Property="IconColor" Value="{Binding IconColor}" />
             <Setter Property="IconAnimation" Value="{Binding IconAnimation}" />
+            <Setter Property="IconSizeKind" Value="{Binding IconSizeKind}" />
             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
             <Setter Property="IsVisible" Value="{Binding IsVisible}" />
             <Setter Property="CanExpand" Value="{Binding CanExpand}" />
@@ -221,6 +222,7 @@
                                     Kind="{TemplateBinding Icon}"
                                     avalonia:AsvPalette.Color="{TemplateBinding IconColor}"
                                     avalonia:AsvPalette.Animation="{TemplateBinding IconAnimation}"
+                                    avalonia:AsvPalette.Size="{TemplateBinding IconSizeKind}"
                                     Width="16"
                                     Height="16"
                                     Margin="0,0,4,0"
@@ -249,6 +251,7 @@
                                         Kind="{TemplateBinding Icon}"
                                         avalonia:AsvPalette.Color="{TemplateBinding IconColor}"
                                         avalonia:AsvPalette.Animation="{TemplateBinding IconAnimation}"
+                                        avalonia:AsvPalette.Size="{TemplateBinding IconSizeKind}"
                                         Width="16"
                                         Height="16"
                                         Margin="0,0,4,0"

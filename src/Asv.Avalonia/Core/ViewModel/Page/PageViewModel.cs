@@ -88,6 +88,12 @@ public abstract class PageViewModel<TContext> : ViewModel<TContext>, IPage
         set => SetField(ref field, value);
     }
 
+    public AsvSizeKind IconSizeKind
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public MaterialIconKind? Status
     {
         get;

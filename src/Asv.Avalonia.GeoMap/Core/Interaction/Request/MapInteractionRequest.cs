@@ -14,6 +14,7 @@ public sealed record MapInteractionRequest
     /// Gets or sets the accent color shown while the interaction is active.
     /// </summary>
     public AsvColorKind? Accent { get; init; }
+    public AsvAnimationKind AccentAnimation { get; init; }
 
     /// <summary>
     /// Gets or sets the lifecycle policy for the interaction session.

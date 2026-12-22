@@ -80,10 +80,10 @@
                             <avalonia:MaterialIcon
                                 Margin="0,0,4,0"
                                 DockPanel.Dock="Left"
-                                Classes="medium"
                                 VerticalAlignment="Center"
                                 controls:AsvPalette.Color="{TemplateBinding IconColor}"
                                 controls:AsvPalette.Animation="{TemplateBinding IconAnimation}"
+                                controls:AsvPalette.Size="{TemplateBinding IconSizeKind, Converter={x:Static controls:AsvPalette.SizeOrDefault}, ConverterParameter={x:Static controls:AsvSizeKind.Medium}}"
                                 Kind="{TemplateBinding Icon}"
                             />
                             <avalonia:MaterialIcon
@@ -92,6 +92,7 @@
                                 HorizontalAlignment="Right"
                                 controls:AsvPalette.Color="{TemplateBinding StatusIconColor}"
                                 controls:AsvPalette.Animation="{TemplateBinding StatusIconAnimation}"
+                                controls:AsvPalette.Size="{TemplateBinding StatusIconSize}"
                                 Kind="{TemplateBinding StatusIcon}"
                             />
                             <TextBlock
@@ -209,6 +210,7 @@
                             VerticalAlignment="Center"
                             controls:AsvPalette.Color="{TemplateBinding IconColor}"
                             controls:AsvPalette.Animation="{TemplateBinding IconAnimation}"
+                            controls:AsvPalette.Size="{TemplateBinding IconSizeKind}"
                             Kind="{TemplateBinding Icon}"
                         />
                         <TextBlock
@@ -237,6 +239,7 @@
                             HorizontalAlignment="Right"
                             controls:AsvPalette.Color="{TemplateBinding StatusIconColor}"
                             controls:AsvPalette.Animation="{TemplateBinding StatusIconAnimation}"
+                            controls:AsvPalette.Size="{TemplateBinding StatusIconSize}"
                             Kind="{TemplateBinding StatusIcon}"
                         />
                     </Grid>

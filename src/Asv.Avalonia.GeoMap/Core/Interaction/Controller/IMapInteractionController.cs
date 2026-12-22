@@ -23,6 +23,7 @@ public interface IMapInteractionController
     /// Gets the current interaction accent color.
     /// </summary>
     IReadOnlyBindableReactiveProperty<AsvColorKind?> Accent { get; }
+    IReadOnlyBindableReactiveProperty<AsvAnimationKind> AccentAnimation { get; }
 
     /// <summary>
     /// Starts a new interaction session if the controller is available.

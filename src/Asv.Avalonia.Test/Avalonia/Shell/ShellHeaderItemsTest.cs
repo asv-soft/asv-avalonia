@@ -2,6 +2,10 @@ using System.Globalization;
 using Asv.Avalonia.Example;
 using Asv.Modeling;
 using Avalonia;
+using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
+using Material.Icons;
+using Material.Icons.Avalonia;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using R3;
@@ -101,6 +105,32 @@ public class ShellHeaderItemsTest
         Assert.Equal(2, requests);
         Assert.Same(page, fixture.Shell.SelectedPage.Value);
         Assert.Single(fixture.Shell.GetChildren().OfType<IPage>());
+    }
+
+    [AvaloniaTheory]
+    [InlineData(AsvSizeKind.None, 12)]
+    [InlineData(AsvSizeKind.Smallest, 16)]
+    [InlineData(AsvSizeKind.Small, 18)]
+    [InlineData(AsvSizeKind.Medium, 20)]
+    [InlineData(AsvSizeKind.Big, 30)]
+    public async Task NavigationStatus_PageIcon_UsesPageSize(AsvSizeKind size, double expected)
+    {
+        using var fixture = new Fixture();
+        var page = (IPage)await fixture.Shell.Navigate(new NavId("focus-test"));
+        page.Icon = MaterialIconKind.Heart;
+        page.IconSizeKind = size;
+        using var host = new ShellHost();
+        host.Init(fixture.Shell);
+        using var status = new NavigationStatusItemViewModel(host);
+        var view = new NavigationStatusItemView { DataContext = status };
+        using var scene = new UiTestScene(content: view, themes: [UiTestScene.AvaloniaTheme]);
+
+        var icon = Assert.Single(
+            view.GetVisualDescendants().OfType<MaterialIcon>(),
+            x => x.Kind == page.Icon
+        );
+        Assert.Equal(expected, icon.Width);
+        Assert.Equal(expected, icon.Height);
     }
 
     private sealed class FocusTestPage(IPageContext context)

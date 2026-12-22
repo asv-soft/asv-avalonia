@@ -88,6 +88,7 @@
                 Kind="{Binding Icon}"
                 avalonia:AsvPalette.Color="{Binding IconColor}"
                 avalonia:AsvPalette.Animation="{Binding IconAnimation}"
+                avalonia:AsvPalette.Size="{Binding IconSizeKind}"
             >
                 <avalonia1:MaterialIcon.IsVisible>
                     <MultiBinding Converter="{x:Static BoolConverters.And}">

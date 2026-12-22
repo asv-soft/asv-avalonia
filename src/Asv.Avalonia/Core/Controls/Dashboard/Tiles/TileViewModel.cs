@@ -68,6 +68,12 @@ public class TileViewModel : HeadlinedViewModel, ITileViewModel
         set => SetField(ref field, value);
     }
 
+    public AsvSizeKind StatusIconSize
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public void MarkUpdated()
     {
         StatusIconAnimation = AsvAnimationKind.None;

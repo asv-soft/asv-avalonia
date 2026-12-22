@@ -198,6 +198,7 @@
                                 <avalonia1:MaterialIcon
                                     avalonia:AsvPalette.Color="{Binding Base.IconColor}"
                                     avalonia:AsvPalette.Animation="{Binding Base.IconAnimation}"
+                                    avalonia:AsvPalette.Size="{Binding Base.IconSizeKind}"
                                     Kind="{Binding Base.Icon}"
                                     IsVisible="{Binding Base.Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
                                     VerticalAlignment="Center"

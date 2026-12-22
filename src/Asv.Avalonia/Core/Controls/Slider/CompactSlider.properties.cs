@@ -92,6 +92,15 @@ public partial class CompactSlider
         set => SetValue(SliderColorProperty, value);
     }
 
+    public static readonly StyledProperty<AsvAnimationKind> SliderAnimationProperty =
+        AvaloniaProperty.Register<CompactSlider, AsvAnimationKind>(nameof(SliderAnimation));
+
+    public AsvAnimationKind SliderAnimation
+    {
+        get => GetValue(SliderAnimationProperty);
+        set => SetValue(SliderAnimationProperty, value);
+    }
+
     public static readonly StyledProperty<string?> ValueTextProperty = AvaloniaProperty.Register<
         CompactSlider,
         string?

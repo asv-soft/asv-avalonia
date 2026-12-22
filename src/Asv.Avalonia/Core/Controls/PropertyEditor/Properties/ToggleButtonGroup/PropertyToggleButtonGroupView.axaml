@@ -132,6 +132,7 @@
                 Kind="{Binding Icon}"
                 avalonia:AsvPalette.Color="{Binding IconColor}"
                 avalonia:AsvPalette.Animation="{Binding IconAnimation}"
+                avalonia:AsvPalette.Size="{Binding IconSizeKind}"
             >
                 <avalonia1:MaterialIcon.IsVisible>
                     <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -200,6 +201,7 @@
                                     Kind="{Binding Item.Icon}"
                                     avalonia:AsvPalette.Color="{Binding Item.IconColor}"
                                     avalonia:AsvPalette.Animation="{Binding Item.IconAnimation}"
+                                    avalonia:AsvPalette.Size="{Binding Item.IconSizeKind}"
                                 />
                                 <TextBlock
                                     Grid.Column="1"

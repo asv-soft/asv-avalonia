@@ -85,6 +85,30 @@ public partial class ContentDialog
         set => SetValue(IconColorProperty, value);
     }
 
+    public static readonly StyledProperty<AsvAnimationKind> IconAnimationProperty =
+        AvaloniaProperty.Register<ContentDialog, AsvAnimationKind>(
+            nameof(IconAnimation),
+            AsvAnimationKind.None
+        );
+
+    public AsvAnimationKind IconAnimation
+    {
+        get => GetValue(IconAnimationProperty);
+        set => SetValue(IconAnimationProperty, value);
+    }
+
+    public static readonly StyledProperty<AsvSizeKind> IconSizeKindProperty =
+        AvaloniaProperty.Register<ContentDialog, AsvSizeKind>(
+            nameof(IconSizeKind),
+            AsvSizeKind.None
+        );
+
+    public AsvSizeKind IconSizeKind
+    {
+        get => GetValue(IconSizeKindProperty);
+        set => SetValue(IconSizeKindProperty, value);
+    }
+
     /// <summary>
     /// Defines the <see cref="Status"/> property.
     /// </summary>
