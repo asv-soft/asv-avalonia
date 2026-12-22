@@ -63,6 +63,12 @@ public class MapAnchor : ViewModel, IMapAnchor
         set => SetField(ref _core.IconAnimation, value);
     }
 
+    public AsvSizeKind IconSizeKind
+    {
+        get => _core.IconSizeKind;
+        set => SetField(ref _core.IconSizeKind, value);
+    }
+
     public HorizontalOffset CenterX
     {
         get => _core.CenterX;
@@ -209,6 +215,12 @@ public class MapAnchor<TContext> : ViewModel<TContext>, IMapAnchor
         set => SetField(ref _core.IconAnimation, value);
     }
 
+    public AsvSizeKind IconSizeKind
+    {
+        get => _core.IconSizeKind;
+        set => SetField(ref _core.IconSizeKind, value);
+    }
+
     public HorizontalOffset CenterX
     {
         get => _core.CenterX;
@@ -309,6 +321,7 @@ internal sealed class MapAnchorCore : ISupportChildren<IViewModel>
     private MaterialIconKind? _icon = MaterialIconKind.MapMarkerOutline;
     private AsvColorKind _iconColor;
     private AsvAnimationKind _iconAnimation;
+    private AsvSizeKind _iconSizeKind;
     private HorizontalOffset _centerX;
     private VerticalOffset _centerY;
     private bool _isReadOnly;
@@ -350,6 +363,7 @@ internal sealed class MapAnchorCore : ISupportChildren<IViewModel>
     public ref MaterialIconKind? Icon => ref _icon;
     public ref AsvColorKind IconColor => ref _iconColor;
     public ref AsvAnimationKind IconAnimation => ref _iconAnimation;
+    public ref AsvSizeKind IconSizeKind => ref _iconSizeKind;
     public ref HorizontalOffset CenterX => ref _centerX;
     public ref VerticalOffset CenterY => ref _centerY;
     public ref bool IsReadOnly => ref _isReadOnly;

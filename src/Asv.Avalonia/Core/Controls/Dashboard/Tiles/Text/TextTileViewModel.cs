@@ -39,7 +39,31 @@ public class TextTileViewModel : TileViewModel
         set => SetField(ref field, value);
     }
 
+    public AsvAnimationKind StatusTextAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    public AsvSizeKind StatusTextSize
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public AsvColorKind TextColor
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    public AsvAnimationKind TextAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    public AsvSizeKind TextSize
     {
         get;
         set => SetField(ref field, value);
@@ -57,6 +81,18 @@ public class TextTileViewModel : TileViewModel
         set => SetField(ref field, value);
     }
 
+    public AsvAnimationKind SuperScriptTextAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    public AsvSizeKind SuperScriptTextSize
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public string? SubScriptText
     {
         get;
@@ -64,6 +100,18 @@ public class TextTileViewModel : TileViewModel
     }
 
     public AsvColorKind SubScriptTextColor
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    public AsvAnimationKind SubScriptTextAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    public AsvSizeKind SubScriptTextSize
     {
         get;
         set => SetField(ref field, value);
@@ -82,6 +130,18 @@ public class TextTileViewModel : TileViewModel
     } = double.NaN;
 
     public AsvColorKind ProgressColor
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    public AsvAnimationKind ProgressAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    public AsvSizeKind ProgressSize
     {
         get;
         set => SetField(ref field, value);

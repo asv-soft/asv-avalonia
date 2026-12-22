@@ -11,6 +11,8 @@ public sealed class MapPreloadDialogPayload
     public GeoPoint InitialCenter { get; init; }
     public MaterialIconKind? Icon { get; init; } = MaterialIconKind.MapMarkerRadius;
     public AsvColorKind IconColor { get; init; } = AsvColorKind.None;
+    public AsvAnimationKind IconAnimation { get; init; } = AsvAnimationKind.None;
+    public AsvSizeKind IconSizeKind { get; init; } = AsvSizeKind.None;
     public DialogSizeMode SizeMode { get; init; } = DialogSizeMode.Expanded;
     public ShellErrorState Status { get; init; } = ShellErrorState.Normal;
 }
@@ -49,6 +51,8 @@ public sealed class MapPreloadDialogPrefab(
             Title = MapPreloadStrings.Title,
             Icon = dialogPayload.Icon,
             IconColor = dialogPayload.IconColor,
+            IconAnimation = dialogPayload.IconAnimation,
+            IconSizeKind = dialogPayload.IconSizeKind,
             SizeMode = dialogPayload.SizeMode,
             Status = dialogPayload.Status,
             CloseButtonText = Avalonia.RS.ShellView_WindowControlButton_Close,

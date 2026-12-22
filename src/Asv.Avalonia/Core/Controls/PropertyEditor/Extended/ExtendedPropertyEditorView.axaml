@@ -58,6 +58,7 @@
                                     Kind="{Binding Icon}"
                                     avalonia:AsvPalette.Color="{Binding IconColor}"
                                     avalonia:AsvPalette.Animation="{Binding IconAnimation}"
+                                    avalonia:AsvPalette.Size="{Binding IconSizeKind}"
                                 />
                                 <TextBlock
                                     Grid.Row="0"

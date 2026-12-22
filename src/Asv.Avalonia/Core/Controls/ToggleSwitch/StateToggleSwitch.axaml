@@ -37,6 +37,8 @@
                 <Border
                     Classes="state-toggle-track"
                     controls:AsvPalette.Color="{TemplateBinding StateStatus}"
+                    controls:AsvPalette.Animation="{TemplateBinding StateAnimation}"
+                    controls:AsvPalette.Size="{TemplateBinding StateSize}"
                     Width="{TemplateBinding Width}"
                     Height="{TemplateBinding Height}"
                     Background="{DynamicResource AsvForegroundUnknownBrush}"

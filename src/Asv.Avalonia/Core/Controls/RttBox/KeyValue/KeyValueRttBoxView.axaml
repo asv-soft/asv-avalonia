@@ -22,6 +22,8 @@
         Description="{Binding Description}"
         IsNetworkError="{Binding IsNetworkError}"
         avalonia:AsvPalette.Color="{Binding Status}"
+        avalonia:AsvPalette.Animation="{Binding StatusAnimation}"
+        avalonia:AsvPalette.Size="{Binding StatusSize}"
     >
         <avalonia:RttBox.SmallContent>
             <TextBlock VerticalAlignment="Center" Margin="0,0,4,0">

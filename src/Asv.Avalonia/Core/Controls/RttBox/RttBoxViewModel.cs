@@ -71,6 +71,18 @@ public class RttBoxViewModel : HeadlinedViewModel, IRttBoxViewModel
         set => SetField(ref field, value);
     }
 
+    public AsvAnimationKind StatusAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    public AsvSizeKind StatusSize
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public double Progress
     {
         get;
@@ -78,6 +90,18 @@ public class RttBoxViewModel : HeadlinedViewModel, IRttBoxViewModel
     }
 
     public AsvColorKind? ProgressStatus
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    public AsvAnimationKind ProgressAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    public AsvSizeKind ProgressSize
     {
         get;
         set => SetField(ref field, value);

@@ -59,11 +59,35 @@ public abstract class PropertyToggleSwitchViewModel : PropertyViewModel
         set => SetField(ref field, value);
     } = AsvColorKind.Success;
 
+    public AsvAnimationKind CheckedAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    public AsvSizeKind CheckedSize
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public AsvColorKind UncheckedStatus
     {
         get;
         set => SetField(ref field, value);
     } = AsvColorKind.Error;
+
+    public AsvAnimationKind UncheckedAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    public AsvSizeKind UncheckedSize
+    {
+        get;
+        set => SetField(ref field, value);
+    }
 
     public ValueTask SetValueFromUser(bool value, CancellationToken cancel = default)
     {

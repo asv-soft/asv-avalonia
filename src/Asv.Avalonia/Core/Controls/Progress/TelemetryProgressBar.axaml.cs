@@ -21,6 +21,14 @@ public class TelemetryProgressBar : ProgressBar
 
     static TelemetryProgressBar()
     {
+        StatusAnimationProperty.Changed.AddClassHandler<TelemetryProgressBar, AsvAnimationKind>(
+            static (bar, args) =>
+                bar.SetCurrentValue(AsvPalette.AnimationProperty, args.NewValue.GetValueOrDefault())
+        );
+        StatusSizeProperty.Changed.AddClassHandler<TelemetryProgressBar, AsvSizeKind>(
+            static (bar, args) =>
+                bar.SetCurrentValue(AsvPalette.SizeProperty, args.NewValue.GetValueOrDefault())
+        );
         StatusProperty.Changed.AddClassHandler<TelemetryProgressBar, AsvColorKind?>(
             static (bar, args) =>
             {
@@ -40,5 +48,23 @@ public class TelemetryProgressBar : ProgressBar
     {
         get => GetValue(StatusProperty);
         set => SetValue(StatusProperty, value);
+    }
+
+    public static readonly StyledProperty<AsvAnimationKind> StatusAnimationProperty =
+        AvaloniaProperty.Register<TelemetryProgressBar, AsvAnimationKind>(nameof(StatusAnimation));
+
+    public AsvAnimationKind StatusAnimation
+    {
+        get => GetValue(StatusAnimationProperty);
+        set => SetValue(StatusAnimationProperty, value);
+    }
+
+    public static readonly StyledProperty<AsvSizeKind> StatusSizeProperty =
+        AvaloniaProperty.Register<TelemetryProgressBar, AsvSizeKind>(nameof(StatusSize));
+
+    public AsvSizeKind StatusSize
+    {
+        get => GetValue(StatusSizeProperty);
+        set => SetValue(StatusSizeProperty, value);
     }
 }

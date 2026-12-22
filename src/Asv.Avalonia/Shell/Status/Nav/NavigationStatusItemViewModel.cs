@@ -64,7 +64,10 @@ public class NavigationStatusItemViewModel : StatusItem
         var iconColor = hasIcon?.IconColor ?? AsvColorKind.None;
         var iconAnimation = hasIcon?.IconAnimation ?? AsvAnimationKind.None;
 
-        return new NavigationStatusBreadcrumbItem(title, icon, iconColor, iconAnimation);
+        return new NavigationStatusBreadcrumbItem(title, icon, iconColor, iconAnimation)
+        {
+            IconSizeKind = hasIcon?.IconSizeKind ?? AsvSizeKind.None,
+        };
     }
 
     public string? CommandHotKey
@@ -94,5 +97,6 @@ public sealed class NavigationStatusBreadcrumbItem(
     public MaterialIconKind? Icon { get; } = icon;
     public AsvColorKind IconColor { get; } = iconColor;
     public AsvAnimationKind IconAnimation { get; } = iconAnimation;
+    public AsvSizeKind IconSizeKind { get; init; }
     public bool HasIcon => Icon.HasValue;
 }

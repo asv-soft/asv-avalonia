@@ -105,6 +105,8 @@
                                                 Kind="{TemplateBinding Icon}"
                                                 IsVisible="{TemplateBinding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
                                                 ui:AsvPalette.Color="{TemplateBinding IconColor}"
+                                                ui:AsvPalette.Animation="{TemplateBinding IconAnimation}"
+                                                ui:AsvPalette.Size="{TemplateBinding IconSizeKind}"
                                             />
                                             <ContentControl
                                                 Name="Title"

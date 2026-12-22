@@ -11,6 +11,8 @@ public sealed class PacketDevicePresentation(
     public string Name { get; } = name;
     public MaterialIconKind? Icon { get; } = icon;
     public AsvColorKind Color { get; } = color;
+    public AsvAnimationKind Animation { get; init; }
+    public AsvSizeKind Size { get; init; }
 }
 
 public sealed class PacketJournalRow(

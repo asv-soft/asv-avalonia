@@ -56,6 +56,12 @@ public class DashboardWidget : DashboardViewModel, IWorkspaceWidget
         set => SetField(ref field, value);
     }
 
+    public AsvSizeKind IconSizeKind
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public string? Header
     {
         get;
@@ -102,6 +108,7 @@ public class DashboardWidget : DashboardViewModel, IWorkspaceWidget
             Icon = tile.Icon,
             IconColor = tile.IconColor,
             IconAnimation = tile.IconAnimation,
+            IconSizeKind = tile.IconSizeKind,
             Order = tile.Order,
         };
         var state = new TileMenuState(tileMenu);
@@ -192,12 +199,14 @@ public class DashboardWidget : DashboardViewModel, IWorkspaceWidget
             || propertyName == nameof(ITileViewModel.Icon)
             || propertyName == nameof(ITileViewModel.IconColor)
             || propertyName == nameof(ITileViewModel.IconAnimation)
+            || propertyName == nameof(ITileViewModel.IconSizeKind)
         )
         {
             state.TileItem.Header = GetTileHeader(tile);
             state.TileItem.Icon = tile.Icon;
             state.TileItem.IconColor = tile.IconColor;
             state.TileItem.IconAnimation = tile.IconAnimation;
+            state.TileItem.IconSizeKind = tile.IconSizeKind;
         }
 
         if (propertyName is null || propertyName == nameof(ITileViewModel.Density))

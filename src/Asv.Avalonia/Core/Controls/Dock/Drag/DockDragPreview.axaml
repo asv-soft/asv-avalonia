@@ -36,6 +36,7 @@
                     Kind="{Binding Icon}"
                     local:AsvPalette.Color="{Binding IconColor}"
                     local:AsvPalette.Animation="{Binding IconAnimation}"
+                    local:AsvPalette.Size="{Binding IconSizeKind}"
                     Width="18"
                     Height="18"
                 />

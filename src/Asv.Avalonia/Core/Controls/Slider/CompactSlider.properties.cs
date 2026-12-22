@@ -92,6 +92,24 @@ public partial class CompactSlider
         set => SetValue(SliderColorProperty, value);
     }
 
+    public static readonly StyledProperty<AsvAnimationKind> SliderAnimationProperty =
+        AvaloniaProperty.Register<CompactSlider, AsvAnimationKind>(nameof(SliderAnimation));
+
+    public AsvAnimationKind SliderAnimation
+    {
+        get => GetValue(SliderAnimationProperty);
+        set => SetValue(SliderAnimationProperty, value);
+    }
+
+    public static readonly StyledProperty<AsvSizeKind> SliderSizeProperty =
+        AvaloniaProperty.Register<CompactSlider, AsvSizeKind>(nameof(SliderSize));
+
+    public AsvSizeKind SliderSize
+    {
+        get => GetValue(SliderSizeProperty);
+        set => SetValue(SliderSizeProperty, value);
+    }
+
     public static readonly StyledProperty<string?> ValueTextProperty = AvaloniaProperty.Register<
         CompactSlider,
         string?

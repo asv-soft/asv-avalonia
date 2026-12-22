@@ -21,6 +21,8 @@
         IsNetworkError="{Binding IsNetworkError}"
         SmallHeader="{Binding ShortHeader}"
         avalonia:AsvPalette.Color="{Binding Status}"
+        avalonia:AsvPalette.Animation="{Binding StatusAnimation}"
+        avalonia:AsvPalette.Size="{Binding StatusSize}"
     >
         <avalonia:RttBox.SmallContent>
             <TextBlock VerticalAlignment="Center" Margin="0,0,4,0">
@@ -51,6 +53,8 @@
                 Value="{Binding Progress}"
                 IsIndeterminate="{Binding Progress, Converter={x:Static avalonia:DoubleTrueIfNanConverter.Instance}}"
                 avalonia:AsvPalette.Color="{Binding ProgressStatus}"
+                avalonia:AsvPalette.Animation="{Binding ProgressAnimation}"
+                avalonia:AsvPalette.Size="{Binding ProgressSize}"
             />
             <TextBlock
                 Margin="0,4,0,0"

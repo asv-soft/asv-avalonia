@@ -21,6 +21,7 @@
                 Kind="{Binding Icon}"
                 control:AsvPalette.Color="{Binding IconColor}"
                 control:AsvPalette.Animation="{Binding IconAnimation}"
+                control:AsvPalette.Size="{Binding IconSizeKind}"
             />
             <TextBlock FontSize="14" VerticalAlignment="Center" Text="{Binding Header}" />
             <avalonia:MaterialIcon
@@ -30,6 +31,7 @@
                 Kind="{Binding Status}"
                 control:AsvPalette.Color="{Binding StatusColor}"
                 control:AsvPalette.Animation="{Binding StatusAnimation}"
+                control:AsvPalette.Size="{Binding StatusSize}"
             />
             <Button
                 CornerRadius="10"

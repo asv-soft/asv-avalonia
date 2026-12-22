@@ -30,6 +30,10 @@ public partial class StateToggleSwitch : ToggleButton
             || change.Property == UncheckedIconProperty
             || change.Property == CheckedStatusProperty
             || change.Property == UncheckedStatusProperty
+            || change.Property == CheckedAnimationProperty
+            || change.Property == UncheckedAnimationProperty
+            || change.Property == CheckedSizeProperty
+            || change.Property == UncheckedSizeProperty
         )
         {
             UpdateState();
@@ -42,6 +46,8 @@ public partial class StateToggleSwitch : ToggleButton
         StateText = isChecked ? CheckedText : UncheckedText;
         StateIcon = isChecked ? CheckedIcon : UncheckedIcon;
         StateStatus = isChecked ? CheckedStatus : UncheckedStatus;
+        StateAnimation = isChecked ? CheckedAnimation : UncheckedAnimation;
+        StateSize = isChecked ? CheckedSize : UncheckedSize;
         ContentColumn = isChecked ? 0 : 1;
         ThumbColumn = isChecked ? 1 : 0;
     }

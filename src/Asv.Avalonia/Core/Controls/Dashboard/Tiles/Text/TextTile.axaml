@@ -84,6 +84,7 @@
                                 VerticalAlignment="Center"
                                 controls:AsvPalette.Color="{TemplateBinding IconColor}"
                                 controls:AsvPalette.Animation="{TemplateBinding IconAnimation}"
+                                controls:AsvPalette.Size="{TemplateBinding IconSizeKind}"
                                 Kind="{TemplateBinding Icon}"
                             />
                             <avalonia:MaterialIcon
@@ -92,6 +93,7 @@
                                 HorizontalAlignment="Right"
                                 controls:AsvPalette.Color="{TemplateBinding StatusIconColor}"
                                 controls:AsvPalette.Animation="{TemplateBinding StatusIconAnimation}"
+                                controls:AsvPalette.Size="{TemplateBinding StatusIconSize}"
                                 Kind="{TemplateBinding StatusIcon}"
                             />
                             <TextBlock
@@ -106,6 +108,8 @@
                             IsIndeterminate="{TemplateBinding Progress, Converter={x:Static controls:TelemetryProgressBarConverter.Instance}, ConverterParameter=IsIndeterminate}"
                             Value="{TemplateBinding Progress, Converter={x:Static controls:TelemetryProgressBarConverter.Instance}, ConverterParameter=Value}"
                             Status="{TemplateBinding ProgressColor}"
+                            StatusAnimation="{TemplateBinding ProgressAnimation}"
+                            StatusSize="{TemplateBinding ProgressSize}"
                             Margin="8,2"
                             DockPanel.Dock="Bottom"
                         />
@@ -115,6 +119,8 @@
                             DockPanel.Dock="Bottom"
                             Text="{TemplateBinding StatusText}"
                             controls:AsvPalette.Color="{TemplateBinding StatusTextColor}"
+                            controls:AsvPalette.Animation="{TemplateBinding StatusTextAnimation}"
+                            controls:AsvPalette.Size="{TemplateBinding StatusTextSize}"
                             HorizontalAlignment="Center"
                         />
                         <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
@@ -130,6 +136,8 @@
                             <TextBlock
                                 Grid.RowSpan="2"
                                 controls:AsvPalette.Color="{TemplateBinding TextColor}"
+                                controls:AsvPalette.Animation="{TemplateBinding TextAnimation}"
+                                controls:AsvPalette.Size="{TemplateBinding TextSize}"
                                 VerticalAlignment="Center"
                                 FontWeight="Bold"
                                 Text="{TemplateBinding Text}"
@@ -143,6 +151,8 @@
                                 VerticalAlignment="Center"
                                 Text="{TemplateBinding SuperScriptText}"
                                 controls:AsvPalette.Color="{TemplateBinding SuperScriptTextColor}"
+                                controls:AsvPalette.Animation="{TemplateBinding SuperScriptTextAnimation}"
+                                controls:AsvPalette.Size="{TemplateBinding SuperScriptTextSize}"
                                 HorizontalAlignment="Left"
                             />
                             <TextBlock
@@ -153,6 +163,8 @@
                                 Margin="0,0,0,4"
                                 Text="{TemplateBinding SubScriptText}"
                                 controls:AsvPalette.Color="{TemplateBinding SubScriptTextColor}"
+                                controls:AsvPalette.Animation="{TemplateBinding SubScriptTextAnimation}"
+                                controls:AsvPalette.Size="{TemplateBinding SubScriptTextSize}"
                                 HorizontalAlignment="Left"
                             />
                             <TextBlock
@@ -209,6 +221,7 @@
                             VerticalAlignment="Center"
                             controls:AsvPalette.Color="{TemplateBinding IconColor}"
                             controls:AsvPalette.Animation="{TemplateBinding IconAnimation}"
+                            controls:AsvPalette.Size="{TemplateBinding IconSizeKind}"
                             Kind="{TemplateBinding Icon}"
                         />
                         <TextBlock
@@ -223,6 +236,8 @@
                             HorizontalAlignment="Left"
                             Text="{TemplateBinding Text}"
                             controls:AsvPalette.Color="{TemplateBinding TextColor}"
+                            controls:AsvPalette.Animation="{TemplateBinding TextAnimation}"
+                            controls:AsvPalette.Size="{TemplateBinding TextSize}"
                         />
                         <TextBlock
                             Grid.Column="3"
@@ -237,6 +252,7 @@
                             HorizontalAlignment="Right"
                             controls:AsvPalette.Color="{TemplateBinding StatusIconColor}"
                             controls:AsvPalette.Animation="{TemplateBinding StatusIconAnimation}"
+                            controls:AsvPalette.Size="{TemplateBinding StatusIconSize}"
                             Kind="{TemplateBinding StatusIcon}"
                         />
                     </Grid>

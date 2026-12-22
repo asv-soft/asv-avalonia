@@ -61,6 +61,24 @@ public partial class StateToggleSwitch
         set => SetValue(CheckedStatusProperty, value);
     }
 
+    public static readonly StyledProperty<AsvAnimationKind> CheckedAnimationProperty =
+        AvaloniaProperty.Register<StateToggleSwitch, AsvAnimationKind>(nameof(CheckedAnimation));
+
+    public AsvAnimationKind CheckedAnimation
+    {
+        get => GetValue(CheckedAnimationProperty);
+        set => SetValue(CheckedAnimationProperty, value);
+    }
+
+    public static readonly StyledProperty<AsvSizeKind> CheckedSizeProperty =
+        AvaloniaProperty.Register<StateToggleSwitch, AsvSizeKind>(nameof(CheckedSize));
+
+    public AsvSizeKind CheckedSize
+    {
+        get => GetValue(CheckedSizeProperty);
+        set => SetValue(CheckedSizeProperty, value);
+    }
+
     public static readonly StyledProperty<AsvColorKind> UncheckedStatusProperty =
         AvaloniaProperty.Register<StateToggleSwitch, AsvColorKind>(
             nameof(UncheckedStatus),
@@ -71,6 +89,24 @@ public partial class StateToggleSwitch
     {
         get => GetValue(UncheckedStatusProperty);
         set => SetValue(UncheckedStatusProperty, value);
+    }
+
+    public static readonly StyledProperty<AsvAnimationKind> UncheckedAnimationProperty =
+        AvaloniaProperty.Register<StateToggleSwitch, AsvAnimationKind>(nameof(UncheckedAnimation));
+
+    public AsvAnimationKind UncheckedAnimation
+    {
+        get => GetValue(UncheckedAnimationProperty);
+        set => SetValue(UncheckedAnimationProperty, value);
+    }
+
+    public static readonly StyledProperty<AsvSizeKind> UncheckedSizeProperty =
+        AvaloniaProperty.Register<StateToggleSwitch, AsvSizeKind>(nameof(UncheckedSize));
+
+    public AsvSizeKind UncheckedSize
+    {
+        get => GetValue(UncheckedSizeProperty);
+        set => SetValue(UncheckedSizeProperty, value);
     }
 
     private string? _stateText;
@@ -113,6 +149,36 @@ public partial class StateToggleSwitch
     {
         get => _stateStatus;
         private set => SetAndRaise(StateStatusProperty, ref _stateStatus, value);
+    }
+
+    private AsvAnimationKind _stateAnimation;
+
+    public static readonly DirectProperty<
+        StateToggleSwitch,
+        AsvAnimationKind
+    > StateAnimationProperty = AvaloniaProperty.RegisterDirect<StateToggleSwitch, AsvAnimationKind>(
+        nameof(StateAnimation),
+        o => o.StateAnimation
+    );
+
+    public AsvAnimationKind StateAnimation
+    {
+        get => _stateAnimation;
+        private set => SetAndRaise(StateAnimationProperty, ref _stateAnimation, value);
+    }
+
+    private AsvSizeKind _stateSize;
+
+    public static readonly DirectProperty<StateToggleSwitch, AsvSizeKind> StateSizeProperty =
+        AvaloniaProperty.RegisterDirect<StateToggleSwitch, AsvSizeKind>(
+            nameof(StateSize),
+            o => o.StateSize
+        );
+
+    public AsvSizeKind StateSize
+    {
+        get => _stateSize;
+        private set => SetAndRaise(StateSizeProperty, ref _stateSize, value);
     }
 
     private int _thumbColumn;

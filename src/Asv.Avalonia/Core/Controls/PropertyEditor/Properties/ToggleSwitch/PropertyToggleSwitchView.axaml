@@ -89,6 +89,7 @@
                 Kind="{Binding Icon}"
                 avalonia:AsvPalette.Color="{Binding IconColor}"
                 avalonia:AsvPalette.Animation="{Binding IconAnimation}"
+                avalonia:AsvPalette.Size="{Binding IconSizeKind}"
             >
                 <avalonia1:MaterialIcon.IsVisible>
                     <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -130,11 +131,15 @@
                 avalonia:NavigationHelper.IsFocused="{Binding IsFocused, Mode=OneWay}"
                 CheckedIcon="{Binding CheckedIcon}"
                 CheckedStatus="{Binding CheckedStatus}"
+                CheckedAnimation="{Binding CheckedAnimation}"
+                CheckedSize="{Binding CheckedSize}"
                 CheckedText="{Binding CheckedText}"
                 IsChecked="{Binding Value.Value, Mode=TwoWay}"
                 IsEnabled="{Binding !IsBusy}"
                 UncheckedIcon="{Binding UncheckedIcon}"
                 UncheckedStatus="{Binding UncheckedStatus}"
+                UncheckedAnimation="{Binding UncheckedAnimation}"
+                UncheckedSize="{Binding UncheckedSize}"
                 UncheckedText="{Binding UncheckedText}"
             />
 

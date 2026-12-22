@@ -38,6 +38,7 @@
                                             Classes="big "
                                             asv:AsvPalette.Color="{Binding HomePageItem.IconColor}"
                                             asv:AsvPalette.Animation="{Binding HomePageItem.IconAnimation}"
+                                            asv:AsvPalette.Size="{Binding HomePageItem.IconSizeKind}"
                                             Kind="{Binding HomePageItem.Icon}"
                                             Grid.Row="0"
                                             Grid.Column="0"

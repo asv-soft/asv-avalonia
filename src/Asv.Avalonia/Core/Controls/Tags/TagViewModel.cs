@@ -17,6 +17,12 @@ public class TagViewModel(string id) : ViewModel(id)
         set => SetField(ref field, value);
     }
 
+    public AsvSizeKind Size
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public string? Key
     {
         get;

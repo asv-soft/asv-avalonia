@@ -7,10 +7,14 @@ public interface IRttBoxViewModel : IHeadlinedViewModel
     string? ShortHeader { get; }
 
     AsvColorKind Status { get; }
+    AsvAnimationKind StatusAnimation { get; }
+    AsvSizeKind StatusSize { get; }
 
     double Progress { get; }
 
     AsvColorKind? ProgressStatus { get; }
+    AsvAnimationKind ProgressAnimation { get; }
+    AsvSizeKind ProgressSize { get; }
 
     bool? IsNetworkError { get; }
 

@@ -16,6 +16,8 @@ public sealed class HotKeyCaptureDialogPayload
     /// Gets or inits the palette color of the dialog icon.
     /// </summary>
     public AsvColorKind IconColor { get; init; } = AsvColorKind.None;
+    public AsvAnimationKind IconAnimation { get; init; } = AsvAnimationKind.None;
+    public AsvSizeKind IconSizeKind { get; init; } = AsvSizeKind.None;
 
     /// <summary>
     /// Gets or inits the dialog sizing mode.
@@ -56,6 +58,8 @@ public sealed class HotKeyCaptureDialogPrefab(ILoggerFactory loggerFactory)
             SizeMode = dialogPayload.SizeMode,
             Icon = dialogPayload.Icon,
             IconColor = dialogPayload.IconColor,
+            IconAnimation = dialogPayload.IconAnimation,
+            IconSizeKind = dialogPayload.IconSizeKind,
             Status = dialogPayload.Status,
             Title = dialogPayload.Title,
             PrimaryButtonText = RS.DialogButton_Save,
