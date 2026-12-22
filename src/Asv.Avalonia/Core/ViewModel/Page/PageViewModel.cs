@@ -82,6 +82,12 @@ public abstract class PageViewModel<TContext> : ViewModel<TContext>, IPage
         set => SetField(ref field, value);
     }
 
+    public AsvAnimationKind IconAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public MaterialIconKind? Status
     {
         get;
@@ -89,6 +95,12 @@ public abstract class PageViewModel<TContext> : ViewModel<TContext>, IPage
     }
 
     public AsvColorKind StatusColor
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
+    public AsvAnimationKind StatusAnimation
     {
         get;
         set => SetField(ref field, value);

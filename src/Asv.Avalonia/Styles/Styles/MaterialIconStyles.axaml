@@ -12,7 +12,7 @@
 
         <!-- ===================================================== -->
         <!-- UNIVERSAL ANIMATION CLASSES – works on any Avalonia control -->
-        <!-- Use with AsvPallete.Color = Blink | Fadein | etc.           -->
+        <!-- Use with AsvPalette.Animation = Blink, Fadein, etc.       -->
         <!-- ===================================================== -->
 
         <!-- Infinite blinking (on → off → on) -->

@@ -26,6 +26,7 @@
                     IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
                     Kind="{Binding Icon}"
                     avalonia:AsvPalette.Color="{Binding IconColor}"
+                    avalonia:AsvPalette.Animation="{Binding IconAnimation}"
                 />
                 <TextBlock VerticalAlignment="Center" Text="{Binding Header}" />
             </StackPanel>
@@ -43,6 +44,7 @@
                     IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
                     Kind="{Binding Icon}"
                     avalonia:AsvPalette.Color="{Binding IconColor}"
+                    avalonia:AsvPalette.Animation="{Binding IconAnimation}"
                 />
                 <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Header}" />
                 <TextBlock
@@ -155,6 +157,7 @@
                 Grid.Column="0"
                 Margin="2,0,0,0"
                 avalonia:AsvPalette.Color="{Binding IconColor}"
+                avalonia:AsvPalette.Animation="{Binding IconAnimation}"
                 Kind="{Binding Icon}"
             >
                 <avalonia1:MaterialIcon.IsVisible>
@@ -236,6 +239,7 @@
                                                 IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
                                                 Kind="{Binding Icon}"
                                                 avalonia:AsvPalette.Color="{Binding IconColor}"
+                                                avalonia:AsvPalette.Animation="{Binding IconAnimation}"
                                             />
                                             <TextBlock
                                                 Grid.Row="0"

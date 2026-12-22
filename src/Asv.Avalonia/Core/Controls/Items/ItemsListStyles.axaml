@@ -37,6 +37,7 @@
                                         <avalonia:MaterialIcon
                                             Classes="big "
                                             asv:AsvPalette.Color="{Binding HomePageItem.IconColor}"
+                                            asv:AsvPalette.Animation="{Binding HomePageItem.IconAnimation}"
                                             Kind="{Binding HomePageItem.Icon}"
                                             Grid.Row="0"
                                             Grid.Column="0"

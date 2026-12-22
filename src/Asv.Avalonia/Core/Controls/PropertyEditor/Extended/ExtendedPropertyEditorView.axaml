@@ -57,6 +57,7 @@
                                     IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
                                     Kind="{Binding Icon}"
                                     avalonia:AsvPalette.Color="{Binding IconColor}"
+                                    avalonia:AsvPalette.Animation="{Binding IconAnimation}"
                                 />
                                 <TextBlock
                                     Grid.Row="0"

@@ -80,6 +80,7 @@
             <Setter Property="Header" Value="{Binding Header}" />
             <Setter Property="Icon" Value="{Binding Icon}" />
             <Setter Property="IconColor" Value="{Binding IconColor}" />
+            <Setter Property="IconAnimation" Value="{Binding IconAnimation}" />
             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
             <Setter Property="IsVisible" Value="{Binding IsVisible}" />
             <Setter Property="CanExpand" Value="{Binding CanExpand}" />
@@ -218,6 +219,8 @@
                                 <avalonia1:MaterialIcon
                                     DockPanel.Dock="Left"
                                     Kind="{TemplateBinding Icon}"
+                                    avalonia:AsvPalette.Color="{TemplateBinding IconColor}"
+                                    avalonia:AsvPalette.Animation="{TemplateBinding IconAnimation}"
                                     Width="16"
                                     Height="16"
                                     Margin="0,0,4,0"
@@ -244,6 +247,8 @@
                                     <avalonia1:MaterialIcon
                                         DockPanel.Dock="Left"
                                         Kind="{TemplateBinding Icon}"
+                                        avalonia:AsvPalette.Color="{TemplateBinding IconColor}"
+                                        avalonia:AsvPalette.Animation="{TemplateBinding IconAnimation}"
                                         Width="16"
                                         Height="16"
                                         Margin="0,0,4,0"

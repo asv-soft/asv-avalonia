@@ -56,19 +56,26 @@ public class DashboardViewModelTest
     }
 
     [Fact]
-    public void MarkUpdated_StatusIconColorAlreadyHasFadeout_ReappliesFadeout()
+    public void MarkUpdated_StatusIconAnimationAlreadyFadeout_ReappliesFadeoutWithoutMutatingColor()
     {
         // Arrange
         var tile = new TestTileViewModel("tile")
         {
-            StatusIconColor = AsvColorKind.Success | AsvColorKind.Fadeout,
+            StatusIconColor = AsvColorKind.Success,
+            StatusIconAnimation = AsvAnimationKind.Fadeout,
         };
-        var changes = new List<AsvColorKind>();
+        var animationChanges = new List<AsvAnimationKind>();
+        var colorChanges = new List<AsvColorKind>();
         tile.PropertyChanged += (_, e) =>
         {
+            if (e.PropertyName == nameof(TileViewModel.StatusIconAnimation))
+            {
+                animationChanges.Add(tile.StatusIconAnimation);
+            }
+
             if (e.PropertyName == nameof(TileViewModel.StatusIconColor))
             {
-                changes.Add(tile.StatusIconColor);
+                colorChanges.Add(tile.StatusIconColor);
             }
         };
 
@@ -76,7 +83,9 @@ public class DashboardViewModelTest
         tile.MarkUpdated();
 
         // Assert
-        Assert.Equal([AsvColorKind.Success, AsvColorKind.Success | AsvColorKind.Fadeout], changes);
+        Assert.Equal([AsvAnimationKind.None, AsvAnimationKind.Fadeout], animationChanges);
+        Assert.Empty(colorChanges);
+        Assert.Equal(AsvColorKind.Success, tile.StatusIconColor);
     }
 
     private static List<ITileViewModel> GetItems(IEnumerable<ITileViewModel> source)

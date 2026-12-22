@@ -5,6 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Material.Icons;
 using Material.Icons.Avalonia;
 
@@ -12,7 +14,7 @@ namespace Asv.Avalonia;
 
 /// <summary>
 /// Displays a small Markdown subset with headings, lists, bold text, Material icons, and Asv
-/// colors.
+/// palette colors and animations.
 /// </summary>
 public class MarkdownViewer : ContentControl
 {
@@ -329,31 +331,30 @@ public class MarkdownViewer : ContentControl
 
             var token = text[(tokenStart + 1)..tokenEnd];
             var attributes = ParseAttributes(token);
-            if (attributes.TryGetValue("icon", out var iconName))
+            if (TryReadEnum<MaterialIconKind>(attributes, "icon", out var icon))
             {
-                if (Enum.TryParse<MaterialIconKind>(iconName, true, out var icon))
-                {
-                    var iconColor = TryReadColor(attributes, out var parsedColor)
-                        ? parsedColor
-                        : color;
-                    AddIconInline(inlines, icon, iconColor);
-                    index = tokenEnd + 1;
-                    continue;
-                }
+                var iconColor = TryReadEnum<AsvColorKind>(attributes, "color", out var parsedColor)
+                    ? parsedColor
+                    : color;
+                var iconAnimation = TryReadEnum<AsvAnimationKind>(
+                    attributes,
+                    "animation",
+                    out var parsedAnimation
+                )
+                    ? parsedAnimation
+                    : AsvAnimationKind.None;
+                AddIconInline(inlines, icon, iconColor, iconAnimation);
+                index = tokenEnd + 1;
+                continue;
             }
 
-            if (attributes.ContainsKey("color"))
+            if (TryReadEnum<AsvColorKind>(attributes, "color", out var spanColor))
             {
                 var closeStart = FindClosingColorTag(text, tokenEnd + 1);
-                if (closeStart >= 0 && TryReadColor(attributes, out var parsedColor))
+                if (closeStart >= 0)
                 {
                     var colorTextStart = tokenEnd + 1;
-                    AddInlineElements(
-                        inlines,
-                        text[colorTextStart..closeStart],
-                        parsedColor,
-                        isBold
-                    );
+                    AddInlineElements(inlines, text[colorTextStart..closeStart], spanColor, isBold);
                     index = closeStart + "[/color]".Length;
                     continue;
                 }
@@ -368,7 +369,8 @@ public class MarkdownViewer : ContentControl
     private void AddIconInline(
         InlineCollection inlines,
         MaterialIconKind iconKind,
-        AsvColorKind color
+        AsvColorKind color,
+        AsvAnimationKind animation
     )
     {
         var icon = new MaterialIcon
@@ -382,6 +384,41 @@ public class MarkdownViewer : ContentControl
         if (color != AsvColorKind.None)
         {
             AsvPalette.SetColor(icon, color);
+        }
+
+        if (animation != AsvAnimationKind.None)
+        {
+            AsvPalette.SetAnimation(icon, animation);
+
+            // TextBlock.ArrangeOverride clears and re-adds InlineUIContainer visual children on
+            // layout/selection updates, stopping style animations without restarting them.
+            var isInfinite = animation == AsvAnimationKind.Blink;
+            var restartPending = false;
+            EventHandler<VisualTreeAttachmentEventArgs>? onAttached = null;
+            onAttached = (_, _) =>
+            {
+                if (!isInfinite)
+                {
+                    icon.AttachedToVisualTree -= onAttached;
+                }
+
+                if (restartPending)
+                {
+                    return;
+                }
+
+                restartPending = true;
+                Dispatcher.UIThread.Post(() =>
+                {
+                    restartPending = false;
+                    if (icon.IsAttachedToVisualTree() && AsvPalette.GetAnimation(icon) == animation)
+                    {
+                        AsvPalette.SetAnimation(icon, AsvAnimationKind.None);
+                        AsvPalette.SetAnimation(icon, animation);
+                    }
+                });
+            };
+            icon.AttachedToVisualTree += onAttached;
         }
 
         inlines.Add(new InlineUIContainer(icon));
@@ -417,11 +454,12 @@ public class MarkdownViewer : ContentControl
     private bool TryGetForegroundBrush(AsvColorKind color, out IBrush brush)
     {
         brush = null!;
-        var resourceKey = GetForegroundBrushResourceKey(color);
-        if (resourceKey is null)
+        if (color == AsvColorKind.None || !Enum.IsDefined(color))
         {
             return false;
         }
+
+        var resourceKey = $"AsvForeground{color}Brush";
 
         return this.TryFindResource(resourceKey, out var resource) && resource is IBrush foundBrush
             ? (brush = foundBrush) is not null
@@ -432,52 +470,6 @@ public class MarkdownViewer : ContentControl
             ) == true
                 && resource is IBrush applicationBrush
                 && (brush = applicationBrush) is not null;
-    }
-
-    private static string? GetForegroundBrushResourceKey(AsvColorKind color)
-    {
-        var paletteColor =
-            color
-            & ~(
-                AsvColorKind.Blink
-                | AsvColorKind.BlinkOnce
-                | AsvColorKind.Fadein
-                | AsvColorKind.FadeinBlink
-                | AsvColorKind.Fadeout
-                | AsvColorKind.Smallest
-                | AsvColorKind.Small
-                | AsvColorKind.Medium
-                | AsvColorKind.Big
-            );
-
-        return paletteColor switch
-        {
-            AsvColorKind.Error => "AsvForegroundErrorBrush",
-            AsvColorKind.Warning => "AsvForegroundWarningBrush",
-            AsvColorKind.Success => "AsvForegroundSuccessBrush",
-            AsvColorKind.Unknown => "AsvForegroundUnknownBrush",
-            AsvColorKind.Info1 => "AsvForegroundInfo1Brush",
-            AsvColorKind.Info2 => "AsvForegroundInfo2Brush",
-            AsvColorKind.Info3 => "AsvForegroundInfo3Brush",
-            AsvColorKind.Info4 => "AsvForegroundInfo4Brush",
-            AsvColorKind.Info5 => "AsvForegroundInfo5Brush",
-            AsvColorKind.Info6 => "AsvForegroundInfo6Brush",
-            AsvColorKind.Info7 => "AsvForegroundInfo7Brush",
-            AsvColorKind.Info8 => "AsvForegroundInfo8Brush",
-            AsvColorKind.Info9 => "AsvForegroundInfo9Brush",
-            AsvColorKind.Info10 => "AsvForegroundInfo10Brush",
-            AsvColorKind.Info11 => "AsvForegroundInfo11Brush",
-            AsvColorKind.Info12 => "AsvForegroundInfo12Brush",
-            AsvColorKind.Info13 => "AsvForegroundInfo13Brush",
-            AsvColorKind.Info14 => "AsvForegroundInfo14Brush",
-            AsvColorKind.Info15 => "AsvForegroundInfo15Brush",
-            AsvColorKind.Info16 => "AsvForegroundInfo16Brush",
-            AsvColorKind.Info17 => "AsvForegroundInfo17Brush",
-            AsvColorKind.Info18 => "AsvForegroundInfo18Brush",
-            AsvColorKind.Info19 => "AsvForegroundInfo19Brush",
-            AsvColorKind.Info20 => "AsvForegroundInfo20Brush",
-            _ => null,
-        };
     }
 
     private static int FindNextInlineTokenStart(
@@ -624,28 +616,20 @@ public class MarkdownViewer : ContentControl
         return result;
     }
 
-    private static bool TryReadColor(
+    private static bool TryReadEnum<TEnum>(
         IReadOnlyDictionary<string, string> attributes,
-        out AsvColorKind color
+        string key,
+        out TEnum result
     )
+        where TEnum : struct, Enum
     {
-        color = AsvColorKind.None;
-        if (!attributes.TryGetValue("color", out var value))
-        {
-            return false;
-        }
-
-        var hasAnyFlag = false;
-        foreach (var part in value.Split('|', StringSplitOptions.RemoveEmptyEntries))
-        {
-            if (Enum.TryParse<AsvColorKind>(part.Trim(), true, out var parsed))
-            {
-                color |= parsed;
-                hasAnyFlag = true;
-            }
-        }
-
-        return hasAnyFlag;
+        result = default;
+        return attributes.TryGetValue(key, out var raw)
+            && raw.Length > 0
+            && char.IsAsciiLetter(raw[0])
+            && !raw.Contains(',')
+            && Enum.TryParse(raw, ignoreCase: true, out result)
+            && Enum.IsDefined(result);
     }
 
     private readonly record struct MarkdownListItem

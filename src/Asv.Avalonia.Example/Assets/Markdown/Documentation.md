@@ -29,18 +29,19 @@ Use MarkdownToolTipConverter when a tooltip must render the same subset instead 
 
 ## Inline tokens
 
-- Icon token: \[icon=CheckCircle;color=Success;]
+- Icon token: \[icon=CheckCircle;color=Success;animation=Blink;]
 - Text color token: \[color=Warning;]warning text\[/color]
 - Bold text: **important text**
 - Attribute separator: use semicolon after each key-value pair.
-- Color flags: combine AsvColorKind values with |, for example Error|Blink.
+- Palette values: use AsvColorKind for color= and AsvAnimationKind for animation=.
 
 ## Rendered examples
 
 - [icon=CheckCircle;color=Success;] Success item with a Material icon.
 - [icon=AlertCircle;color=Warning;] Warning item using AsvColorKind.Warning.
 - [icon=Information;color=Info5;] Informational item using Info5.
-- Text can contain [color=Success;]green success fragments[/color], [color=Warning;]warning fragments[/color], and [color=Error|Blink;]blinking error fragments[/color].
+- [icon=AlertCircle;color=Error;animation=Blink;] Animated error icon using AsvColorKind.Error and AsvAnimationKind.Blink.
+- Text can contain [color=Success;]green success fragments[/color], [color=Warning;]warning fragments[/color], and [color=Error;]error fragments[/color].
 - Inline formatting can combine [color=Warning;]**bold warning fragments**[/color] with normal text.
 
 1. [icon=Cog;color=Info7;] Ordered item with an icon.

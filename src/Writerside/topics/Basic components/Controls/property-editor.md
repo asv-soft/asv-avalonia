@@ -143,7 +143,7 @@ same reactive model. Do not attach one property instance to two visual trees. Di
 model at its actual owner, after its editors no longer use it.
 
 `ShowHeader` controls the editor's label presentation. `Header`, `ShortHeader`, `Description`, `Icon`,
-`IconColor`, and `Menu` belong to individual properties. Descriptions use the restricted native
+`IconColor`, `IconAnimation`, and `Menu` belong to individual properties. Descriptions use the restricted native
 [Markdown and Palette](markdown-and-palette.md) syntax. UI presentation state can be restored through
 [Layout Persistence](layout-persistence.md); application settings still require an application store.
 

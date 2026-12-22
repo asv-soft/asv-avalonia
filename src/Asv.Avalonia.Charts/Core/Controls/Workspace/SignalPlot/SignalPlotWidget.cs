@@ -45,6 +45,12 @@ public class SignalPlotWidget : SignalPlotViewModel, ISignalPlotWidget
         set => SetField(ref field, value);
     }
 
+    public AsvAnimationKind IconAnimation
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public string? Header
     {
         get;

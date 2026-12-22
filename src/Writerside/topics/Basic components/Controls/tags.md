@@ -12,7 +12,7 @@ The component provides:
 - status classes: `error`, `warning`, `success`, `unknown`;
 - an info palette of 20 categorical colors: `info1`–`info20`;
 - animation classes: `blink`, `blinkonce`, `fadein`, `fadeout`, `fadeinblink`;
-- the `AsvPallete.Color` attached property that maps `AsvColorKind` flags to the classes above.
+- the `AsvPalette.Color` and `AsvPalette.Animation` attached properties that map `AsvColorKind` and `AsvAnimationKind` values to the classes above.
 
 Each part of the tag is optional. The icon is hidden when `Icon` is `null`, the key and the `:` separator are hidden
 when `Key` is `null`, and the value text is hidden when `Value` is `null`. The control height is derived from
@@ -62,7 +62,7 @@ public class PortViewModel : ViewModel
 }
 ```
 
-Render the collection with an items control and bind the view model color through `AsvPallete.Color`:
+Render the collection with an items control and bind the view model color and animation through `AsvPalette.Color` and `AsvPalette.Animation`:
 
 ```xml
 <ItemsControl ItemsSource="{Binding TagsView}">
@@ -78,7 +78,8 @@ Render the collection with an items control and bind the view model color throug
                 Key="{Binding Key}"
                 Value="{Binding Value}"
                 Icon="{Binding Icon}"
-                asv:AsvPallete.Color="{Binding Color}" />
+                asv:AsvPalette.Color="{Binding Color}"
+                asv:AsvPalette.Animation="{Binding Animation}" />
         </DataTemplate>
     </ItemsControl.ItemTemplate>
 </ItemsControl>
@@ -131,9 +132,10 @@ Provides the data for a single tag in a dynamic collection.
 |---------------------------|---------------------------------------------------------|
 | `TagViewModel(string id)` | Initializes a new instance of the `TagViewModel` class. |
 
-| Property | Type                | Description                                                        |
-|----------|---------------------|--------------------------------------------------------------------|
-| `Color`  | `AsvColorKind`      | Gets or sets the color and animation flags applied to the tag.     |
-| `Key`    | `string?`           | Gets or sets the key text.                                         |
-| `Value`  | `string?`           | Gets or sets the value text.                                       |
-| `Icon`   | `MaterialIconKind?` | Gets or sets the icon.                                             |
+| Property    | Type                | Description                                                 |
+|-------------|---------------------|-------------------------------------------------------------|
+| `Color`     | `AsvColorKind`      | Gets or sets the palette color applied to the tag.          |
+| `Animation` | `AsvAnimationKind`  | Gets or sets the palette animation applied to the tag.      |
+| `Key`       | `string?`           | Gets or sets the key text.                                  |
+| `Value`     | `string?`           | Gets or sets the value text.                                |
+| `Icon`      | `MaterialIconKind?` | Gets or sets the icon.                                      |
