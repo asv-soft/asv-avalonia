@@ -2545,6 +2545,24 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Altitude.
+        /// </summary>
+        public static string WorkspacePageViewModel_Altitude_Header {
+            get {
+                return ResourceManager.GetString("WorkspacePageViewModel_Altitude_Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to ALT.
+        /// </summary>
+        public static string WorkspacePageViewModel_Altitude_ShortHeader {
+            get {
+                return ResourceManager.GetString("WorkspacePageViewModel_Altitude_ShortHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///     Looks up a localized string similar to Battery.
         /// </summary>
         public static string WorkspacePageViewModel_Battery_Header {
@@ -2680,11 +2698,47 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Ground Speed.
+        /// </summary>
+        public static string WorkspacePageViewModel_GroundSpeed_Header {
+            get {
+                return ResourceManager.GetString("WorkspacePageViewModel_GroundSpeed_Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to SPD.
+        /// </summary>
+        public static string WorkspacePageViewModel_GroundSpeed_ShortHeader {
+            get {
+                return ResourceManager.GetString("WorkspacePageViewModel_GroundSpeed_ShortHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///     Looks up a localized string similar to Hide all.
         /// </summary>
         public static string WorkspacePageViewModel_HideAll_Header {
             get {
                 return ResourceManager.GetString("WorkspacePageViewModel_HideAll_Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Link Quality.
+        /// </summary>
+        public static string WorkspacePageViewModel_LinkQuality_Header {
+            get {
+                return ResourceManager.GetString("WorkspacePageViewModel_LinkQuality_Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to LINK.
+        /// </summary>
+        public static string WorkspacePageViewModel_LinkQuality_ShortHeader {
+            get {
+                return ResourceManager.GetString("WorkspacePageViewModel_LinkQuality_ShortHeader", resourceCulture);
             }
         }
         

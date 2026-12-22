@@ -8,13 +8,47 @@
     d:DesignWidth="400"
     d:DesignHeight="450"
     x:Class="Asv.Avalonia.DashboardView"
-    x:DataType="avalonia:DashboardViewModel"
+    x:DataType="avalonia:IDashboard"
+    Background="Transparent"
 >
     <Design.DataContext>
         <avalonia:DashboardViewModel />
     </Design.DataContext>
     <UserControl.Styles>
-        <Style Selector="Border.dashboard-density-drop-target.drag-over">
+        <Style Selector="ItemsControl.dashboard-items">
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </Setter>
+            <Setter Property="ItemContainerTheme">
+                <ControlTheme TargetType="ContentPresenter" x:DataType="avalonia:ITileViewModel">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="IsVisible" Value="{Binding IsVisible}" />
+                </ControlTheme>
+            </Setter>
+        </Style>
+        <Style Selector="Panel.dashboard-section">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Panel.dashboard-section.drop-available">
+            <Setter Property="MinHeight" Value="25" />
+        </Style>
+        <Style Selector="Border.dashboard-section-frame">
+            <Setter Property="IsVisible" Value="False" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter
+                Property="BorderBrush"
+                Value="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+            />
+            <Setter Property="CornerRadius" Value="4" />
+        </Style>
+        <Style Selector="Panel.dashboard-section.drop-available > Border.dashboard-section-frame">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Panel.dashboard-section.drag-over > Border.dashboard-section-frame">
             <Setter
                 Property="Background"
                 Value="{DynamicResource SystemControlBackgroundBaseLowBrush}"
@@ -25,48 +59,22 @@
             />
         </Style>
     </UserControl.Styles>
-    <StackPanel Spacing="4" Grid.IsSharedSizeScope="True">
-        <Border
-            x:Name="RegularDropTarget"
-            Classes="dashboard-density-drop-target"
-            MinHeight="28"
-            BorderThickness="1"
-            BorderBrush="Transparent"
-            CornerRadius="4"
-        >
-            <ItemsControl ItemsSource="{Binding Regular}">
-                <ItemsControl.ItemContainerTheme>
-                    <ControlTheme TargetType="ContentPresenter">
-                        <Setter Property="IsVisible" Value="{ReflectionBinding IsVisible}" />
-                    </ControlTheme>
-                </ItemsControl.ItemContainerTheme>
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-            </ItemsControl>
-        </Border>
-        <Border
-            x:Name="InlineDropTarget"
-            Classes="dashboard-density-drop-target"
-            MinHeight="28"
-            BorderThickness="1"
-            BorderBrush="Transparent"
-            CornerRadius="4"
-        >
-            <ItemsControl ItemsSource="{Binding Inline}">
-                <ItemsControl.ItemContainerTheme>
-                    <ControlTheme TargetType="ContentPresenter">
-                        <Setter Property="IsVisible" Value="{ReflectionBinding IsVisible}" />
-                    </ControlTheme>
-                </ItemsControl.ItemContainerTheme>
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-            </ItemsControl>
-        </Border>
+    <StackPanel Grid.IsSharedSizeScope="True">
+        <Panel x:Name="RegularSection" Classes="dashboard-section">
+            <Border Classes="dashboard-section-frame" />
+            <ItemsControl
+                x:Name="RegularItemsControl"
+                Classes="dashboard-items"
+                ItemsSource="{Binding Regular}"
+            />
+        </Panel>
+        <Panel x:Name="InlineSection" Classes="dashboard-section">
+            <Border Classes="dashboard-section-frame" />
+            <ItemsControl
+                x:Name="InlineItemsControl"
+                Classes="dashboard-items"
+                ItemsSource="{Binding Inline}"
+            />
+        </Panel>
     </StackPanel>
 </UserControl>
