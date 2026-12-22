@@ -32,6 +32,12 @@ public class HeadlinedViewModel(string typeId) : ViewModel(typeId), IHeadlinedVi
         set => SetField(ref field, value);
     }
 
+    public AsvSizeKind IconSizeKind
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public bool IsVisible
     {
         get;

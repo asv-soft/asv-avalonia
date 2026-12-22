@@ -8,6 +8,7 @@ public interface IWorkspaceWidget : IViewModel, ISupportOrder
     MaterialIconKind? Icon { get; }
     AsvColorKind IconColor { get; }
     AsvAnimationKind IconAnimation { get; }
+    AsvSizeKind IconSizeKind { get; }
     string? Header { get; }
     WorkspaceDock Position { get; }
     bool CanExpand { get; }

@@ -54,6 +54,15 @@ public partial class WorkspaceItem
         set => SetValue(IconAnimationProperty, value);
     }
 
+    public static readonly StyledProperty<AsvSizeKind> IconSizeKindProperty =
+        AvaloniaProperty.Register<WorkspaceItem, AsvSizeKind>(nameof(IconSizeKind));
+
+    public AsvSizeKind IconSizeKind
+    {
+        get => GetValue(IconSizeKindProperty);
+        set => SetValue(IconSizeKindProperty, value);
+    }
+
     public static readonly StyledProperty<FlyoutBase?> FlyoutProperty =
         Button.FlyoutProperty.AddOwner<WorkspaceItem>();
 

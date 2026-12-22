@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using Avalonia;
 using Avalonia.Data;
+using Avalonia.Data.Converters;
 
 namespace Asv.Avalonia;
 
@@ -33,6 +34,9 @@ public sealed class AsvPalette
                 static size => size,
                 static size => size.ToString().ToLowerInvariant()
             );
+
+    public static readonly FuncValueConverter<AsvSizeKind, AsvSizeKind, AsvSizeKind> SizeOrDefault =
+        new(static (size, fallback) => size == AsvSizeKind.None ? fallback : size);
 
     public static readonly AttachedProperty<AsvColorKind> ColorProperty =
         AvaloniaProperty.RegisterAttached<AsvPalette, StyledElement, AsvColorKind>(

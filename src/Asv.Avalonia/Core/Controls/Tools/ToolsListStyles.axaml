@@ -62,9 +62,9 @@
                                     </ToolTip.Tip>
                                     <Grid ColumnDefinitions="30, 12, *">
                                         <avalonia:MaterialIcon
-                                            Classes="big"
                                             asv:AsvPalette.Color="{Binding IconColor}"
                                             asv:AsvPalette.Animation="{Binding IconAnimation}"
+                                            asv:AsvPalette.Size="{Binding IconSizeKind, Converter={x:Static asv:AsvPalette.SizeOrDefault}, ConverterParameter={x:Static asv:AsvSizeKind.Big}}"
                                             Grid.Column="0"
                                             VerticalAlignment="Top"
                                             Kind="{Binding Icon}"

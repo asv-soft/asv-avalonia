@@ -130,6 +130,7 @@
 
         <Border
             avalonia1:AsvPalette.Color="{Binding Interaction.Accent.Value}"
+            avalonia1:AsvPalette.Animation="{Binding Interaction.AccentAnimation.Value}"
             IsVisible="{Binding Interaction.Accent.Value, Converter={x:Static ObjectConverters.IsNotNull}}"
             Background="Transparent"
             BorderThickness="3"

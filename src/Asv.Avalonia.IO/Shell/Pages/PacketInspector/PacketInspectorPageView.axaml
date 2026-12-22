@@ -37,6 +37,7 @@
                     Kind="{Binding Icon, TargetNullValue=HelpCircleOutline}"
                     IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
                     a:AsvPalette.Color="{Binding Color}"
+                    a:AsvPalette.Animation="{Binding Animation}"
                     Width="18"
                     Height="18"
                     VerticalAlignment="Center"

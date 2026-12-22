@@ -35,9 +35,9 @@
                                 <DataTemplate DataType="asv:HomePageItemDecorator">
                                     <Grid RowDefinitions="25, 0, *" ColumnDefinitions="40, 8, *">
                                         <avalonia:MaterialIcon
-                                            Classes="big "
                                             asv:AsvPalette.Color="{Binding HomePageItem.IconColor}"
                                             asv:AsvPalette.Animation="{Binding HomePageItem.IconAnimation}"
+                                            asv:AsvPalette.Size="{Binding HomePageItem.IconSizeKind, Converter={x:Static asv:AsvPalette.SizeOrDefault}, ConverterParameter={x:Static asv:AsvSizeKind.Big}}"
                                             Kind="{Binding HomePageItem.Icon}"
                                             Grid.Row="0"
                                             Grid.Column="0"

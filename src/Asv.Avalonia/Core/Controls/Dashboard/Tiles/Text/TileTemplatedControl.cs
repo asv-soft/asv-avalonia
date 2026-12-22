@@ -76,6 +76,15 @@ public class TileTemplatedControl : TemplatedControl
         set => SetValue(IconAnimationProperty, value);
     }
 
+    public static readonly StyledProperty<AsvSizeKind> IconSizeKindProperty =
+        AvaloniaProperty.Register<TileTemplatedControl, AsvSizeKind>(nameof(IconSizeKind));
+
+    public AsvSizeKind IconSizeKind
+    {
+        get => GetValue(IconSizeKindProperty);
+        set => SetValue(IconSizeKindProperty, value);
+    }
+
     public static readonly StyledProperty<TileDensity> DensityProperty = AvaloniaProperty.Register<
         TileTemplatedControl,
         TileDensity
@@ -114,6 +123,15 @@ public class TileTemplatedControl : TemplatedControl
     {
         get => GetValue(StatusIconAnimationProperty);
         set => SetValue(StatusIconAnimationProperty, value);
+    }
+
+    public static readonly StyledProperty<AsvSizeKind> StatusIconSizeProperty =
+        AvaloniaProperty.Register<TileTemplatedControl, AsvSizeKind>(nameof(StatusIconSize));
+
+    public AsvSizeKind StatusIconSize
+    {
+        get => GetValue(StatusIconSizeProperty);
+        set => SetValue(StatusIconSizeProperty, value);
     }
 
     private void UpdateDensityClasses()

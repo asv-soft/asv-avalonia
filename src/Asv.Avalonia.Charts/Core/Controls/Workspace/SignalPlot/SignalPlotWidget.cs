@@ -51,6 +51,12 @@ public class SignalPlotWidget : SignalPlotViewModel, ISignalPlotWidget
         set => SetField(ref field, value);
     }
 
+    public AsvSizeKind IconSizeKind
+    {
+        get;
+        set => SetField(ref field, value);
+    }
+
     public string? Header
     {
         get;

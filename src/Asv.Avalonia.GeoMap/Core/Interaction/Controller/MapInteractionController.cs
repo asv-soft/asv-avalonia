@@ -16,6 +16,7 @@ public sealed class MapInteractionController
 {
     private readonly BindableReactiveProperty<string?> _status = new();
     private readonly BindableReactiveProperty<AsvColorKind?> _accent = new();
+    private readonly BindableReactiveProperty<AsvAnimationKind> _accentAnimation = new();
     private readonly Subject<GeoPoint> _clicked = new();
     private readonly Subject<GeoPoint> _cursorMoved = new();
     private MapItemsControl? _map;
@@ -27,6 +28,7 @@ public sealed class MapInteractionController
     public IReadOnlyBindableReactiveProperty<string?> Status => _status;
 
     public IReadOnlyBindableReactiveProperty<AsvColorKind?> Accent => _accent;
+    public IReadOnlyBindableReactiveProperty<AsvAnimationKind> AccentAnimation => _accentAnimation;
 
     public Observable<GeoPoint> Clicked => _clicked;
 
@@ -98,6 +100,7 @@ public sealed class MapInteractionController
         _session = fresh;
         _status.Value = request.Status;
         _accent.Value = request.Accent;
+        _accentAnimation.Value = request.AccentAnimation;
         session = fresh;
         return true;
     }
@@ -165,6 +168,7 @@ public sealed class MapInteractionController
         _session = null;
         _status.Value = null;
         _accent.Value = null;
+        _accentAnimation.Value = AsvAnimationKind.None;
     }
 
     private void EndCore(IMapInteractionSession session)
@@ -222,5 +226,6 @@ public sealed class MapInteractionController
         _cursorMoved.Dispose();
         _status.Dispose();
         _accent.Dispose();
+        _accentAnimation.Dispose();
     }
 }

@@ -23,6 +23,7 @@
                     <Border
                         Classes="compact-slider-accent"
                         controls:AsvPalette.Color="{TemplateBinding SliderColor}"
+                        controls:AsvPalette.Animation="{TemplateBinding SliderAnimation}"
                         Height="{TemplateBinding TrackHeight}"
                         VerticalAlignment="Center"
                         CornerRadius="2"
@@ -32,6 +33,7 @@
                         <Border
                             Classes="compact-slider-thumb compact-slider-accent"
                             controls:AsvPalette.Color="{TemplateBinding SliderColor}"
+                            controls:AsvPalette.Animation="{TemplateBinding SliderAnimation}"
                             Canvas.Left="{TemplateBinding ThumbLeft}"
                             Canvas.Top="{TemplateBinding ThumbTop}"
                             Width="{TemplateBinding ThumbWidth}"
