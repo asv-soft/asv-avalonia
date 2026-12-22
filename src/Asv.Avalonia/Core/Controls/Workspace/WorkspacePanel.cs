@@ -2,6 +2,7 @@
 using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -16,6 +17,7 @@ public partial class WorkspacePanel : Panel
     private readonly ScrollViewer _leftScrollViewer;
     private readonly ScrollViewer _rightScrollViewer;
     private readonly DockPanel _centerPanel;
+    private readonly ContentPresenter _centerOverlayPresenter;
     private readonly AvaloniaList<Control> _bottomPanel;
     private readonly ColumnDefinition _leftColumn;
     private readonly ColumnDefinition _centerColumn;
@@ -29,7 +31,9 @@ public partial class WorkspacePanel : Panel
     private readonly ColumnDefinition _verticalSplitterRaw1;
     private readonly ColumnDefinition _verticalSplitterRaw2;
     private IDisposable? _workspaceBindings;
+    private IDisposable? _centerOverlayBinding;
     private readonly HashSet<Control> _trackedChildren = [];
+    private bool _isAttachedToVisualTree;
     private bool _isLeftPaneShown;
     private bool _isRightPaneShown;
 
@@ -140,6 +144,19 @@ public partial class WorkspacePanel : Panel
         Grid.SetRow(_centerPanel, 0);
         Grid.SetColumn(_centerPanel, 0);
 
+        _centerOverlayPresenter = new ContentPresenter
+        {
+            Name = "PART_CenterOverlay",
+            Background = null,
+            ClipToBounds = true,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            VerticalContentAlignment = VerticalAlignment.Stretch,
+            IsVisible = false,
+        };
+
+        Grid.SetRow(_centerOverlayPresenter, 0);
+        Grid.SetColumn(_centerOverlayPresenter, 0);
+
         // Vertical GridSplitter between columns 0 and 2
         _verticalSplitter1 = new GridSplitter
         {
@@ -183,6 +200,7 @@ public partial class WorkspacePanel : Panel
 
         // Center column rows live in the nested grid
         centerGrid.Children.Add(_centerPanel);
+        centerGrid.Children.Add(_centerOverlayPresenter);
         centerGrid.Children.Add(_horizontalSplitter);
         centerGrid.Children.Add(bottomTab);
 
@@ -210,6 +228,10 @@ public partial class WorkspacePanel : Panel
         else if (change.Property == TemplatedParentProperty)
         {
             BindWorkspaceProperties();
+        }
+        else if (change.Property == CenterOverlayProperty)
+        {
+            UpdateCenterOverlayPresenter();
         }
         else if (
             change.Property == IsLeftPaneOpenProperty
@@ -239,12 +261,27 @@ public partial class WorkspacePanel : Panel
         }
     }
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _isAttachedToVisualTree = true;
+        UpdateCenterOverlayBinding();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _isAttachedToVisualTree = false;
+        UpdateCenterOverlayBinding();
+        base.OnDetachedFromVisualTree(e);
+    }
+
     private void BindWorkspaceProperties()
     {
         _workspaceBindings?.Dispose();
         _workspaceBindings = null;
         if (TemplatedParent is not Workspace workspace)
         {
+            UpdateCenterOverlayBinding();
             return;
         }
 
@@ -266,6 +303,36 @@ public partial class WorkspacePanel : Panel
                 }
             )
         );
+
+        UpdateCenterOverlayBinding();
+    }
+
+    private void UpdateCenterOverlayBinding()
+    {
+        _centerOverlayBinding?.Dispose();
+        _centerOverlayBinding = null;
+
+        if (TemplatedParent is Workspace workspace && _isAttachedToVisualTree)
+        {
+            _centerOverlayBinding = Bind(
+                CenterOverlayProperty,
+                new Binding(nameof(Workspace.CenterOverlay))
+                {
+                    Source = workspace,
+                    Mode = BindingMode.OneWay,
+                }
+            );
+        }
+
+        UpdateCenterOverlayPresenter();
+    }
+
+    private void UpdateCenterOverlayPresenter()
+    {
+        var overlay =
+            TemplatedParent is Workspace && !_isAttachedToVisualTree ? null : CenterOverlay;
+        _centerOverlayPresenter.Content = overlay;
+        _centerOverlayPresenter.IsVisible = overlay is not null;
     }
 
     private void UpdateSidePaneLayout()
