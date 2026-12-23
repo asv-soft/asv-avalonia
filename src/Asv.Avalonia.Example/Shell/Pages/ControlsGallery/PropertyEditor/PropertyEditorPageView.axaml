@@ -76,6 +76,7 @@
                             Text="{x:Static example:RS.PropertyEditorPageView_ModelValues_Title}"
                         />
 
+                        <!--
                         <TextBlock
                             Text="{x:Static example:RS.PropertyEditorPageView_DateHint}"
                             TextWrapping="Wrap"
@@ -155,6 +156,7 @@
                             />
                         </Grid>
                         <Separator />
+                        -->
                         <Grid
                             ColumnDefinitions="180,*"
                             RowDefinitions="Auto,Auto,Auto,Auto,Auto"

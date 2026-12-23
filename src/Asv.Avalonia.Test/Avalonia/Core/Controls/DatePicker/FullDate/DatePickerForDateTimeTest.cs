@@ -12,7 +12,7 @@ namespace Asv.Avalonia.Test;
 public sealed class DatePickerForDateTimeTest
 {
     [AvaloniaFact]
-    public void DefaultValue_WithNewKind_PreservesPendingYearAndNotifiesOnce()
+    public void DefaultValue_WithNewKind_LeavesAcceptedYearUnchangedAndNotifiesOnce()
     {
         // Arrange
         var original = new DateTime(2026, 4, 14, 10, 15, 0, DateTimeKind.Local);
@@ -31,6 +31,7 @@ public sealed class DatePickerForDateTimeTest
             .Subscribe(_ => changes++);
         scene.Input.Focus();
         scene.Window.KeyTextInput("2030");
+        Assert.Equal(original.AddYears(4), picker.Value, DatePickerComparers.DateTime);
 
         // Act
         var latest = DateTime.SpecifyKind(original, DateTimeKind.Utc);
@@ -40,7 +41,8 @@ public sealed class DatePickerForDateTimeTest
         scene.Window.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
 
         // Assert
-        Assert.Equal(latest.AddYears(4), picker.Value, DatePickerComparers.DateTime);
+        Assert.Equal(original.AddYears(4), picker.Value, DatePickerComparers.DateTime);
+        Assert.Equal(latest, picker.DefaultValue, DatePickerComparers.DateTime);
         Assert.Equal(1, changes);
     }
 

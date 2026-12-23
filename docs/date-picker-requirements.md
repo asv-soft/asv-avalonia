@@ -31,15 +31,9 @@ to runtime.
 
 ## Compatibility baseline
 
-Every use case supported by Avalonia's `DatePicker` or `CalendarDatePicker`
-must remain possible. This applies to standalone use, Historical properties
-and the compact and extended Property Editors. The gallery illustrates a
-subset of those use cases.
-
-Map each supported behavior in the project's Avalonia version to an equivalent
-interaction or configuration and a verification case. The prototype adapters
-for Avalonia's native pickers were removed in step 11. The typed controls
-support both Historical properties and the compact and extended Property Editors.
+The current scope is standalone use with ordinary Avalonia bindings.
+The compatibility review maps native picker behaviors to configuration and tests.
+Historical and Property Editor integrations are temporarily disabled.
 
 ## Presentation and interaction
 
@@ -73,8 +67,8 @@ the field opens the picker and supports keyboard selection with no free text
 entry. Clearing remains governed by `IsClearable` in every mode.
 
 Open the calendar with its button, Alt+Down or Ctrl+Down. In `PickerOnly`,
-clicking the field, Enter and Space also open it. Opening commits valid text
-and discards invalid input before moving focus into the calendar. Arrow keys
+clicking the field, Enter and Space also open it. Opening discards invalid
+input and starts from the latest accepted value. Arrow keys
 move focus without writing to the model. A click, Enter or Space confirms
 a choice on the finest grid. Today and Clear also commit and close the popup.
 Escape or an outside click discards navigation and keeps the value as it was
@@ -114,7 +108,7 @@ closes the grid and discards unconfirmed navigation.
 
 The three full-date pickers must support a text-only template that omits
 the calendar button, `PART_Popup` and `PART_Calendar`. Typing, validation,
-clearing, confirmation and cancellation must work without creating a
+clearing and error recovery must work without creating a
 `CalendarEditor`. Delegating text validation to the popup would break this
 contract.
 
@@ -144,7 +138,7 @@ Verify both templates with the same inputs. For example, with `Parts="Year"`
 and a value of `2026-04-14T15:30:00+03:00`, entering `2030` must produce
 `2030-04-14T15:30:00+03:00`. Excluding that day must prevent the update.
 Repeat with an empty value and the original timestamp as `DefaultValue`.
-Check that both templates follow the same draft and undo rules below.
+Both templates must update the bound value before Enter or focus loss.
 
 ## Display and selection are independent
 
@@ -163,11 +157,11 @@ Keep the resolved date as a `DateOnly` when exchanging it with the calendar.
 For values outside that calendar's range, display a localized unavailable
 message and preserve the value. Allow replacement with a supported full date.
 Use `EditFormat` on focus when supplied, otherwise retain `DisplayFormat`.
-Standalone fields and Property Editor rows keep the text stable during an
-edit while `Value` reflects incoming changes. Confirmation applies the input
-to the latest value. Escape or leaving an unchanged field displays that value
-without recording an edit.
-Discard pending input and validation errors when the data context changes,
+Each valid change updates `Value` immediately, including an allowed clear.
+Keep the text as typed until Enter or focus loss. At that point format valid
+input or show an error without writing again. Escape restores the latest
+accepted value. External value changes replace the text immediately.
+Discard incomplete input and validation errors when the data context changes,
 even if the next object has the same date.
 
 ### Relative display
@@ -191,8 +185,8 @@ reads “Tomorrow”. At local midnight it reads “Today”.
 
 The field refreshes at each local midnight and when reattached. While
 editing, show `EditFormat` or the absolute `DisplayFormat` when no edit
-format is set. Neither midnight nor switching the option replaces a draft
-or validation error, writes to the model or records history.
+format is set. Midnight and changes to the option preserve the current input,
+validation errors and model value.
 
 An explicit `TextConverter` takes precedence. Partial selections retain
 their configured formatting. A default without a selected value leaves the
@@ -257,7 +251,7 @@ control or bind them there. For example, this empty field opens on April 14.
 <asv:DatePickerForDateTimeOffset DefaultValue="2026-04-14T00:15:00+14:00" />
 ```
 
-### Reactive updates
+### Binding updates
 
 When the data context changes, both timestamp pickers explicitly refresh
 the bound value after Avalonia finishes rebinding. This prevents a partial
@@ -269,6 +263,7 @@ update before it reaches the setter when only the kind changes or the same
 instant gets a new offset. For example, `2026-04-14T00:15:00+14:00` becomes
 April 13 in UTC.
 
+<!--
 Historical properties subscribe directly to the R3 model. Publish model
 changes on the UI thread. Create the property with the matching nullable model type
 (`DateOnly?`, `DateTime?`, `DateTimeOffset?` or `int?`). The caller owns the
@@ -295,7 +290,13 @@ exact comparer or pass `equalityComparer: null` to emit every assignment.
 
 ## Property integrations and verification
 
-Historical properties commit accepted user selections directly.
+Historical properties apply each valid text change immediately, including
+intermediate numbers and permitted clears. Typing the digits of a standalone
+year one at a time can record 2, 20, 203 and 2030. Keep the typed digits
+unformatted until confirmation. External changes replace the input.
+Historical undo and redo update the field through the model. If the model
+already matches the saved value, invalid or incomplete text can remain
+visible. Press Escape to show the current value.
 The edit changes only the editable parts of the latest value. If the resulting
 date is impossible or blocked, the model and undo history stay unchanged.
 
@@ -330,13 +331,17 @@ editor.ItemsSource.Add(new PropertyDatePartPickerReactive("year", year)
 
 The row's read-only `Value` reflects the latest model value.
 To change it from code, update the model passed to the constructor.
-Only the text field holds a draft. `IsSync` is false while the user has pending
-text. Calling `Cancel()` on a draft restores the latest model value.
+The shared `PropertyDatePickerReactive<T>` view model holds the text draft.
+`IsSync` is false while the user has pending text, including a pending clear.
+Calling `Cancel()` restores the latest model value.
 
 Confirmation applies the user's input to the latest model value. Hidden date
 parts, time, kind and offset come from that value. If it is empty, the usual
 default rules apply.
-Undo restores the value immediately before confirmation.
+Undo restores the value immediately before confirmation. Undo and redo for
+the edited property replace its draft and clear input errors without moving
+focus, even when the model already contains the restored value. Leaving the
+field must not reapply the discarded text or add a history entry.
 
 Change picker settings and publish reactive model updates on the UI thread
 for both historical properties and Property Editor rows. Callers must marshal
@@ -359,6 +364,7 @@ history is enabled. Cancellation, model refresh, formatting, undo and redo
 create none. Exercise shared models, updates during editing, clearing and restoration,
 the seven part combinations, English and Russian display, and both relative
 display settings. Include a date rollover without a model change.
+-->
 
 ## Compatibility review
 
@@ -375,7 +381,7 @@ criteria. An open item has no equivalent public contract in the Asv pickers.
 |---|---|---|
 | Select a nullable timestamp with `SelectedDate` | Bind `DatePickerForDateTimeOffset.Value`. The wall time and offset survive edits. Use `InputMode="PickerOnly"` for selection without typing. | `SelectYear_WithOffsetValueOrDefault_PreservesTimeAndOffset` |
 | Show or hide day, month and year with `DayVisible`, `MonthVisible`, `YearVisible` | Select one of the seven nonempty `Parts` combinations. An empty mask is invalid. | `TryResolve_WithSelectedDate_ChangesOnlyEditableParts` and `TryResolve_UnsupportedParts_ReturnsFalse` |
-| Format each part with `DayFormat`, `MonthFormat`, `YearFormat` | Combine the tokens in `DisplayFormat` and optionally supply `EditFormat`. For automatic order use the default format or compose a pattern from the culture, as in `DatePickerExample`. Separate format properties and wheel columns are absent. | In the gallery compare numeric and named months in English and Russian, then type a new day. |
+| Format each part with `DayFormat`, `MonthFormat`, `YearFormat` | Combine the tokens in `DisplayFormat` and optionally supply `EditFormat`. For automatic order use the default format or compose a pattern from the culture, as in `DatePickerExample`. Separate format properties and wheel columns are absent. | Compare numeric and named months in English and Russian, then type a new day. |
 | Limit years with `MinYear` and `MaxYear` | Set `MinDate` to January 1 and `MaxDate` to December 31 for Gregorian years. Configure the native default window of 100 years on either side explicitly if required. Tightening limits does not clamp the model. | `IsAllowed_WithBoundsAndBlackouts_IncludesLimitsAndExcludesBlockedDays`. Manually check both endpoints and an existing out-of-range selection. |
 | Navigate, accept or dismiss the wheel picker | The grid opens at the finest selectable level. Heading buttons change levels. Arrows move focus. Enter, Space or a click at the finest level accepts. Escape dismisses. There is no separate wheel confirmation step. | `Navigate_WithAllParts_WritesToBindingOnlyWhenDayIsChosen` and `Navigate_WithYearGrid_SkipsExcludedYearsAndCommitsOnlyOnSpace` |
 
@@ -383,7 +389,7 @@ criteria. An open item has no equivalent public contract in the Asv pickers.
 
 | Native scenario | Asv configuration or difference | Check |
 |---|---|---|
-| Bind `SelectedDate`, type or pick a date | Bind `DatePickerForDateTime.Value` with `TextAndPicker`. For dates without time use `DatePickerForDateOnly`. | `Enter_WithBoundValue_PreservesTimeAndKind` and `Navigate_WithPendingText_CommitsTextThenWaitsForConfirmation` |
+| Bind `SelectedDate`, type or pick a date | Bind `DatePickerForDateTime.Value` with `TextAndPicker`. For dates without time use `DatePickerForDateOnly`. | `Enter_WithBoundValue_PreservesTimeAndKind` and `Navigate_AfterValidText_UsesTypedDateAndWaitsForGridSelection` |
 | Short, long and custom `SelectedDateFormat` with `CustomDateFormatString` | Set `DisplayFormat` to `d`, `D` or a custom date pattern. Input follows the display pattern unless `EditFormat` is set. | `Focus_WithoutEditFormat_UsesDisplayFormatForInput` and `Focus_WithEditFormat_SwitchesFormatsWithoutUpdatingModel` |
 | Convert text with `TextConverter` | Adapt the converter to accept and return `DateOnly` on the date side, including for timestamp fields. | `Enter_WithTextConverter_ChangesOnlySelectedParts` |
 | Restrict the range with `DisplayDateStart` and `DisplayDateEnd` | `MinDate` and `MaxDate` restrict selection. A browsing boundary is an open item. Users can still inspect excluded periods. | `Navigate_OutsideSelectionLimits_ShowsDisabledDaysAndAllowsReturn` |
@@ -394,17 +400,16 @@ criteria. An open item has no equivalent public contract in the Asv pickers.
 | Control `IsDropDownOpen` and observe `CalendarOpened` or `CalendarClosed` | The opener, Alt+Down and Ctrl+Down support interactive use. Programmatic popup control and lifecycle events are open. | `Dismiss_AfterChangingFocus_KeepsTheDateCommittedOnOpen`. Check the public API for a bindable open flag and both events before migrating a popup-driven workflow. |
 | Customize `PlaceholderText`, `UseFloatingPlaceholder`, `PlaceholderForeground` and their aliases `Watermark`, `UseFloatingWatermark`, `WatermarkForeground` | The theme supplies localized prompts. Customization requires styling or replacing the template's `PART_TextBox`. There are no equivalent field properties. | Inspect an empty field in each input mode and test any custom theme in both light and dark variants. |
 
-### Shared contracts and reactive integrations
+### Shared contracts
 
 | Scenario | Asv configuration or difference | Check |
 |---|---|---|
 | Edit dates in a non-Gregorian calendar | The [native wheels](https://github.com/AvaloniaUI/Avalonia/blob/12.1.4/src/Avalonia.Controls/DateTimePickers/DatePickerPresenter.cs#L149-L157) and [native grid](https://github.com/AvaloniaUI/Avalonia/blob/12.1.4/src/Avalonia.Controls/Calendar/CalendarItem.cs#L46) use Gregorian arithmetic. Asv uses the field's calendar for navigation and input. | `Navigate_WithPersianCalendar_ShowsNextMonthWithoutSelecting`, `SelectMonth_InHebrewLeapYear_OffersThirteenMonths` and `TryParse_WithExplicitEra_RespectsEnteredEra` |
-| Change only the year of a leap day | The [native year selector](https://github.com/AvaloniaUI/Avalonia/blob/12.1.4/src/Avalonia.Controls/DateTimePickers/DatePickerPresenter.cs#L490-L499) can clamp the day and reset the time. Asv rejects impossible combinations and preserves the timestamp. | `TryResolve_LeapDayInNonLeapYear_RejectsYearChange` and `Enter_WithValueOrDefault_PreservesClockTimeOffsetAndHiddenDate` |
-| `Clear()` and nullable selection | `Clear()` sets the value to null when `IsClearable` permits it. | `Clear_AfterEdit_RetainsTwoWayBinding` and `Enter_WithDeletedText_RespectsIsClearable` |
-| Observe `SelectedDateChanged` | Observe `ValueProperty` or the model. In a Property Editor row, a calendar choice applies immediately while typed input can remain a draft. | `ChooseDay_InsideCalendar_AppliesOnceBeforeLeaving` and `Pencil_AfterTyping_CommitsOnceWithoutMovingTheField` |
+| Change only the year of a leap day | The [native year selector](https://github.com/AvaloniaUI/Avalonia/blob/12.1.4/src/Avalonia.Controls/DateTimePickers/DatePickerPresenter.cs#L490-L499) can clamp the day and reset the time. Asv rejects impossible combinations and preserves the timestamp. | `TryResolve_LeapDayInNonLeapYear_RejectsYearChange` and `Type_WithValueOrDefault_PreservesClockTimeOffsetAndHiddenDate` |
+| `Clear()` and nullable selection | `Clear()` sets the value to null when `IsClearable` permits it. | `Clear_AfterValidInput_ClearsModelAndHidesButton` and `Enter_WithDeletedText_RespectsIsClearable` |
+| Observe `SelectedDateChanged` | Observe `ValueProperty` or the bound model. | `Type_WithFullDate_UpdatesBoundValueBeforeEnter` and `TypeYear_UpdatesValuePerDigitWithoutMovingTheCaret` |
 | Set `VerticalContentAlignment` in either picker or `HorizontalContentAlignment` in CalendarDatePicker | Use a template style for the inner text box. The native content alignment properties have no direct field equivalent. | Inspect `PART_TextBox` in the text-only and popup templates after applying the style. |
 | Assign values from styles | `Value` and `DefaultValue` on the timestamp fields and `Culture` are direct properties. Bind or assign them on the control. | Inspect the property registrations and run `BindCulture_WithSameNameAndDifferentCalendar_RefreshesTextWithoutChangingDate`. |
-| Undo and redo in Historical and both Property Editor layouts | Both integrations apply calendar choices immediately. Reactive property rows also support text drafts. | `Enter_WithSharedDate_CommitsOnceAndRefreshesBothPickersOnUndo`, `Editor_WithAllModelTypes_ResolvesTypedPickers` and `Undo_AfterOpeningAndChoosingAnotherDay_RestoresTypedTimestampThenOriginal` |
 
 The open items above prevent a claim of complete native compatibility. A single independent
 numeric part uses `DatePartPicker`. A combination such as month and year currently edits

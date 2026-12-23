@@ -11,7 +11,7 @@ public sealed class DatePickerForDateOnly : CalendarPickerBase
         DateOnly?
     >(nameof(Value), defaultBindingMode: BindingMode.TwoWay);
 
-    /// <summary>Gets or sets the committed date. Pending text is kept in the editor.</summary>
+    /// <summary>Gets or sets the selected date.</summary>
     public DateOnly? Value
     {
         get => GetValue(ValueProperty);
@@ -48,7 +48,7 @@ public sealed class DatePickerForDateOnly : CalendarPickerBase
         }
         if (change.Property == ValueProperty)
         {
-            RefreshValueText();
+            RefreshText();
         }
     }
 }

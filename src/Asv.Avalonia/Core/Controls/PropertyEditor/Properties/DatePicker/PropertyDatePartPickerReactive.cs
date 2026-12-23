@@ -1,3 +1,4 @@
+/*
 using R3;
 
 namespace Asv.Avalonia;
@@ -24,8 +25,7 @@ public sealed class PropertyDatePartPickerReactive : PropertyDatePickerReactive<
         ReactiveProperty<int?> model,
         bool enableUndo = true
     )
-        : base(id, undo => DatePickerPropertyCore.Create(model, enableUndo ? undo : null, "Value"))
-    { }
+        : base(id, model, enableUndo) { }
 
     /// <inheritdoc cref="DatePartPicker.Part"/>
     public DatePart Part
@@ -48,3 +48,4 @@ public sealed class PropertyDatePartPickerReactive : PropertyDatePickerReactive<
         set => SetField(ref field, value);
     }
 }
+*/

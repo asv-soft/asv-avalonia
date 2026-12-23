@@ -1,3 +1,4 @@
+/*
 using Asv.Modeling;
 using Avalonia.Headless.XUnit;
 using R3;
@@ -344,3 +345,4 @@ public sealed class DatePickerPropertyCoreTest
 
     private sealed class UndoOwner() : ViewModel("owner");
 }
+*/

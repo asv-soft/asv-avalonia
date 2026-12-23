@@ -1,3 +1,5 @@
+<UserControl xmlns="https://github.com/avaloniaui" />
+<!--
 <UserControl
     x:Name="PART_Root"
     xmlns="https://github.com/avaloniaui"
@@ -205,3 +207,4 @@
         </Grid>
     </Border>
 </UserControl>
+-->

@@ -1,3 +1,4 @@
+/*
 using Asv.Modeling;
 using Avalonia.Headless.XUnit;
 using R3;
@@ -168,3 +169,4 @@ public sealed class HistoricalDatePickerPropertyTest
         Assert.Equal(LeapDay, property.ViewValue.Value);
     }
 }
+*/

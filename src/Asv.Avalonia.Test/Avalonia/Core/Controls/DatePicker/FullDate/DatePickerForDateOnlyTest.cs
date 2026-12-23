@@ -50,24 +50,27 @@ public sealed class DatePickerForDateOnlyTest
     }
 
     [AvaloniaFact]
-    public void Enter_WithFullDate_UpdatesBoundValueOnlyOnConfirmation()
+    public void Type_WithFullDate_UpdatesBoundValueBeforeEnter()
     {
         // Arrange
         using var scene = new Scene(DateInputMode.TextOnly);
+        var changes = new List<DateOnly?>();
+        using var subscription = scene.Model.Skip(1).Subscribe(changes.Add);
 
         // Act
         scene.Type(LeapDay.ToString("d"));
-        var pending = scene.Model.Value;
+        var typed = scene.Model.Value;
         scene.Enter();
+        scene.After.Focus();
 
         // Assert
-        Assert.Equal(Original, pending);
-        Assert.Equal(LeapDay, scene.Model.Value);
+        Assert.Equal(LeapDay, typed);
+        Assert.Equal(LeapDay, Assert.Single(changes));
         Assert.Empty(scene.Picker.GetTemplateDescendants().OfType<Popup>());
     }
 
     [AvaloniaFact]
-    public void Leave_WithFullDate_CommitsInput()
+    public void Leave_WithFullDate_KeepsTypedValue()
     {
         // Arrange
         using var scene = new Scene();
@@ -81,19 +84,20 @@ public sealed class DatePickerForDateOnlyTest
     }
 
     [AvaloniaFact]
-    public void Escape_WithPendingDate_RestoresOriginalText()
+    public void Escape_WithIncompleteDate_RestoresLastAcceptedValue()
     {
         // Arrange
         using var scene = new Scene();
         scene.Type(LeapDay.ToString("d"));
+        scene.Type("invalid");
 
         // Act
         scene.Escape();
         scene.After.Focus();
 
         // Assert
-        Assert.Equal(Original.ToString("d"), scene.Input.Text);
-        Assert.Equal(Original, scene.Model.Value);
+        Assert.Equal(LeapDay.ToString("d"), scene.Input.Text);
+        Assert.Equal(LeapDay, scene.Model.Value);
     }
 
     [AvaloniaTheory]
@@ -120,7 +124,7 @@ public sealed class DatePickerForDateOnlyTest
     }
 
     [AvaloniaFact]
-    public void Clear_WithPendingText_ClearsModelAndHidesButton()
+    public void Clear_AfterValidInput_ClearsModelAndHidesButton()
     {
         // Arrange
         using var scene = new Scene();
@@ -136,7 +140,7 @@ public sealed class DatePickerForDateOnlyTest
         scene.Flush();
 
         // Assert
-        Assert.Null(Assert.Single(updates));
+        Assert.Equal([LeapDay, null], updates);
         Assert.Null(scene.Model.Value);
         Assert.True(string.IsNullOrEmpty(scene.Input.Text));
         Assert.False(scene.Clear.IsEffectivelyVisible);
@@ -155,6 +159,7 @@ public sealed class DatePickerForDateOnlyTest
 
         // Act
         scene.Delete();
+        Assert.Equal(clearable ? null : Original, scene.Model.Value);
         scene.Enter();
 
         // Assert
@@ -163,12 +168,12 @@ public sealed class DatePickerForDateOnlyTest
     }
 
     [AvaloniaFact]
-    public void Leave_AfterContextChangeWithSameDate_DiscardsPreviousDraft()
+    public void Leave_AfterContextChangeWithSameDate_DiscardsIncompleteText()
     {
         // Arrange
         using var scene = new Scene();
         using var next = new BindableReactiveProperty<DateOnly?>(Original);
-        scene.Type(LeapDay.ToString("d"));
+        scene.Type("2024-02-");
 
         // Act
         scene.Window.DataContext = next;
@@ -205,7 +210,7 @@ public sealed class DatePickerForDateOnlyTest
     }
 
     [AvaloniaFact]
-    public void Model_AfterUserEdit_PreservesPendingYearAndRetainsBinding()
+    public void Model_AfterUserEdit_ReplacesTextAndRetainsBinding()
     {
         // Arrange
         using var scene = new Scene();
@@ -213,7 +218,8 @@ public sealed class DatePickerForDateOnlyTest
         scene.Enter();
         scene.Picker.Parts = DateParts.Year;
         scene.Picker.Culture = CultureInfo.InvariantCulture;
-        scene.Type("2030");
+        scene.Type("2028");
+        Assert.Equal(LeapDay.AddYears(4), scene.Model.Value);
 
         // Act
         scene.Model.Value = Original;
@@ -221,9 +227,9 @@ public sealed class DatePickerForDateOnlyTest
         scene.After.Focus();
 
         // Assert
-        Assert.Equal(("2030", Original), editing);
-        Assert.Equal(Original.AddYears(4), scene.Model.Value);
-        Assert.Equal("2030", scene.Input.Text);
+        Assert.Equal(("2026", Original), editing);
+        Assert.Equal(Original, scene.Model.Value);
+        Assert.Equal("2026", scene.Input.Text);
     }
 
     [AvaloniaTheory]

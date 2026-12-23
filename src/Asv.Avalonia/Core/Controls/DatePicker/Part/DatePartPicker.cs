@@ -187,11 +187,7 @@ public sealed class DatePartPicker : DatePickerBase
         {
             ClosePicker();
         }
-        if (change.Property == ValueProperty)
-        {
-            RefreshValueText();
-        }
-        else if (change.Property == PartProperty)
+        if (valueOrPartChanged)
         {
             RefreshText();
         }

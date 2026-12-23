@@ -20,7 +20,6 @@ or enter a Japanese date with its era.
 | Store a date or one number | `CalendarDatePicker` stores a `DateTime?` and `DatePicker` stores a `DateTimeOffset?`. | Bind a `DateOnly?` directly or store a single day, month or year as an `int?`. |
 | Edit only the year of a timestamp | [Changing the year in DatePicker](https://github.com/AvaloniaUI/Avalonia/blob/12.1.4/src/Avalonia.Controls/DateTimePickers/DatePickerPresenter.cs#L490-L499) can move February 29 to February 28 and reset the time to midnight. | `Parts="Year"` preserves the day, time and offset. Entering a non-leap year for February 29 fails validation. |
 | Show a readable date and type a short one | `CalendarDatePicker` exposes a date format and a custom converter. | Set `DisplayFormat` and `EditFormat` independently. Enable `UseRelativeDates` to show Today while the field is idle. |
-| Confirm or undo an edit | The application handles drafts and history around `SelectedDate`. | Historical properties and Property Editor rows record accepted edits. Users can cancel typed text before opening the picker. |
 
 See [migration limits](#migrating-from-avalonia) if you need native popup events or raw text binding.
 
@@ -71,17 +70,18 @@ All four fields support `TextAndPicker` (the default), `TextOnly` and `PickerOnl
 Use `TextOnly` to omit the popup entirely. In `PickerOnly`, clicking the field or pressing
 Enter or Space opens the grid. In both popup modes, Alt+Down and Ctrl+Down also open it.
 
-- Press Enter or leave the field to commit typed text. Escape restores the latest model value.
-- Opening the picker accepts valid text and discards invalid text before navigation.
+- Each valid change updates `Value` immediately. In a year field, typing `2030` can
+  produce `2`, `20`, `203` and `2030` while the text follows your keystrokes.
+- Press Enter or leave the field to format valid input or show a validation error.
+  Invalid text leaves `Value` unchanged. Escape or opening the picker restores the
+  latest accepted value.
 - Use the arrows to move focus. Select the heading to move up a level. Click a choice or
   press Enter or Space at the finest level to accept it. Escape cancels navigation.
 - Use the clear button or call `Clear()` to set the value to null. Set `IsClearable="False"`
   to prevent clearing through the field.
 
-In standalone fields and Property Editor rows, model updates preserve your input while
-you edit. Confirmation uses the latest value for hidden date parts, time and offset
-or kind. For example, if you type `2030` in a year field and the model changes
-to May 19, 2027, confirming sets May 19, 2030.
+A change to `Value` from the model replaces the text even while the field has focus.
+Edits to a timestamp preserve hidden date parts, time and offset or kind.
 
 For a full date, `Parts` accepts `All`, `DayMonth`, `MonthYear`, `DayYear`, `Day`, `Month`
 or `Year`. The popup opens at the finest editable level and skips hidden levels.
@@ -109,9 +109,7 @@ the typed default. If both are empty, the first selection uses midnight with
 
 ### Restrict day selection
 
-Change picker settings and update reactive models on the UI thread. This applies
-to both historical properties and Property Editor rows. If a result arrives on
-a background thread, dispatch it to the UI thread before updating the model.
+Change picker settings and update bound values on the UI thread.
 
 `MinDate` and `MaxDate` include their endpoints. Each pair in `BlackoutDates` excludes both
 endpoints and all days between them. These restrictions apply to typing, grid choices and
@@ -152,9 +150,8 @@ var field = new Asv.Avalonia.DatePickerForDateOnly
 };
 ```
 
-Try **Persian calendar** in **Controls Gallery → Historical Controls** or at the bottom
-of **Property Editor**. Enter `1403/01/01` and confirm. The Gregorian examples show
-March 20, 2024. Both calendars edit the same `DateOnly`.
+Enter `1403/01/01` in this field to set `Value` to March 20, 2024.
+Bind a second field with a Gregorian culture to the same date to see both representations.
 
 Enable `UseRelativeDates` to show yesterday, today and tomorrow for full dates at rest.
 The comparison uses the system's local day. Editing still uses an absolute date.
@@ -162,6 +159,7 @@ For custom text, supply an `IValueConverter` through `TextConverter`. Its `Conve
 receives a `DateOnly` and returns text. Its `ConvertBack` should return a `DateOnly`
 for valid input. A converter takes precedence over patterns and relative labels.
 
+<!--
 ## Add undo and redo
 
 Both a Historical property and a [Property Editor](property-editor.md) row support undo
@@ -217,11 +215,21 @@ or number grid commits valid text and discards invalid input. Escape in the popu
 cancels navigation and keeps the value committed on opening. Choosing a different
 value creates a separate undo entry.
 
-In the Property Editor, you can also confirm typed text with the pencil or by leaving the row.
+With a Historical property, typing a standalone year one digit at a time can
+record `2`, `20`, `203` and `2030`. Each distinct accepted value is an undo step.
+Incomplete dates and invalid numbers leave the model unchanged. If the model
+already contains the value restored by Undo or Redo, the field can keep that
+input. Press Escape to display the current model value.
+
+In the Property Editor, you can also confirm typed text with the pencil or by leaving
+the row. Undo and redo replace unconfirmed text with the saved value and keep focus.
+For example, if you change the day from 15 to 16, confirm it and then type 17,
+Undo shows 15 and Redo shows 16.
 
 For a standalone number use `PropertyDatePartPickerReactive` with a `ReactiveProperty<int?>`
 and set `Part`. Both row constructors accept `enableUndo: false`. Give each editor its own
 row instance and attach its owner to the [undo and redo](undo-redo.md) routing tree.
+-->
 
 ## Migrating from Avalonia
 
@@ -233,5 +241,5 @@ popup state, or the native popup and validation events. Keep the native control 
 application depends on those contracts.
 
 In Avalonia 12.1.4, an ordinary two-way binding can skip a change of `Kind` alone or an
-offset change representing the same instant. For these updates, use the reactive adapters
-and ensure the source emits the replacement, for example with `model.OnNext(value)`.
+offset change representing the same instant. If the distinction matters, assign the
+new timestamp directly to the picker or ensure your binding delivers the change.

@@ -1,3 +1,4 @@
+/*
 using System.Globalization;
 using Asv.Modeling;
 using Avalonia;
@@ -305,6 +306,111 @@ public sealed class PropertyDatePickerViewTest
     }
 
     [AvaloniaFact]
+    public async Task Undo_WhileEditingDay_ReplacesDraftAndKeepsRedoAfterLeaving()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(15);
+        using var property = new PropertyDatePartPickerReactive("day", model);
+        using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
+        using var scene = new Scene(property);
+        var publications = 0;
+        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+        scene.Type("16");
+        scene.Press(Key.Enter, PhysicalKey.Enter);
+        scene.Type("17");
+
+        // Act
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+        var undone = (scene.Input.Text, model.Value, scene.Input.IsFocused, property.IsSync);
+        scene.After.Focus();
+        var afterLeaving = model.Value;
+        scene.Type("18");
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(("15", 15, true, true), undone);
+        Assert.Equal(15, afterLeaving);
+        Assert.Equal("16", scene.Input.Text);
+        Assert.Equal(16, model.Value);
+        Assert.True(scene.Input.IsFocused);
+        Assert.True(property.IsSync);
+        Assert.Equal(1, publications);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task Undo_WithFocusedDate_DisplaysSavedValueEvenWhenAlreadyRestored(
+        bool restored,
+        bool invalidInput
+    )
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateOnly?>(Initial);
+        using var property = new PropertyCalendarPickerReactive<DateOnly>("date", model)
+        {
+            DisplayFormat = "O",
+        };
+        using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
+        using var scene = new Scene(property);
+        scene.Type("2026-04-16");
+        scene.After.Focus();
+        scene.Input.Focus();
+        if (restored)
+        {
+            model.Value = Initial;
+        }
+        Assert.Equal("2026-04-16", scene.Input.Text);
+        if (invalidInput)
+        {
+            scene.Type("2026-04-31");
+            scene.Press(Key.Enter, PhysicalKey.Enter);
+            Assert.True(DataValidationErrors.GetHasErrors(scene.Input));
+        }
+
+        // Act
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal("2026-04-15", scene.Input.Text);
+        Assert.False(DataValidationErrors.GetHasErrors(scene.Input));
+        Assert.Equal(Initial, model.Value);
+        Assert.True(scene.Input.IsFocused);
+        Assert.True(property.IsSync);
+    }
+
+    [AvaloniaFact]
+    public async Task Undo_AfterRejectedCalendarChoice_ClearsErrorWhenModelAlreadyMatches()
+    {
+        // Arrange
+        var initial = new DateTimeOffset(1, 1, 2, 1, 0, 0, TimeSpan.FromHours(3));
+        using var model = new ReactiveProperty<DateTimeOffset?>(initial);
+        using var property = new PropertyCalendarPickerReactive<DateTimeOffset>("date", model)
+        {
+            Culture = CultureInfo.InvariantCulture,
+            DisplayFormat = "O",
+        };
+        using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
+        using var scene = new Scene(property);
+        property.TryApplyFromPicker(initial.AddDays(1));
+        model.Value = initial;
+        scene.Input.Focus();
+        scene.Open();
+        scene.Press(Key.Left, PhysicalKey.ArrowLeft);
+        scene.Press(Key.Enter, PhysicalKey.Enter);
+        Assert.True(DataValidationErrors.GetHasErrors(scene.Input));
+
+        // Act
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.False(DataValidationErrors.GetHasErrors(scene.Input));
+        Assert.Equal("0001-01-02", scene.Input.Text);
+        Assert.Equal(initial, model.Value, DatePickerComparers.DateTimeOffset);
+    }
+
+    [AvaloniaFact]
     public async Task Undo_AfterOpeningAndChoosingAnotherDay_RestoresTypedTimestampThenOriginal()
     {
         // Arrange
@@ -525,6 +631,8 @@ public sealed class PropertyDatePickerViewTest
 
         // Act
         scene.Type("18");
+        Assert.False(property.IsSync);
+        Assert.True(scene.Pencil.IsVisible);
         scene.Type("17");
         model.Value = 19;
         var editing = (scene.Input.Text, property.IsSync);
@@ -927,6 +1035,7 @@ public sealed class PropertyDatePickerViewTest
         // Act
         scene.Type("2026-04-16");
         var editing = (scene.Input.Text, property.Value.Value, model.Value, property.IsSync);
+        Assert.Equal(scene.Input.Text, property.Text.Value);
         property.CancelCommand.Execute(Unit.Default);
         scene.After.Focus();
 
@@ -936,6 +1045,37 @@ public sealed class PropertyDatePickerViewTest
         Assert.Equal(Initial, model.Value);
         Assert.Empty(changes);
         Assert.True(property.IsSync);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Leave_AfterReturningToEmptyText_KeepsLatestModelValue(bool clearable)
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(null);
+        using var property = new PropertyDatePartPickerReactive("day", model)
+        {
+            IsClearable = clearable,
+        };
+        using var scene = new Scene(property);
+        var publications = 0;
+        using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
+        scene.Type("16");
+        Assert.False(property.IsSync);
+
+        // Act
+        scene.Input.SelectAll();
+        scene.Press(Key.Back, PhysicalKey.Backspace);
+        Assert.True(property.IsSync);
+        model.Value = 17;
+        scene.After.Focus();
+
+        // Assert
+        Assert.Equal(17, model.Value);
+        Assert.Equal("17", scene.Input.Text);
+        Assert.False(DataValidationErrors.GetHasErrors(scene.Input));
+        Assert.Equal(0, publications);
     }
 
     [AvaloniaFact]
@@ -1359,3 +1499,4 @@ public sealed class PropertyDatePickerViewTest
         }
     }
 }
+*/

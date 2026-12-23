@@ -14,6 +14,8 @@ public sealed class HistoricalControlsPageViewModelConfig
 {
     public double Speed { get; set; } = -1;
     public double Time { get; set; } = -1;
+
+    /*
     public DateOnly? PlainDate { get; set; } = DateOnly.FromDateTime(DatePickerExample.SampleDate);
     public DateTime? CalendarDate { get; set; } = DatePickerExample.SampleDate;
 
@@ -29,6 +31,7 @@ public sealed class HistoricalControlsPageViewModelConfig
     public int? Day { get; set; } = DatePickerExample.SampleDate.Day;
     public int? Month { get; set; } = DatePickerExample.SampleDate.Month;
     public int? Year { get; set; } = DatePickerExample.SampleDate.Year;
+    */
     public bool IsTurnedOn { get; set; } = false;
     public string StringPropWithoutValidation { get; set; } = string.Empty;
     public string StringPropWithOneValidation { get; set; } = string.Empty;
@@ -105,6 +108,7 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
             .SetRoutableParent(this)
             .DisposeItWith(Disposable);
 
+        /*
         var dates = new HistoricalControlsPageViewModelConfig();
         PlainDate = HistoricalDatePickerProperty
             .Create(
@@ -136,6 +140,7 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
                 .Create(id, new ReactiveProperty<int?>(value).AddTo(ref DisposableBag))
                 .SetRoutableParent(this)
                 .DisposeItWith(Disposable);
+        */
 
         ReadOnlyTime = new HistoricalUnitProperty<TimeSpanUnit>(
             "read-only-time",
@@ -226,12 +231,14 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
 
         TrackLayout(_speed);
         TrackLayout(_time);
+        /*
         TrackLayout(PlainDate.ModelValue);
         TrackLayout(CalendarDate.ModelValue);
         TrackLayout(DateWithOffset.ModelValue);
         TrackLayout(Day.ModelValue);
         TrackLayout(Month.ModelValue);
         TrackLayout(Year.ModelValue);
+        */
         TrackLayout(_isTurnedOn);
         TrackLayout(_stringWithoutValidation);
         TrackLayout(_stringWithOneValidation);
@@ -252,6 +259,8 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
     public ReactiveCommand TurnOn { get; }
     public HistoricalUnitProperty<VelocityUnit> Speed { get; }
     public HistoricalUnitProperty<TimeSpanUnit> Time { get; }
+
+    /*
     public HistoricalDatePickerProperty<DateOnly> PlainDate { get; }
     public HistoricalDatePickerProperty<DateTime> CalendarDate { get; }
 
@@ -260,6 +269,7 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
     public HistoricalDatePickerProperty<int> Day { get; }
     public HistoricalDatePickerProperty<int> Month { get; }
     public HistoricalDatePickerProperty<int> Year { get; }
+    */
     public HistoricalUnitProperty<TimeSpanUnit> ReadOnlyTime { get; }
     public HistoricalBoolProperty IsTurnedOn { get; }
     public HistoricalStringProperty StringPropWithoutValidation { get; }
@@ -274,12 +284,14 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
         yield return IsTurnedOn;
         yield return Speed;
         yield return Time;
+        /*
         yield return PlainDate;
         yield return CalendarDate;
         yield return DateWithOffset;
         yield return Day;
         yield return Month;
         yield return Year;
+        */
         yield return StringPropWithoutValidation;
         yield return StringPropWithOneValidation;
         yield return StringPropWithManyValidations;
@@ -305,12 +317,15 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
     {
         var speed = Speed.ModelValue.Value;
         var time = Time.ModelValue.Value;
+        /*
         var date = DateWithOffset.ModelValue.Value;
+        */
         return new HistoricalControlsPageViewModelConfig
         {
             IsTurnedOn = IsTurnedOn.ViewValue.Value,
             Speed = double.IsFinite(speed) ? speed : -1,
             Time = double.IsFinite(time) ? time : -1,
+            /*
             PlainDate = PlainDate.ModelValue.Value,
             CalendarDate = CalendarDate.ModelValue.Value,
             Date = date?.DateTime,
@@ -318,6 +333,7 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
             Day = Day.ModelValue.Value,
             Month = Month.ModelValue.Value,
             Year = Year.ModelValue.Value,
+            */
             StringPropWithoutValidation =
                 StringPropWithoutValidation.ViewValue.Value ?? string.Empty,
             StringPropWithOneValidation =
@@ -333,12 +349,14 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
     private void LoadLayout(HistoricalControlsPageViewModelConfig config)
     {
         IsTurnedOn.ModelValue.Value = config.IsTurnedOn;
+        /*
         PlainDate.ModelValue.Value = config.PlainDate;
         CalendarDate.ModelValue.OnNext(config.CalendarDate);
         DateWithOffset.ModelValue.OnNext(config.DateWithOffset);
         Day.ModelValue.Value = config.Day;
         Month.ModelValue.Value = config.Month;
         Year.ModelValue.Value = config.Year;
+        */
         if (config.Speed >= 0)
         {
             Speed.ModelValue.Value = config.Speed;

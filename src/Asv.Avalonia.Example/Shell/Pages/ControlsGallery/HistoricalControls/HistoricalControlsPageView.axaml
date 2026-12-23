@@ -15,6 +15,7 @@
         <example:HistoricalControlsPageViewModel />
     </Design.DataContext>
 
+    <!--
     <UserControl.Resources>
         <DataTemplate x:Key="DateFormatRow" x:DataType="example:DatePickerExample">
             <Grid ColumnDefinitions="136,*" ColumnSpacing="6" Margin="0,3">
@@ -33,6 +34,7 @@
             </Grid>
         </DataTemplate>
     </UserControl.Resources>
+    -->
 
     <ScrollViewer Margin="16" VerticalScrollBarVisibility="Auto">
         <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,16,*" HorizontalAlignment="Stretch">
@@ -199,6 +201,7 @@
                             </ComboBox>
                         </Grid>
                     </Grid>
+                    <!--
                     <TextBlock
                         Classes="h2"
                         Text="{x:Static example:RS.HistoricalControlsPageView_CalendarDate}"
@@ -328,6 +331,7 @@
                             asv:HistoricalDatePicker.Property="{Binding Year}"
                         />
                     </Grid>
+                    -->
                 </StackPanel>
             </Border>
 
@@ -339,6 +343,7 @@
                 CornerRadius="6"
             >
                 <StackPanel Spacing="10">
+                    <!--
                     <TextBlock
                         Classes="h2"
                         Text="{x:Static example:RS.HistoricalControlsPageView_Date}"
@@ -364,6 +369,7 @@
                         ItemsSource="{x:Static example:DatePickerExample.PartialDates}"
                         ItemTemplate="{StaticResource DateFormatRow}"
                     />
+                    -->
                     <TextBlock
                         Classes="h2"
                         Text="{x:Static example:RS.HistoricalControlsPageView_Validation}"

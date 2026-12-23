@@ -25,7 +25,7 @@ public sealed class DatePickerForDateTimeOffset : CalendarPickerBase
         {
             if (SetTimestamp(ValueProperty, ref field, value, DatePickerComparers.DateTimeOffset))
             {
-                RefreshValueText();
+                RefreshText();
             }
         }
     }

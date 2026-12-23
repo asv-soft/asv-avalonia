@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using R3;
 using Xunit;
@@ -49,7 +50,7 @@ public sealed class DatePickerForDateTimeOffsetTest
     [AvaloniaTheory]
     [InlineData(true)]
     [InlineData(false)]
-    public void Enter_WithValueOrDefault_PreservesClockTimeOffsetAndHiddenDate(bool hasValue)
+    public void Type_WithValueOrDefault_PreservesClockTimeOffsetAndHiddenDate(bool hasValue)
     {
         // Arrange
         var original = new DateTimeOffset(
@@ -74,9 +75,11 @@ public sealed class DatePickerForDateTimeOffsetTest
         );
         using var scene = new DatePickerTestScene(picker);
         var empty = string.IsNullOrEmpty(scene.Input.Text);
+        scene.Input.Focus();
+        scene.Input.SelectAll();
 
         // Act
-        scene.Enter("2030");
+        scene.Window.KeyTextInput("2030");
 
         // Assert
         Assert.Equal(!hasValue, empty);

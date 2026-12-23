@@ -29,6 +29,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
     )
         : base(PageId, context)
     {
+        /*
         var sample = DatePickerExample.SampleDate;
         PlainDate = new BindableReactiveProperty<DateOnly?>(DateOnly.FromDateTime(sample)).AddTo(
             ref DisposableBag
@@ -40,6 +41,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         Day = new BindableReactiveProperty<int?>(sample.Day).AddTo(ref DisposableBag);
         Month = new BindableReactiveProperty<int?>(sample.Month).AddTo(ref DisposableBag);
         Year = new BindableReactiveProperty<int?>(sample.Year).AddTo(ref DisposableBag);
+        */
 
         DisplayNameProperty = CreateDisplayNameProperty();
         OperationProfileProperty = CreateOperationProfileProperty();
@@ -156,7 +158,9 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
             .SetRoutableParent(this)
             .DisposeItWith(Disposable);
 
+        /*
         AddDateFormats(ExtendedPropertyEditor);
+        */
 
         GeoPoint.Subscribe(x =>
         {
@@ -244,7 +248,9 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         editor.ItemsSource.Add(optimizationModeProperty);
         editor.ItemsSource.Add(actionButtonProperty);
         editor.ItemsSource.Add(toggleSwitchProperty);
+        /*
         AddDateProperties(editor);
+        */
         editor.ItemsSource.Add(throttleSliderProperty);
         editor.ItemsSource.Add(altitudeUnitProperty);
         editor.ItemsSource.Add(throttleUnitProperty);
@@ -337,6 +343,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         return editor;
     }
 
+    /*
     /// <summary>Each editor owns its drafts. Only confirmed values are shared across rows.</summary>
     private void AddDateProperties(PropertyEditorViewModel editor)
     {
@@ -444,6 +451,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
             );
         }
     }
+    */
 
     private PropertyTextBoxViewModel CreateDisplayNameProperty()
     {
@@ -826,12 +834,14 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         }
     }
 
+    /*
     public BindableReactiveProperty<DateOnly?> PlainDate { get; }
     public BindableReactiveProperty<DateTime?> CalendarDate { get; }
     public BindableReactiveProperty<DateTimeOffset?> DateWithOffset { get; }
     public BindableReactiveProperty<int?> Day { get; }
     public BindableReactiveProperty<int?> Month { get; }
     public BindableReactiveProperty<int?> Year { get; }
+    */
 
     public BindableReactiveProperty<double> Altitude { get; } = new();
     public BindableReactiveProperty<double> Latitude { get; } = new();

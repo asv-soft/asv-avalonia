@@ -16,13 +16,9 @@ namespace Asv.Avalonia.Test;
 public sealed class DatePartPickerTest
 {
     [AvaloniaTheory]
-    [InlineData(Key.Enter, PhysicalKey.Enter, 16)]
-    [InlineData(Key.Escape, PhysicalKey.Escape, 17)]
-    public void Model_WhileEditing_PreservesTextUntilConfirmationOrEscape(
-        Key key,
-        PhysicalKey physical,
-        int expected
-    )
+    [InlineData(Key.Enter, PhysicalKey.Enter)]
+    [InlineData(Key.Escape, PhysicalKey.Escape)]
+    public void Model_AfterTyping_ReplacesTextWithoutReplayingInput(Key key, PhysicalKey physical)
     {
         // Arrange
         using var model = new BindableReactiveProperty<int?>(15);
@@ -32,6 +28,7 @@ public sealed class DatePartPickerTest
         scene.Input.Focus();
         scene.Input.SelectAll();
         scene.Window.KeyTextInput("16");
+        Assert.Equal(16, model.Value);
 
         // Act
         model.Value = 17;
@@ -41,9 +38,31 @@ public sealed class DatePartPickerTest
         model.Value = 18;
 
         // Assert
-        Assert.Equal(("16", 17), editing);
-        Assert.Equal((expected.ToString(), expected), completed);
+        Assert.Equal(("17", 17), editing);
+        Assert.Equal(("17", 17), completed);
         Assert.Equal("18", scene.Input.Text);
+    }
+
+    [AvaloniaFact]
+    public void TypeYear_UpdatesValuePerDigitWithoutMovingTheCaret()
+    {
+        // Arrange
+        var picker = new DatePartPicker { Part = DatePart.Year };
+        using var scene = new Scene(picker);
+        scene.Input.Focus();
+
+        // Act
+        var values = new List<int?>();
+        foreach (var digit in "2030")
+        {
+            scene.Window.KeyTextInput(digit.ToString());
+            values.Add(picker.Value);
+        }
+
+        // Assert
+        Assert.Equal([2, 20, 203, 2030], values);
+        Assert.Equal("2030", scene.Input.Text);
+        Assert.Equal(4, scene.Input.CaretIndex);
     }
 
     [AvaloniaFact]

@@ -23,7 +23,7 @@ public sealed class DatePickerForDateTime : CalendarPickerBase
         {
             if (SetTimestamp(ValueProperty, ref field, value, DatePickerComparers.DateTime))
             {
-                RefreshValueText();
+                RefreshText();
             }
         }
     }

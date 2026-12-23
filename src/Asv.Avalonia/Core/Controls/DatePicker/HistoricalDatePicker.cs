@@ -1,3 +1,4 @@
+/*
 using Avalonia;
 using Avalonia.VisualTree;
 using R3;
@@ -109,6 +110,12 @@ public static class HistoricalDatePicker
         where T : struct =>
         Disposable.Combine(
             picker.BindValue(target, property.ViewValue),
+            picker
+                .GetPropertyChangedObservable(DatePickerBase.EditingTextProperty)
+                .ToObservable()
+                .Where(_ => picker.IsEditing)
+                .Subscribe(_ => picker.ApplyInputWithoutFormatting()),
             picker.ObserveValue(target).Subscribe(value => property.ViewValue.Value = value)
         );
 }
+*/

@@ -1,4 +1,4 @@
-using Asv.Modeling;
+/*
 using R3;
 
 namespace Asv.Avalonia;
@@ -9,27 +9,27 @@ public static class HistoricalDatePickerProperty
     public static HistoricalDatePickerProperty<DateOnly> Create(
         string id,
         ReactiveProperty<DateOnly?> model
-    ) => new(id, undo => DatePickerPropertyCore.Create(model, undo, "default"));
+    ) => new(id, model);
 
     public static HistoricalDatePickerProperty<DateTime> Create(
         string id,
         ReactiveProperty<DateTime?> model
-    ) => new(id, undo => DatePickerPropertyCore.Create(model, undo, "default"));
+    ) => new(id, model);
 
     public static HistoricalDatePickerProperty<DateTimeOffset> Create(
         string id,
         ReactiveProperty<DateTimeOffset?> model
-    ) => new(id, undo => DatePickerPropertyCore.Create(model, undo, "default"));
+    ) => new(id, model);
 
     public static HistoricalDatePickerProperty<int> Create(
         string id,
         ReactiveProperty<int?> model
-    ) => new(id, undo => DatePickerPropertyCore.Create(model, undo, "default"));
+    ) => new(id, model);
 }
 
 /// <summary>
-/// Commits accepted picker values immediately. Model updates and undo or redo
-/// refresh the view without recording a new edit.
+/// Commits accepted picker values immediately. Undo and redo update the model
+/// through the same path as external changes.
 /// </summary>
 /// <remarks>
 /// The caller owns the model and must publish changes on the UI thread.
@@ -42,13 +42,10 @@ public sealed class HistoricalDatePickerProperty<T>
 {
     private readonly DatePickerPropertyCore<T> _core;
 
-    internal HistoricalDatePickerProperty(
-        string id,
-        Func<IUndoController, DatePickerPropertyCore<T>> create
-    )
+    internal HistoricalDatePickerProperty(string id, ReactiveProperty<T?> model)
         : base(id)
     {
-        _core = create(Undo).AddTo(ref DisposableBag);
+        _core = DatePickerPropertyCore.Create(model, Undo, "default").AddTo(ref DisposableBag);
         ViewValue.EnableValidation(ValidateUserValue);
         ModelValue.Subscribe(OnChangeByModel).AddTo(ref DisposableBag);
         ViewValue
@@ -71,3 +68,4 @@ public sealed class HistoricalDatePickerProperty<T>
     /// <summary>An earlier subscriber may already have normalized the incoming value.</summary>
     protected override void OnChangeByModel(T? modelValue) => _core.UpdateView(ModelValue.Value);
 }
+*/

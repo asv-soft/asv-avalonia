@@ -1,3 +1,4 @@
+/*
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
@@ -111,6 +112,13 @@ public partial class PropertyDatePickerView : UserControl
         var binding = Disposable.Combine(
             picker.BindValue(target, property.Value),
             picker
+                .GetObservable(DatePickerBase.EditingTextProperty)
+                .ToObservable()
+                .Subscribe(property.Edit),
+            property
+                .Text.Where(text => text is null && (picker.IsEditing || picker.HasInputError))
+                .Subscribe(_ => picker.ResetEdit()),
+            picker
                 .ObserveValue(target)
                 .Subscribe(value =>
                 {
@@ -120,32 +128,20 @@ public partial class PropertyDatePickerView : UserControl
                     }
                 })
         );
-        picker.PendingTextChanged += OnPendingText;
         property.PropertyChanged += OnPropertyChanged;
         PART_Field.Content = picker;
         return Disposable.Create(() =>
         {
             property.PropertyChanged -= OnPropertyChanged;
-            picker.PendingTextChanged -= OnPendingText;
             binding.Dispose();
-            property.IsSync = true;
+            property.Cancel();
         });
-
-        void OnPendingText(bool pending) => property.IsSync = !pending;
 
         void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(property.Culture))
             {
                 picker.Culture = property.Culture;
-            }
-            if (
-                e.PropertyName == nameof(property.IsSync)
-                && property.IsSync
-                && (picker.HasPendingText || picker.HasInputError)
-            )
-            {
-                picker.ResetEdit();
             }
         }
     }
@@ -173,3 +169,4 @@ public partial class PropertyDatePickerView : UserControl
         }
     }
 }
+*/

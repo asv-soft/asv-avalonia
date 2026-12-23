@@ -16,8 +16,10 @@ public class PropertyEditorViewModel : ViewModel
     {
         DesignTime.ThrowIfNotDesignMode();
         _itemsSource.Add(new PropertyTextBoxDesign { ShortHeader = "A" });
+        /*
         _itemsSource.Add(new PropertyDatePickerDesign());
         _itemsSource.Add(new PropertyDatePartPickerReactive());
+        */
         _itemsSource.Add(new PropertyComboBoxDesign { ShortHeader = "Ab" });
         _itemsSource.Add(new PropertyToggleButtonGroupDesign { ShortHeader = "Abc" });
         _itemsSource.Add(new PropertyUnitDesign { ShortHeader = "Abc" });

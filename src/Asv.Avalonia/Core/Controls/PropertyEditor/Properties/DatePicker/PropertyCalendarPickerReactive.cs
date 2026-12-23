@@ -1,5 +1,5 @@
+/*
 using System.Globalization;
-using Asv.Modeling;
 using Avalonia.Data.Converters;
 using R3;
 
@@ -28,26 +28,18 @@ public class PropertyCalendarPickerReactive<T>
         ReactiveProperty<T?> model,
         bool enableUndo = true
     )
-        : base(id, undo => CreateCore(model, enableUndo ? undo : null)) { }
+        : base(id, ValidateModel(model), enableUndo) { }
 
-    private static DatePickerPropertyCore<T> CreateCore(
-        ReactiveProperty<T?> model,
-        IUndoController? undo
-    )
+    private static ReactiveProperty<T?> ValidateModel(ReactiveProperty<T?> model)
     {
         ArgumentNullException.ThrowIfNull(model);
-        object core = model switch
-        {
-            ReactiveProperty<DateOnly?> date => DatePickerPropertyCore.Create(date, undo, "Value"),
-            ReactiveProperty<DateTime?> time => DatePickerPropertyCore.Create(time, undo, "Value"),
-            ReactiveProperty<DateTimeOffset?> offset => DatePickerPropertyCore.Create(
-                offset,
-                undo,
-                "Value"
-            ),
-            _ => throw new NotSupportedException($"Unsupported calendar value type {typeof(T)}."),
-        };
-        return (DatePickerPropertyCore<T>)core;
+        return
+            model
+                is ReactiveProperty<DateOnly?>
+                    or ReactiveProperty<DateTime?>
+                    or ReactiveProperty<DateTimeOffset?>
+            ? model
+            : throw new NotSupportedException($"Unsupported calendar value type {typeof(T)}.");
     }
 
     /// <summary>Provides hidden components for the first edit of an empty field.</summary>
@@ -113,3 +105,4 @@ public class PropertyCalendarPickerReactive<T>
         set => SetField(ref field, value);
     }
 }
+*/

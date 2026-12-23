@@ -72,20 +72,24 @@ public sealed class CalendarPickerTest
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
-    public void SelectYear_AfterHistoricalUpdate_ChecksLatestDateAgainstBlackouts(bool blocked)
+    public void SelectYear_AfterBoundValueUpdate_ChecksLatestDateAgainstBlackouts(bool blocked)
     {
         // Arrange
         var latest = new DateTime(2026, 5, 25, 16, 45, 0, DateTimeKind.Utc);
         var target = new DateOnly(2030, 5, 25);
-        using var model = new ReactiveProperty<DateTime?>(Original.ToDateTime(TimeOnly.MinValue));
-        using var property = HistoricalDatePickerProperty.Create("date", model);
+        using var model = new BindableReactiveProperty<DateTime?>(
+            Original.ToDateTime(TimeOnly.MinValue)
+        );
         var picker = new DatePickerForDateTime
         {
             Parts = DateParts.Year,
             Culture = CultureInfo.InvariantCulture,
             BlackoutDates = blocked ? [(target, target)] : [],
         };
-        HistoricalDatePicker.SetProperty(picker, property);
+        picker.Bind(
+            DatePickerForDateTime.ValueProperty,
+            new Binding(nameof(model.Value)) { Source = model }
+        );
         using var scene = new Scene(picker);
         scene.Open();
 
@@ -108,7 +112,7 @@ public sealed class CalendarPickerTest
     [AvaloniaTheory]
     [InlineData(RawInputModifiers.Alt)]
     [InlineData(RawInputModifiers.Control)]
-    public void Navigate_WithPendingText_CommitsTextThenWaitsForConfirmation(
+    public void Navigate_AfterValidText_UsesTypedDateAndWaitsForGridSelection(
         RawInputModifiers modifier
     )
     {
@@ -120,6 +124,7 @@ public sealed class CalendarPickerTest
         var changes = new List<DateOnly?>();
         using var subscription = model.Skip(1).Subscribe(changes.Add);
         scene.Type("2026-04-16");
+        Assert.Equal(Original.AddDays(2), model.Value);
 
         // Act
         scene.Open(modifier);

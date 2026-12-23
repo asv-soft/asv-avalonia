@@ -18,16 +18,10 @@ public abstract class DatePickerBase : TemplatedControl
     private Popup? _popup;
     private Button? _opener;
     private TextBox? _input;
-    private string? _committedText;
+    private bool _updatingText;
+    private bool _invalidInput;
 
-    /// <summary>Notifies a hosting editor when the input differs from the formatted value.</summary>
-    internal event Action<bool>? PendingTextChanged;
-
-    internal bool HasPendingText => _input is not null && _input.Text != _committedText;
-
-    internal bool IsEditing { get; private set; }
-
-    internal bool HasInputError => _input is not null && DataValidationErrors.GetHasErrors(_input);
+    private bool HasInputError => _input is not null && DataValidationErrors.GetHasErrors(_input);
 
     public static readonly StyledProperty<DateInputMode> InputModeProperty =
         AvaloniaProperty.Register<DatePickerBase, DateInputMode>(nameof(InputMode));
@@ -101,7 +95,7 @@ public abstract class DatePickerBase : TemplatedControl
         set => SetValue(IsClearableProperty, value);
     }
 
-    /// <summary>Discards pending text and clears the value when clearing is enabled.</summary>
+    /// <summary>Clears the value when clearing is enabled.</summary>
     public void Clear()
     {
         if (IsClearable)
@@ -136,39 +130,25 @@ public abstract class DatePickerBase : TemplatedControl
         }
     }
 
-    /// <summary>Refreshes the text on value changes unless the user is editing it.</summary>
-    private protected void RefreshValueText()
-    {
-        if (!IsEditing)
-        {
-            RefreshText();
-        }
-    }
-
-    /// <summary>Restores the committed value after cancellation or an external update.</summary>
+    /// <summary>Displays the current value without parsing the formatted text as user input.</summary>
     protected void RefreshText()
     {
-        if (_input is null)
+        if (_input is null || _updatingText)
         {
             return;
         }
 
-        IsEditing = false;
-        DataValidationErrors.ClearErrors(_input);
-        _committedText = FormatValue(_input.IsFocused && InputMode != DateInputMode.PickerOnly);
-        _input.Text = _committedText;
-        PendingTextChanged?.Invoke(false);
-    }
-
-    /// <summary>Discards a draft even when the replacement source has the same value.</summary>
-    internal void ResetEdit(bool clearValue = false)
-    {
-        _popup?.Close();
-        if (clearValue)
+        _updatingText = true;
+        try
         {
-            ClearValue();
+            _invalidInput = false;
+            DataValidationErrors.ClearErrors(_input);
+            _input.Text = FormatValue(_input.IsFocused && InputMode != DateInputMode.PickerOnly);
         }
-        RefreshText();
+        finally
+        {
+            _updatingText = false;
+        }
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -176,7 +156,8 @@ public abstract class DatePickerBase : TemplatedControl
         base.OnPropertyChanged(change);
         if (change.Property == DataContextProperty || change.Property == InputModeProperty)
         {
-            ResetEdit();
+            _popup?.Close();
+            RefreshText();
         }
         else if (
             change.Property == CultureProperty
@@ -194,7 +175,6 @@ public abstract class DatePickerBase : TemplatedControl
         if (_input is not null && e.Source == _input && !HasInputError)
         {
             RefreshText();
-            IsEditing = InputMode != DateInputMode.PickerOnly;
         }
     }
 
@@ -233,12 +213,25 @@ public abstract class DatePickerBase : TemplatedControl
 
     private void OnTextChanging(object? sender, TextChangingEventArgs e)
     {
-        var pending = HasPendingText;
-        if (pending)
+        if (_updatingText || _input is null)
         {
-            IsEditing = true;
+            return;
         }
-        PendingTextChanged?.Invoke(pending);
+
+        // A synchronous Value update must not reformat a partially typed number.
+        _updatingText = true;
+        try
+        {
+            _invalidInput = !TryApplyInput(_input.Text ?? string.Empty);
+            if (!_invalidInput)
+            {
+                DataValidationErrors.ClearErrors(_input);
+            }
+        }
+        finally
+        {
+            _updatingText = false;
+        }
     }
 
     private void OnInputReleased(object? sender, PointerReleasedEventArgs e)
@@ -263,7 +256,7 @@ public abstract class DatePickerBase : TemplatedControl
             return;
         }
 
-        CommitInput(discardInvalid: true);
+        RefreshText();
         popup.Open();
         OnPickerOpened();
     }
@@ -276,9 +269,6 @@ public abstract class DatePickerBase : TemplatedControl
     {
         _popup?.Close();
         _input?.Focus();
-
-        // Focus returns before the selected value is applied.
-        IsEditing = false;
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -312,7 +302,7 @@ public abstract class DatePickerBase : TemplatedControl
         }
         else if (e.Key == Key.Enter)
         {
-            CommitInput();
+            FinishInput();
             e.Handled = true;
         }
         else if (e.Key == Key.Escape)
@@ -338,12 +328,12 @@ public abstract class DatePickerBase : TemplatedControl
         base.OnLostFocus(e);
         if (e.Source == _input)
         {
-            CommitInput();
+            FinishInput();
         }
     }
 
     /// <summary>Reports invalid typing or a selection outside the typed value's range.</summary>
-    protected internal void ShowInputError()
+    protected void ShowInputError()
     {
         if (_input is not null)
         {
@@ -351,40 +341,29 @@ public abstract class DatePickerBase : TemplatedControl
         }
     }
 
-    internal void CommitInput(bool discardInvalid = false)
+    private void FinishInput()
     {
-        if (_input is null)
+        if (_invalidInput)
         {
-            return;
-        }
-
-        var text = _input.Text;
-        if (text == _committedText)
-        {
-            RefreshText();
-            return;
-        }
-
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            if (IsClearable)
-            {
-                Clear();
-                return;
-            }
-            if (!discardInvalid)
-            {
-                ShowInputError();
-                return;
-            }
-        }
-        else if (!TryApplyText(text) && !discardInvalid)
-        {
-            _input.Text = text;
             ShowInputError();
             return;
         }
 
         RefreshText();
+    }
+
+    private bool TryApplyInput(string text)
+    {
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            return TryApplyText(text);
+        }
+        if (!IsClearable)
+        {
+            return false;
+        }
+
+        ClearValue();
+        return true;
     }
 }

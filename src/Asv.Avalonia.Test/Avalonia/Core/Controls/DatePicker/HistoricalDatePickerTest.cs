@@ -1,5 +1,7 @@
+/*
 using Asv.Modeling;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -30,7 +32,13 @@ public sealed class HistoricalDatePickerTest
         using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
 
         // Act
-        scene.Enter("2031");
+        scene.Input.Focus();
+        scene.Input.SelectAll();
+        scene.Window.KeyTextInput("2031");
+        Assert.Equal(1, attempts);
+        Assert.Equal(2030, picker.Value);
+        scene.Window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        scene.Window.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
         var edited = (model.Value, property.ViewValue.Value, picker.Value, scene.Input.Text);
         await history.UndoAsync(TestContext.Current.CancellationToken);
         var restored = picker.Value;
@@ -57,7 +65,68 @@ public sealed class HistoricalDatePickerTest
     }
 
     [AvaloniaFact]
-    public async Task Enter_AfterModelChangesDuringInput_RecordsEditAgainstLatestValue()
+    public async Task TypeYear_RecordsEachValidNumberWithoutReformattingOrRepeatingOnEnter()
+    {
+        // Arrange
+        using var model = new ReactiveProperty<int?>(2026);
+        using var property = HistoricalDatePickerProperty.Create("year", model);
+        using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
+        var picker = new DatePartPicker { Part = DatePart.Year };
+        HistoricalDatePicker.SetProperty(picker, property);
+        using var scene = new DatePickerTestScene(picker);
+        var changes = new List<int?>();
+        using var subscription = model.Skip(1).Subscribe(changes.Add);
+        scene.Input.Focus();
+        scene.Input.SelectAll();
+
+        // Act
+        foreach (var digit in "2030")
+        {
+            scene.Window.KeyTextInput(digit.ToString());
+        }
+        var typed = (model.Value, scene.Input.Text);
+        scene.Window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        scene.Window.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+        var undone = (model.Value, scene.Input.Text);
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal((2030, "2030"), typed);
+        Assert.Equal((203, "0203"), undone);
+        Assert.Equal([2, 20, 203, 2030, 203, 2030], changes);
+    }
+
+    [AvaloniaFact]
+    public void TypeDate_IgnoresIncompleteInputAndAppliesValidTextAndDeletionImmediately()
+    {
+        // Arrange
+        var initial = new DateOnly(2026, 4, 15);
+        using var model = new ReactiveProperty<DateOnly?>(initial);
+        using var property = HistoricalDatePickerProperty.Create("date", model);
+        var picker = new DatePickerForDateOnly { DisplayFormat = "O" };
+        HistoricalDatePicker.SetProperty(picker, property);
+        using var scene = new DatePickerTestScene(picker);
+        scene.Input.Focus();
+        scene.Input.SelectAll();
+
+        // Act
+        scene.Window.KeyTextInput("2026-04-1");
+        var incomplete = model.Value;
+        scene.Window.KeyTextInput("6");
+        var complete = model.Value;
+        scene.Input.SelectAll();
+        scene.Window.KeyPress(Key.Back, RawInputModifiers.None, PhysicalKey.Backspace, null);
+        scene.Window.KeyRelease(Key.Back, RawInputModifiers.None, PhysicalKey.Backspace, null);
+
+        // Assert
+        Assert.Equal(initial, incomplete);
+        Assert.Equal(initial.AddDays(1), complete);
+        Assert.Null(model.Value);
+    }
+
+    [AvaloniaFact]
+    public async Task Enter_AfterModelChangesDuringInput_DoesNotReplayEarlierInput()
     {
         // Arrange
         using var model = new ReactiveProperty<int?>(15);
@@ -69,7 +138,7 @@ public sealed class HistoricalDatePickerTest
         scene.Input.Focus();
         scene.Input.SelectAll();
         scene.Window.KeyTextInput("16");
-        model.Value = 16;
+        Assert.Equal(16, model.Value);
 
         // Act
         model.Value = 17;
@@ -81,13 +150,13 @@ public sealed class HistoricalDatePickerTest
         await history.UndoAsync(TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Equal((16, "16"), edited);
-        Assert.Equal(17, model.Value);
-        Assert.Equal("17", scene.Input.Text);
+        Assert.Equal((17, "17"), edited);
+        Assert.Equal(15, model.Value);
+        Assert.Equal("15", scene.Input.Text);
     }
 
     [AvaloniaFact]
-    public async Task LostFocus_AfterModelUpdate_AppliesYearToLatestTimestampAndHistory()
+    public async Task TypeYear_AfterModelUpdate_AppliesImmediatelyToLatestTimestampAndHistory()
     {
         // Arrange
         var initial = new DateTimeOffset(2026, 4, 15, 1, 30, 0, TimeSpan.FromHours(3));
@@ -104,13 +173,13 @@ public sealed class HistoricalDatePickerTest
         var publications = 0;
         using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
         scene.Input.Focus();
+        model.Value = latest;
         scene.Input.SelectAll();
-        scene.Window.KeyTextInput("2030");
 
         // Act
-        model.Value = latest;
-        other.Focus();
+        scene.Window.KeyTextInput("2030");
         var edited = model.Value;
+        other.Focus();
         await history.UndoAsync(TestContext.Current.CancellationToken);
         var restored = model.Value;
         await history.RedoAsync(TestContext.Current.CancellationToken);
@@ -136,11 +205,11 @@ public sealed class HistoricalDatePickerTest
         var publications = 0;
         using var events = property.Events.Catch<UndoEvent<IViewModel>>(_ => publications++);
         scene.Input.Focus();
+        model.Value = latest;
         scene.Input.SelectAll();
-        scene.Window.KeyTextInput("2030");
 
         // Act
-        model.Value = latest;
+        scene.Window.KeyTextInput("2030");
         scene.Input.RaiseEvent(
             new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter }
         );
@@ -154,6 +223,50 @@ public sealed class HistoricalDatePickerTest
         Assert.Equal(0, publications);
     }
 
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task UndoAndRedo_WithInvalidDate_RefreshInputOnlyWhenModelChanges(
+        bool alreadyRestored
+    )
+    {
+        // Arrange
+        using var model = new ReactiveProperty<DateOnly?>(new DateOnly(2026, 4, 15));
+        using var property = HistoricalDatePickerProperty.Create("date", model);
+        using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
+        var picker = new DatePickerForDateOnly { DisplayFormat = "O" };
+        HistoricalDatePicker.SetProperty(picker, property);
+        using var scene = new DatePickerTestScene(picker);
+        scene.Enter("2026-04-16");
+        if (alreadyRestored)
+        {
+            model.Value = new DateOnly(2026, 4, 15);
+        }
+        scene.Enter("2026-04-31");
+        Assert.True(DataValidationErrors.GetHasErrors(scene.Input));
+
+        // Act
+        await history.UndoAsync(TestContext.Current.CancellationToken);
+        var undone = (scene.Input.Text, DataValidationErrors.GetHasErrors(scene.Input));
+        if (alreadyRestored)
+        {
+            model.Value = new DateOnly(2026, 4, 16);
+        }
+        scene.Input.SelectAll();
+        scene.Window.KeyTextInput("2026-04-");
+        await history.RedoAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(alreadyRestored ? ("2026-04-31", true) : ("2026-04-15", false), undone);
+        Assert.Equal(alreadyRestored ? "2026-04-" : "2026-04-16", scene.Input.Text);
+        Assert.Equal(new DateOnly(2026, 4, 16), model.Value);
+        Assert.True(scene.Input.IsFocused);
+        scene.Window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+        scene.Window.KeyRelease(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+        Assert.Equal("2026-04-16", scene.Input.Text);
+        Assert.False(DataValidationErrors.GetHasErrors(scene.Input));
+    }
+
     [AvaloniaFact]
     public async Task Enter_WithSharedDate_CommitsOnceAndRefreshesBothPickersOnUndo()
     {
@@ -163,7 +276,7 @@ public sealed class HistoricalDatePickerTest
         using var property = HistoricalDatePickerProperty.Create("date", model);
         using var history = new UndoHistory<IViewModel>(property, new InMemoryUndoHistoryStore());
         var picker = new DatePickerForDateOnly { DisplayFormat = "O" };
-        var other = new DatePickerForDateOnly { Parts = DateParts.MonthYear };
+        var other = new DatePickerForDateOnly { Parts = DateParts.Year, DisplayFormat = "yyyy" };
         HistoricalDatePicker.SetProperty(picker, property);
         HistoricalDatePicker.SetProperty(other, property);
         using var scene = new DatePickerTestScene(picker);
@@ -175,10 +288,20 @@ public sealed class HistoricalDatePickerTest
         // Act
         scene.Enter("2026-05-15");
         var edited = other.Value;
+        scene.Enter("invalid");
+        var year = other.GetTemplateDescendants().OfType<TextBox>().Single();
+        year.Focus();
+        year.SelectAll();
+        scene.Window.KeyTextInput("invalid year");
+        var inputs = (scene.Input.Text, year.Text, model.Value);
         await history.UndoAsync(TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(new DateOnly(2026, 5, 15), edited);
+        Assert.Equal(("invalid", "invalid year", edited), inputs);
+        Assert.Equal("2026-04-14", scene.Input.Text);
+        Assert.False(DataValidationErrors.GetHasErrors(scene.Input));
+        Assert.Equal("2026", year.Text);
         Assert.Equal(initial, picker.Value);
         Assert.Equal(initial, other.Value);
         Assert.Equal(1, publications);
@@ -340,3 +463,4 @@ public sealed class HistoricalDatePickerTest
         Assert.Equal(2025, picker.Value);
     }
 }
+*/

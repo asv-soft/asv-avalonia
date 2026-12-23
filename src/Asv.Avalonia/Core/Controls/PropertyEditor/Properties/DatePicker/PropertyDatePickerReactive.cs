@@ -1,5 +1,5 @@
+/*
 using System.Globalization;
-using Asv.Modeling;
 using R3;
 
 namespace Asv.Avalonia;
@@ -13,26 +13,52 @@ internal interface IDatePickerEditor : IPropertyViewModel, ISupportCancel
     bool IsSync { get; }
 }
 
-/// <summary>Reflects accepted model values while the picker owns unconfirmed text.</summary>
+/// <summary>Holds unconfirmed text separately from the accepted model value.</summary>
 /// <remarks>
 /// The caller owns the model. Change picker settings and publish model updates on the UI thread.
 /// </remarks>
 public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePickerEditor
     where T : struct
 {
+    private string? _originalText;
+
     private protected PropertyDatePickerReactive(
         string id,
-        Func<IUndoController, DatePickerPropertyCore<T>> create
+        ReactiveProperty<T?> model,
+        bool enableUndo
     )
         : base(id)
     {
-        Core = create(Undo).AddTo(ref DisposableBag);
+        Core = DatePickerPropertyCore
+            .Create(model, enableUndo ? Undo : null, "Value", ApplyFromHistory)
+            .AddTo(ref DisposableBag);
+        Text = new ReactiveProperty<string?>(null).AddTo(ref DisposableBag);
         CancelCommand = new ReactiveCommand(_ => Cancel()).AddTo(ref DisposableBag);
         Core.Model.Subscribe(_ => OnModelChanged(), ApplyErrorFromModel, OnCompleted)
             .AddTo(ref DisposableBag);
     }
 
     private protected DatePickerPropertyCore<T> Core { get; }
+
+    /// <summary>Null outside an edit. Empty text represents an empty field.</summary>
+    internal ReactiveProperty<string?> Text { get; }
+
+    internal void Edit(string? text)
+    {
+        if (IsDisposed)
+        {
+            return;
+        }
+
+        if (_originalText is null || text is null)
+        {
+            _originalText = text;
+        }
+        IsSync = text == _originalText;
+
+        // Cancel also clears a rejected calendar selection when there is no typed text.
+        Text.OnNext(text);
+    }
 
     /// <inheritdoc cref="DatePickerBase.InputMode"/>
     public DateInputMode InputMode
@@ -76,10 +102,16 @@ public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePi
     public bool IsSync
     {
         get;
-        internal set => SetField(ref field, value);
+        private set => SetField(ref field, value);
     } = true;
 
     public ReactiveCommand CancelCommand { get; }
+
+    private void ApplyFromHistory(T? value)
+    {
+        Cancel();
+        Core.ApplyModelValue(value);
+    }
 
     internal bool TryApplyFromPicker(T? value)
     {
@@ -96,7 +128,7 @@ public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePi
     }
 
     /// <summary>Discards pending text without recording a change.</summary>
-    public void Cancel() => IsSync = true;
+    public void Cancel() => Edit(null);
 
     /// <summary>An earlier subscriber may already have normalized the incoming value.</summary>
     private void OnModelChanged()
@@ -120,3 +152,4 @@ public abstract class PropertyDatePickerReactive<T> : PropertyViewModel, IDatePi
         }
     }
 }
+*/

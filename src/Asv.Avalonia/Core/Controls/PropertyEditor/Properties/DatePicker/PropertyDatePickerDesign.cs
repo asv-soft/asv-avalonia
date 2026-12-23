@@ -1,3 +1,4 @@
+/*
 using Material.Icons;
 using R3;
 
@@ -21,3 +22,4 @@ public sealed class PropertyDatePickerDesign : PropertyCalendarPickerReactive<Da
         IconColor = AsvColorKind.Info3;
     }
 }
+*/
