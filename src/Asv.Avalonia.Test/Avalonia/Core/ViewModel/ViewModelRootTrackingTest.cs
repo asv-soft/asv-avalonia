@@ -159,7 +159,7 @@ public class ViewModelRootTrackingTest : IDisposable
             };
     }
 
-    private sealed class RootFixture : IRootTrackingController<IShell>, IDisposable
+    internal sealed class RootFixture : IRootTrackingController<IShell>, IDisposable
     {
         private readonly ReactiveProperty<IShell?> _root;
         public IShell Shell { get; }

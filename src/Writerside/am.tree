@@ -41,6 +41,7 @@
             <toc-element topic="property-editor.md"/>
             <toc-element topic="dashboard-workspace.md"/>
             <toc-element topic="markdown-and-palette.md"/>
+            <toc-element topic="calendar.md"/>
         </toc-element>
         <toc-element toc-title="View Models">
             <toc-element topic="view-model.md"/>

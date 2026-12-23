@@ -2876,5 +2876,197 @@ namespace Asv.Avalonia.Example {
                 return ResourceManager.GetString("WorkspaceTreeMenu_StatusTag_Value", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Calendar.
+        /// </summary>
+        public static string CalendarPage_Title {
+            get {
+                return ResourceManager.GetString("CalendarPage_Title", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Reset.
+        /// </summary>
+        public static string CalendarPage_Reset {
+            get {
+                return ResourceManager.GetString("CalendarPage_Reset", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Clear selection.
+        /// </summary>
+        public static string CalendarPage_Clear {
+            get {
+                return ResourceManager.GetString("CalendarPage_Clear", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Today.
+        /// </summary>
+        public static string CalendarPage_Today {
+            get {
+                return ResourceManager.GetString("CalendarPage_Today", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Settings.
+        /// </summary>
+        public static string CalendarPage_Settings {
+            get {
+                return ResourceManager.GetString("CalendarPage_Settings", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Selection mode.
+        /// </summary>
+        public static string CalendarPage_Selection {
+            get {
+                return ResourceManager.GetString("CalendarPage_Selection", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Culture and calendar.
+        /// </summary>
+        public static string CalendarPage_System {
+            get {
+                return ResourceManager.GetString("CalendarPage_System", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to First day of the week.
+        /// </summary>
+        public static string CalendarPage_FirstDay {
+            get {
+                return ResourceManager.GetString("CalendarPage_FirstDay", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Culture default.
+        /// </summary>
+        public static string CalendarPage_Default {
+            get {
+                return ResourceManager.GetString("CalendarPage_Default", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Visible date parts.
+        /// </summary>
+        public static string CalendarPage_Visible {
+            get {
+                return ResourceManager.GetString("CalendarPage_Visible", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Day.
+        /// </summary>
+        public static string CalendarPage_Day {
+            get {
+                return ResourceManager.GetString("CalendarPage_Day", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Month.
+        /// </summary>
+        public static string CalendarPage_Month {
+            get {
+                return ResourceManager.GetString("CalendarPage_Month", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Year.
+        /// </summary>
+        public static string CalendarPage_Year {
+            get {
+                return ResourceManager.GetString("CalendarPage_Year", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Highlight today.
+        /// </summary>
+        public static string CalendarPage_TodayHighlight {
+            get {
+                return ResourceManager.GetString("CalendarPage_TodayHighlight", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show adjacent days.
+        /// </summary>
+        public static string CalendarPage_Adjacent {
+            get {
+                return ResourceManager.GetString("CalendarPage_Adjacent", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select a range in two clicks.
+        /// </summary>
+        public static string CalendarPage_Tap {
+            get {
+                return ResourceManager.GetString("CalendarPage_Tap", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Try a range with a blocked day.
+        /// </summary>
+        public static string CalendarPage_Example {
+            get {
+                return ResourceManager.GetString("CalendarPage_Example", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hold Ctrl to add another range..
+        /// </summary>
+        public static string CalendarPage_Hint {
+            get {
+                return ResourceManager.GetString("CalendarPage_Hint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to March 11, 2027 is blocked. Reset to remove the restriction..
+        /// </summary>
+        public static string CalendarPage_Blocked {
+            get {
+                return ResourceManager.GetString("CalendarPage_Blocked", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Selection.
+        /// </summary>
+        public static string CalendarPage_Value {
+            get {
+                return ResourceManager.GetString("CalendarPage_Value", resourceCulture);
+            }
+        }
+
+        public static string CalendarPage_BlockMarch9 {
+            get {
+                return ResourceManager.GetString("CalendarPage_BlockMarch9", resourceCulture);
+            }
+        }
+
+        public static string CalendarPage_SelectionWarning {
+            get {
+                return ResourceManager.GetString("CalendarPage_SelectionWarning", resourceCulture);
+            }
+        }
     }
 }

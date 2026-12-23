@@ -1098,4 +1098,10 @@
   <data name="HotKeyEditor_ExternalChanges" xml:space="preserve"><value>Shortcuts changed elsewhere. Cancel changes to reload.</value></data>
   <data name="DockDrag_OpenInWindow" xml:space="preserve"><value>Release to open in a new window. Esc cancels.</value></data>
   <data name="DockDrag_KeepInWindow" xml:space="preserve"><value>Release here to keep the tab in this window.</value></data>
+    <data name="Calendar_Unavailable" xml:space="preserve">
+        <value>Selected date is unavailable.</value>
+    </data>
+    <data name="Calendar_PeriodConflict" xml:space="preserve">
+        <value>Contains an unavailable selected date.</value>
+    </data>
 </root>
