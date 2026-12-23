@@ -29,6 +29,7 @@ public class SettingsConnectionViewModel
     private readonly IUndoChangeSink<ValueUndoChange<string>> _undoSink;
 
     private IPortViewModel? _selectedItem;
+    private bool _isRestoringLayout;
 
     public MenuTree MenuView { get; }
     public ObservableList<IMenuItem> Menu { get; } = [];
@@ -200,8 +201,14 @@ public class SettingsConnectionViewModel
     protected override void AfterLoadExtensions()
     {
         Layout
-            .Register(nameof(SettingsConnectionViewModel), LoadLayout, SaveLayout, _layoutChanged)
+            .Register(
+                nameof(SettingsConnectionViewModel),
+                LoadLayout,
+                SaveLayout,
+                _layoutChanged.Where(_ => !_isRestoringLayout)
+            )
             .DisposeItWith(Disposable);
+        Layout.LoadWhenRootAttached(RootTracking).DisposeItWith(Disposable);
     }
 
     protected override void Dispose(bool disposing)
@@ -291,6 +298,18 @@ public class SettingsConnectionViewModel
 
     private void LoadLayout(SettingsConnectionViewModelConfig config)
     {
-        SelectedItem = View.FirstOrDefault(x => x.Id.ToString() == config.SelectedItemId);
+        _isRestoringLayout = true;
+        try
+        {
+            var selected = View.FirstOrDefault(x => x.Id.ToString() == config.SelectedItemId);
+            if (selected is not null)
+            {
+                SelectedItem = selected;
+            }
+        }
+        finally
+        {
+            _isRestoringLayout = false;
+        }
     }
 }

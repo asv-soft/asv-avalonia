@@ -22,6 +22,7 @@ public class SettingsUnitsViewModel : SettingsSubPage
     private readonly IUnitService _unitsService;
     private readonly Subject<Unit> _layoutChanged = new();
     private readonly IUndoChangeSink<ValueUndoChange<Dictionary<string, string>>> _undoHandler;
+    private bool _isRestoringLayout;
 
     public SettingsUnitsViewModel()
         : this(
@@ -96,8 +97,14 @@ public class SettingsUnitsViewModel : SettingsSubPage
             )
             .DisposeItWith(Disposable);
         Layout
-            .Register(nameof(SettingsUnitsViewModel), LoadLayout, SaveLayout, _layoutChanged)
+            .Register(
+                nameof(SettingsUnitsViewModel),
+                LoadLayout,
+                SaveLayout,
+                _layoutChanged.Where(_ => !_isRestoringLayout && !IsDisposed)
+            )
             .DisposeItWith(Disposable);
+        Layout.LoadWhenRootAttached(RootTracking).DisposeItWith(Disposable);
     }
 
     public NotifyCollectionChangedSynchronizedViewList<MeasureUnitViewModel> Items { get; }
@@ -193,11 +200,19 @@ public class SettingsUnitsViewModel : SettingsSubPage
 
     private void LoadLayout(SettingsUnitsViewModelConfig config)
     {
-        Search.Text.ModelValue.Value = config.SearchText;
-        var selected = _view.FirstOrDefault(x => x.Id.ToString() == config.SelectedItemId);
-        if (selected is not null)
+        _isRestoringLayout = true;
+        try
         {
-            SelectedItem.Value = selected;
+            Search.Text.ModelValue.Value = config.SearchText;
+            var selected = _view.FirstOrDefault(x => x.Id.ToString() == config.SelectedItemId);
+            if (selected is not null)
+            {
+                SelectedItem.Value = selected;
+            }
+        }
+        finally
+        {
+            _isRestoringLayout = false;
         }
     }
 

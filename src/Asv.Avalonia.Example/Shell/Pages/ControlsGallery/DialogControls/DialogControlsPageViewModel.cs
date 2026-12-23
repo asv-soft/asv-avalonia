@@ -43,6 +43,7 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
         ValueUndoChange<(double Latitude, double Longitude, double Altitude)>
     > _geoPointDialogResultUndoSink;
     private readonly Subject<Unit> _layoutChanged = new();
+    private bool _isRestoringLayout;
 
     #region Prefabs
 
@@ -309,8 +310,14 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
         TrackLayout(_selectFolderDialogResult);
         TrackLayout(_observeFolderDialogResult);
         Layout
-            .Register(nameof(DialogControlsPageViewModel), LoadLayout, SaveLayout, _layoutChanged)
+            .Register(
+                nameof(DialogControlsPageViewModel),
+                LoadLayout,
+                SaveLayout,
+                _layoutChanged.Where(_ => !_isRestoringLayout)
+            )
             .DisposeItWith(Disposable);
+        Layout.LoadWhenRootAttached(RootTracking).DisposeItWith(Disposable);
     }
 
     public CustomDialogEditorViewModel CustomDialogEditor { get; }
@@ -582,16 +589,24 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
 
     private void LoadLayout(DialogControlsPageViewModelConfig config)
     {
-        CustomDialogEditor.Restore(config.CustomDialogEditor ?? new CustomDialogEditorConfig());
-        YesOrNoDialogResult.ModelValue.Value = config.YesOrNoDialogResult;
-        SaveCancelDialogResult.ModelValue.Value = config.SaveCancelDialogResult;
-        ShowInputDialogResult.ModelValue.Value = config.ShowInputDialogResult;
-        ShowHotKeyCaptureDialogResult.ModelValue.Value = config.ShowHotKeyCaptureDialogResult;
-        GeoPointDialogResult.ModelValue.Value = config.GeoPointDialogResult;
-        OpenFileDialogResult.ModelValue.Value = config.OpenFileDialogResult;
-        SaveFileDialogResult.ModelValue.Value = config.SaveFileDialogResult;
-        SelectFolderDialogResult.ModelValue.Value = config.SelectFolderDialogResult;
-        ObserveFolderDialogResult.ModelValue.Value = config.ObserveFolderDialogResult;
+        _isRestoringLayout = true;
+        try
+        {
+            CustomDialogEditor.Restore(config.CustomDialogEditor ?? new CustomDialogEditorConfig());
+            YesOrNoDialogResult.ModelValue.Value = config.YesOrNoDialogResult;
+            SaveCancelDialogResult.ModelValue.Value = config.SaveCancelDialogResult;
+            ShowInputDialogResult.ModelValue.Value = config.ShowInputDialogResult;
+            ShowHotKeyCaptureDialogResult.ModelValue.Value = config.ShowHotKeyCaptureDialogResult;
+            GeoPointDialogResult.ModelValue.Value = config.GeoPointDialogResult;
+            OpenFileDialogResult.ModelValue.Value = config.OpenFileDialogResult;
+            SaveFileDialogResult.ModelValue.Value = config.SaveFileDialogResult;
+            SelectFolderDialogResult.ModelValue.Value = config.SelectFolderDialogResult;
+            ObserveFolderDialogResult.ModelValue.Value = config.ObserveFolderDialogResult;
+        }
+        finally
+        {
+            _isRestoringLayout = false;
+        }
     }
 
     public override IEnumerable<IViewModel> GetChildren()

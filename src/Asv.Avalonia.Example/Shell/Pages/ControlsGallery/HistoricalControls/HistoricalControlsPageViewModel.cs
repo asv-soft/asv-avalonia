@@ -38,6 +38,7 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
     private readonly ReactiveProperty<AsvColorKind> _tagTypeProp;
     private readonly ReactiveProperty<AsvColorKind> _rttBoxStatusProp;
     private readonly Subject<Unit> _layoutChanged = new();
+    private bool _isRestoringLayout;
 
     public HistoricalControlsPageViewModel()
         : this(
@@ -191,9 +192,10 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
                 nameof(HistoricalControlsPageViewModel),
                 LoadLayout,
                 SaveLayout,
-                _layoutChanged
+                _layoutChanged.Where(_ => !_isRestoringLayout)
             )
             .DisposeItWith(Disposable);
+        Layout.LoadWhenRootAttached(RootTracking).DisposeItWith(Disposable);
     }
 
     public ReactiveCommand TurnOn { get; }
@@ -244,11 +246,11 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
             Speed = double.IsFinite(speed) ? speed : -1,
             Time = double.IsFinite(time) ? time : -1,
             StringPropWithoutValidation =
-                StringPropWithoutValidation.ViewValue.Value ?? string.Empty,
+                StringPropWithoutValidation.ModelValue.Value ?? string.Empty,
             StringPropWithOneValidation =
-                StringPropWithOneValidation.ViewValue.Value ?? string.Empty,
+                StringPropWithOneValidation.ModelValue.Value ?? string.Empty,
             StringPropWithManyValidations =
-                StringPropWithManyValidations.ViewValue.Value ?? string.Empty,
+                StringPropWithManyValidations.ModelValue.Value ?? string.Empty,
             GeoPointProperty = GeoPointProperty.ModelValue.Value,
             TagTypeProp = TagTypeProp.ViewValue.Value,
             AsvColorKindProp = AsvColorKindProp.ViewValue.Value,
@@ -257,22 +259,30 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
 
     private void LoadLayout(HistoricalControlsPageViewModelConfig config)
     {
-        IsTurnedOn.ModelValue.Value = config.IsTurnedOn;
-        if (config.Speed >= 0)
+        _isRestoringLayout = true;
+        try
         {
-            Speed.ModelValue.Value = config.Speed;
-        }
+            IsTurnedOn.ModelValue.Value = config.IsTurnedOn;
+            if (config.Speed >= 0)
+            {
+                Speed.ModelValue.Value = config.Speed;
+            }
 
-        if (config.Time >= 0)
+            if (config.Time >= 0)
+            {
+                Time.ModelValue.Value = config.Time;
+            }
+
+            StringPropWithoutValidation.ModelValue.Value = config.StringPropWithoutValidation;
+            StringPropWithOneValidation.ModelValue.Value = config.StringPropWithOneValidation;
+            StringPropWithManyValidations.ModelValue.Value = config.StringPropWithManyValidations;
+            GeoPointProperty.ModelValue.Value = config.GeoPointProperty;
+            TagTypeProp.ModelValue.Value = config.TagTypeProp;
+            AsvColorKindProp.ModelValue.Value = config.AsvColorKindProp;
+        }
+        finally
         {
-            Time.ModelValue.Value = config.Time;
+            _isRestoringLayout = false;
         }
-
-        StringPropWithoutValidation.ModelValue.Value = config.StringPropWithoutValidation;
-        StringPropWithOneValidation.ModelValue.Value = config.StringPropWithOneValidation;
-        StringPropWithManyValidations.ModelValue.Value = config.StringPropWithManyValidations;
-        GeoPointProperty.ModelValue.Value = config.GeoPointProperty;
-        TagTypeProp.ModelValue.Value = config.TagTypeProp;
-        AsvColorKindProp.ModelValue.Value = config.AsvColorKindProp;
     }
 }
