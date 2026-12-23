@@ -60,6 +60,42 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Dismissed (closed without a choice).
+        /// </summary>
+        public static string ConfirmationStatusIndicator_Dismissed_ToolTip {
+            get {
+                return ResourceManager.GetString("ConfirmationStatusIndicator_Dismissed_ToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Declined (No).
+        /// </summary>
+        public static string ConfirmationStatusIndicator_No_ToolTip {
+            get {
+                return ResourceManager.GetString("ConfirmationStatusIndicator_No_ToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Not set.
+        /// </summary>
+        public static string ConfirmationStatusIndicator_Undefined_ToolTip {
+            get {
+                return ResourceManager.GetString("ConfirmationStatusIndicator_Undefined_ToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Confirmed (Yes).
+        /// </summary>
+        public static string ConfirmationStatusIndicator_Yes_ToolTip {
+            get {
+                return ResourceManager.GetString("ConfirmationStatusIndicator_Yes_ToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///     Looks up a localized string similar to Controls gallery.
         /// </summary>
         public static string ControlsGalleryPageViewModel_Title {
@@ -241,6 +277,47 @@ namespace Asv.Avalonia.Example {
         
         /// <summary>
         ///     Looks up a localized string similar to 
+        ///Allows entering or updating an API key.
+        ///
+        ///• Input: current API key and optional provider name.  
+        ///• Output: updated API key, previous key on cancel, or null when cleared.
+        ///    .
+        /// </summary>
+        public static string DialogControlsPageView_EditApiKeyPrefab_Description {
+            get {
+                return ResourceManager.GetString("DialogControlsPageView_EditApiKeyPrefab_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to API key....
+        /// </summary>
+        public static string DialogControlsPageView_EditApiKeyPrefab_Placeholder {
+            get {
+                return ResourceManager.GetString("DialogControlsPageView_EditApiKeyPrefab_Placeholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Open API key dialog.
+        /// </summary>
+        public static string DialogControlsPageView_EditApiKeyPrefab_Title {
+            get {
+                return ResourceManager.GetString("DialogControlsPageView_EditApiKeyPrefab_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Show or hide API key.
+        /// </summary>
+        public static string DialogControlsPageView_EditApiKeyPrefab_ToggleVisibility_ToolTip {
+            get {
+                return ResourceManager.GetString("DialogControlsPageView_EditApiKeyPrefab_ToggleVisibility_ToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to 
         ///Allows the user to select a point on the map.
         ///
         ///• Input: initial location.  
@@ -314,6 +391,29 @@ namespace Asv.Avalonia.Example {
         public static string DialogControlsPageView_InputPrefab_Title {
             get {
                 return ResourceManager.GetString("DialogControlsPageView_InputPrefab_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to 
+        ///Displays formatted Markdown details and allows copying the original text.
+        ///
+        ///• Input: dialog title, Markdown text, and original text.  
+        ///• Output: true if Copy details is chosen, otherwise false.
+        ///    .
+        /// </summary>
+        public static string DialogControlsPageView_MarkdownDetailsPrefab_Description {
+            get {
+                return ResourceManager.GetString("DialogControlsPageView_MarkdownDetailsPrefab_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Open markdown details dialog.
+        /// </summary>
+        public static string DialogControlsPageView_MarkdownDetailsPrefab_Title {
+            get {
+                return ResourceManager.GetString("DialogControlsPageView_MarkdownDetailsPrefab_Title", resourceCulture);
             }
         }
         
@@ -418,7 +518,7 @@ namespace Asv.Avalonia.Example {
         ///Used to confirm saving information.
         ///
         ///• Input: dialog title and message.  
-        ///• Output: true or false.
+        ///• Output: true, false, or null if dismissed.
         ///    .
         /// </summary>
         public static string DialogControlsPageView_SavePrefab_Description {
@@ -479,10 +579,33 @@ namespace Asv.Avalonia.Example {
         
         /// <summary>
         ///     Looks up a localized string similar to 
+        ///Warns about unsaved changes before closing.
+        ///
+        ///• Input: dialog title and list of restrictions.  
+        ///• Output: true, false, or null if dismissed.
+        ///    .
+        /// </summary>
+        public static string DialogControlsPageView_UnsavedChangesPrefab_Description {
+            get {
+                return ResourceManager.GetString("DialogControlsPageView_UnsavedChangesPrefab_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Open unsaved changes dialog.
+        /// </summary>
+        public static string DialogControlsPageView_UnsavedChangesPrefab_Title {
+            get {
+                return ResourceManager.GetString("DialogControlsPageView_UnsavedChangesPrefab_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to 
         ///Allows the user to agree or decline.
         ///
         ///• Input: dialog title and message.  
-        ///• Output: true or false.
+        ///• Output: true, false, or null if dismissed.
         ///    .
         /// </summary>
         public static string DialogControlsPageView_YesOrNoPrefab_Description {
@@ -546,6 +669,42 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to dismissed.
+        /// </summary>
+        public static string DialogControlsPageViewModel_DismissedResult {
+            get {
+                return ResourceManager.GetString("DialogControlsPageViewModel_DismissedResult", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to API key cleared.
+        /// </summary>
+        public static string DialogControlsPageViewModel_EditApiKeyPrefab_Cleared {
+            get {
+                return ResourceManager.GetString("DialogControlsPageViewModel_EditApiKeyPrefab_Cleared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to API key unchanged.
+        /// </summary>
+        public static string DialogControlsPageViewModel_EditApiKeyPrefab_Unchanged {
+            get {
+                return ResourceManager.GetString("DialogControlsPageViewModel_EditApiKeyPrefab_Unchanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to API key updated.
+        /// </summary>
+        public static string DialogControlsPageViewModel_EditApiKeyPrefab_Updated {
+            get {
+                return ResourceManager.GetString("DialogControlsPageViewModel_EditApiKeyPrefab_Updated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///     Looks up a localized string similar to Selected GeoPoint: {0}.
         /// </summary>
         public static string DialogControlsPageViewModel_GeoPointPrefab_Result {
@@ -605,6 +764,24 @@ namespace Asv.Avalonia.Example {
         public static string DialogControlsPageViewModel_InputPrefab_Title {
             get {
                 return ResourceManager.GetString("DialogControlsPageViewModel_InputPrefab_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Markdown details copy action chosen: {0}.
+        /// </summary>
+        public static string DialogControlsPageViewModel_MarkdownDetailsPrefab_Result {
+            get {
+                return ResourceManager.GetString("DialogControlsPageViewModel_MarkdownDetailsPrefab_Result", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Markdown details.
+        /// </summary>
+        public static string DialogControlsPageViewModel_MarkdownDetailsPrefab_Title {
+            get {
+                return ResourceManager.GetString("DialogControlsPageViewModel_MarkdownDetailsPrefab_Title", resourceCulture);
             }
         }
         
@@ -722,6 +899,24 @@ namespace Asv.Avalonia.Example {
         public static string DialogControlsPageViewModel_Title {
             get {
                 return ResourceManager.GetString("DialogControlsPageViewModel_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Unsaved changes confirmed: {0}.
+        /// </summary>
+        public static string DialogControlsPageViewModel_UnsavedChangesPrefab_Result {
+            get {
+                return ResourceManager.GetString("DialogControlsPageViewModel_UnsavedChangesPrefab_Result", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///     Looks up a localized string similar to Unsaved changes.
+        /// </summary>
+        public static string DialogControlsPageViewModel_UnsavedChangesPrefab_Title {
+            get {
+                return ResourceManager.GetString("DialogControlsPageViewModel_UnsavedChangesPrefab_Title", resourceCulture);
             }
         }
         

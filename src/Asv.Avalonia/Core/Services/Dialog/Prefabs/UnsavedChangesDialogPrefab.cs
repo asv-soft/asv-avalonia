@@ -49,6 +49,16 @@ public sealed class UnsavedChangesDialogPrefab(ILoggerFactory loggerFactory)
 {
     public async Task<bool> ShowDialogAsync(UnsavedChangesDialogPayload dialogPayload)
     {
+        return await ShowDialogResultAsync(dialogPayload) == true;
+    }
+
+    /// <summary>
+    /// Shows the dialog and distinguishes between Yes, No, and dismissal.
+    /// </summary>
+    /// <param name="dialogPayload">Dialog configuration and restrictions.</param>
+    /// <returns><see langword="true"/> for Yes, <see langword="false"/> for No, or <see langword="null"/> when dismissed without a choice.</returns>
+    public async Task<bool?> ShowDialogResultAsync(UnsavedChangesDialogPayload dialogPayload)
+    {
         using var vm = new DialogItemUnsavedChangesViewModel(loggerFactory)
         {
             Restrictions = dialogPayload.Restrictions,
@@ -70,6 +80,11 @@ public sealed class UnsavedChangesDialogPrefab(ILoggerFactory loggerFactory)
 
         var result = await dialogContent.ShowAsync();
 
-        return result == ContentDialogResult.Primary;
+        return result switch
+        {
+            ContentDialogResult.Primary => true,
+            ContentDialogResult.Secondary => false,
+            _ => null,
+        };
     }
 }

@@ -304,7 +304,7 @@
 Используется для подтверждения сохранения данных.
 
 • Ввод: заголовок и сообщение.  
-• Вывод: true или false.
+• Вывод: true, false или null при закрытии без выбора.
     </value>
 </data>
     <data name="DialogControlsPageView_YesOrNoPrefab_Description" xml:space="preserve">
@@ -312,7 +312,7 @@
 Позволяет согласиться или отказаться.
 
 • Ввод: заголовок и сообщение.  
-• Вывод: true или false.
+• Вывод: true, false или null при закрытии без выбора.
     </value>
 </data>
     <data name="DialogControlsPageViewModel_ContentDialog_Result" xml:space="preserve">
@@ -1035,5 +1035,80 @@
     </data>
     <data name="CalendarPage_SelectionWarning" xml:space="preserve">
         <value>Некоторые выбранные даты недоступны.</value>
+    </data>
+    <data name="DialogControlsPageView_MarkdownDetailsPrefab_Title" xml:space="preserve">
+        <value>Открыть диалог с Markdown-деталями</value>
+    </data>
+    <data name="DialogControlsPageView_MarkdownDetailsPrefab_Description" xml:space="preserve">
+    <value>
+Показывает подробности в формате Markdown и позволяет скопировать исходный текст.
+
+• Ввод: заголовок диалога, Markdown-текст и исходный текст.  
+• Вывод: true, если выбрано копирование, иначе false.
+    </value>
+    </data>
+    <data name="DialogControlsPageView_UnsavedChangesPrefab_Title" xml:space="preserve">
+        <value>Открыть диалог несохранённых изменений</value>
+    </data>
+    <data name="DialogControlsPageView_UnsavedChangesPrefab_Description" xml:space="preserve">
+    <value>
+Предупреждает о несохранённых изменениях перед закрытием.
+
+• Ввод: заголовок и список ограничений.  
+• Вывод: true, false или null при закрытии без выбора.
+    </value>
+    </data>
+    <data name="DialogControlsPageView_EditApiKeyPrefab_Title" xml:space="preserve">
+        <value>Открыть диалог редактирования API-ключа</value>
+    </data>
+    <data name="DialogControlsPageView_EditApiKeyPrefab_Description" xml:space="preserve">
+    <value>
+Позволяет ввести или изменить API-ключ.
+
+• Ввод: текущий API-ключ и необязательное имя провайдера.  
+• Вывод: новый API-ключ, прежний при отмене или null при очистке.
+    </value>
+    </data>
+    <data name="DialogControlsPageView_EditApiKeyPrefab_Placeholder" xml:space="preserve">
+        <value>API-ключ...</value>
+    </data>
+    <data name="DialogControlsPageView_EditApiKeyPrefab_ToggleVisibility_ToolTip" xml:space="preserve">
+        <value>Показать или скрыть API-ключ</value>
+    </data>
+    <data name="DialogControlsPageViewModel_MarkdownDetailsPrefab_Title" xml:space="preserve">
+        <value>Markdown-детали</value>
+    </data>
+    <data name="DialogControlsPageViewModel_MarkdownDetailsPrefab_Result" xml:space="preserve">
+        <value>Выбрано копирование Markdown-деталей: {0}</value>
+    </data>
+    <data name="DialogControlsPageViewModel_UnsavedChangesPrefab_Title" xml:space="preserve">
+        <value>Несохранённые изменения</value>
+    </data>
+    <data name="DialogControlsPageViewModel_UnsavedChangesPrefab_Result" xml:space="preserve">
+        <value>Подтверждение несохранённых изменений: {0}</value>
+    </data>
+    <data name="DialogControlsPageViewModel_DismissedResult" xml:space="preserve">
+        <value>закрыт без выбора</value>
+    </data>
+    <data name="DialogControlsPageViewModel_EditApiKeyPrefab_Cleared" xml:space="preserve">
+        <value>API-ключ очищен</value>
+    </data>
+    <data name="DialogControlsPageViewModel_EditApiKeyPrefab_Unchanged" xml:space="preserve">
+        <value>API-ключ не изменён</value>
+    </data>
+    <data name="DialogControlsPageViewModel_EditApiKeyPrefab_Updated" xml:space="preserve">
+        <value>API-ключ обновлён</value>
+    </data>
+    <data name="ConfirmationStatusIndicator_Yes_ToolTip" xml:space="preserve">
+        <value>Подтверждено (Да)</value>
+    </data>
+    <data name="ConfirmationStatusIndicator_No_ToolTip" xml:space="preserve">
+        <value>Отклонено (Нет)</value>
+    </data>
+    <data name="ConfirmationStatusIndicator_Dismissed_ToolTip" xml:space="preserve">
+        <value>Закрыто без выбора</value>
+    </data>
+    <data name="ConfirmationStatusIndicator_Undefined_ToolTip" xml:space="preserve">
+        <value>Не задано</value>
     </data>
 </root>
