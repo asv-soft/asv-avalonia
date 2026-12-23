@@ -13,36 +13,52 @@ public class DialogControlsPageViewConfig
 
 public partial class DialogControlsPageView : UserControl
 {
-    private readonly IDisposable? _layout;
-    private readonly Subject<Unit>? _layoutChanged;
+    private IDisposable? _layout;
+    private Subject<Unit>? _layoutChanged;
+    private bool _isRestoringLayout;
 
     public DialogControlsPageView()
     {
         InitializeComponent();
-        if (Design.IsDesignMode)
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var size = base.ArrangeOverride(finalSize);
+        if (!Design.IsDesignMode && _layout is null && MainScrollViewer.Extent.Height > 0)
         {
-            return;
+            _layoutChanged = new Subject<Unit>();
+            _layout = this.RegisterLayout<DialogControlsPageViewConfig, Unit>(
+                nameof(DialogControlsPageView),
+                LoadLayout,
+                SaveLayout,
+                _layoutChanged.Where(_ => !_isRestoringLayout)
+            );
         }
 
-        _layoutChanged = new Subject<Unit>();
-        _layout = this.RegisterLayout<DialogControlsPageViewConfig, Unit>(
-            nameof(DialogControlsPageView),
-            LoadLayout,
-            SaveLayout,
-            _layoutChanged
-        );
+        return size;
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         _layout?.Dispose();
+        _layout = null;
         _layoutChanged?.Dispose();
+        _layoutChanged = null;
         base.OnDetachedFromVisualTree(e);
     }
 
     private void LoadLayout(DialogControlsPageViewConfig config)
     {
-        MainScrollViewer.Offset = config.ScrollOffset;
+        _isRestoringLayout = true;
+        try
+        {
+            MainScrollViewer.Offset = config.ScrollOffset;
+        }
+        finally
+        {
+            _isRestoringLayout = false;
+        }
     }
 
     private DialogControlsPageViewConfig? SaveLayout()
@@ -60,6 +76,9 @@ public partial class DialogControlsPageView : UserControl
 
     private void MainScrollViewer_OnScrollChanged(object? sender, ScrollChangedEventArgs e)
     {
-        _layoutChanged?.OnNext(Unit.Default);
+        if (e.OffsetDelta != default)
+        {
+            _layoutChanged?.OnNext(Unit.Default);
+        }
     }
 }

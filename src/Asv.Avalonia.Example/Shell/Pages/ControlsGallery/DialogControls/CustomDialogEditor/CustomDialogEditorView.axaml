@@ -49,8 +49,9 @@
                 >
                     <ListBox
                         Background="Transparent"
+                        AutoScrollToSelectedItem="False"
                         SelectionMode="Single,AlwaysSelected"
-                        ItemsSource="{Binding SizeMode.EnumItems}"
+                        ItemsSource="{x:Static example:CustomDialogEditorViewModel.SizeModes}"
                         SelectedItem="{Binding SizeMode.ViewValue.Value, Mode=TwoWay}"
                     >
                         <ListBox.ItemsPanel>
@@ -68,7 +69,7 @@
                     </ListBox>
                 </Border>
                 <TextBlock Text="{x:Static example:RS.DialogControlsPageView_ContentDialog_Content}" />
-                <TabControl>
+                <TabControl AutoScrollToSelectedItem="False">
                     <TabItem
                         Header="{x:Static example:RS.DialogControlsPageView_ContentDialog_TextContent}"
                         IsSelected="{Binding !IsImageContent.ViewValue.Value, Mode=TwoWay}"
