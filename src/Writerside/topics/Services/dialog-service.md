@@ -48,8 +48,10 @@ All methods below are extensions of `IDialogService`. Return types include the a
 | `ShowSelectFolderDialogAsync` | `title` | `Task<string?>`: selected folder path, or `null` |
 | `ShowObserveFolderDialogAsync` | `title`, `defaultPath` | `Task<Unit>`: launches the system file manager |
 
-`ShowSaveCancelDialogAsync` currently combines Don't Save and dismissal into `false`.
-`ShowUnsavedChangesDialogAsync` also returns `false` for both No and dismissal.
+`ShowSaveCancelDialogAsync` currently combines Don't Save and dismissal into `false`, and
+`ShowUnsavedChangesDialogAsync` returns `false` for both No and dismissal. To distinguish dismissal
+from the secondary button without breaking existing callers, resolve `SaveCancelDialogPrefab` or
+`UnsavedChangesDialogPrefab` via `GetDialogPrefab<T>()` and call `ShowDialogResultAsync(payload)`.
 The file picker methods choose paths; they do not read or write the selected files.
 
 Optional arguments specific to each dialog:
@@ -176,11 +178,21 @@ builder.Core.Services.RegisterDialogs(dialogs => dialogs
 
 Extensions obtain the registered prefab and construct its payload internally. `GetDialogPrefab<T>()`
 and `TryGetDialogPrefab<T>()` remain available for custom prefabs and optional registrations.
-The existing `YesOrNoDialogPrefab.ShowDialogAsync(payload)` returns `Task<bool>` for compatibility;
-use `ShowDialogResultAsync(payload)` or the service extension to distinguish dismissal from No.
+The existing `ShowDialogAsync(payload)` methods on `YesOrNoDialogPrefab`, `SaveCancelDialogPrefab`,
+and `UnsavedChangesDialogPrefab` return `Task<bool>` for compatibility; use
+`ShowDialogResultAsync(payload)` (or `ShowYesOrNoDialogAsync` for YesOrNo) to distinguish dismissal
+(`null`) from the secondary action (`false`).
+
+```C#
+bool? saveResult = await dialogService
+    .GetDialogPrefab<SaveCancelDialogPrefab>()
+    .ShowDialogResultAsync(new SaveCancelDialogPayload { Title = "Save", Message = "Save changes?" });
+```
 
 See [Dialogs and Notifications](recipe-book-app-dialogs-and-notifications.md) for a custom
 `DialogViewModelBase` and prefab implementation. The example application's dialog gallery demonstrates
-a configurable custom dialog, all ten standard dialogs, and both GeoMap dialogs. The custom dialog's
-Size mode selector applies `Compact`, `Wide`, or `Expanded` (defaulting to `Compact`), while prefab
-examples use their default `Compact` sizing and system file and folder dialogs keep their native sizing.
+a configurable custom dialog, all ten standard dialogs, and both GeoMap dialogs, distinguishing
+confirmation (`Yes`), decline (`No`), dismissal (`null`), and initial/reset states with status
+indicators. The custom dialog's Size mode selector applies `Compact`, `Wide`, or `Expanded`
+(defaulting to `Compact`), while prefab examples use their default `Compact` sizing and system file
+and folder dialogs keep their native sizing.

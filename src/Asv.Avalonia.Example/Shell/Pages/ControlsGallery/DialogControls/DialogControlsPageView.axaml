@@ -5,6 +5,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:example="clr-namespace:Asv.Avalonia.Example"
     xmlns:asv="clr-namespace:Asv.Avalonia;assembly=Asv.Avalonia"
+    xmlns:avalonia="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     mc:Ignorable="d"
     d:DesignWidth="800"
     d:DesignHeight="450"
@@ -67,6 +68,7 @@
                 <!-- Custom dialog block -->
                 <example:CustomDialogEditorView
                     Grid.Row="1"
+                    Grid.Column="0"
                     Grid.ColumnSpan="3"
                     DataContext="{Binding CustomDialogEditor}"
                 />
@@ -114,8 +116,8 @@
                             VerticalAlignment="Center"
                             HorizontalAlignment="Center"
                         >
-                            <example:BoolIndicator
-                                Value="{Binding YesOrNoDialogResult.ViewValue.Value, Converter={x:Static example:ConfirmationStatusToBoolConverter.Instance}}"
+                            <example:ConfirmationStatusIndicator
+                                Value="{Binding YesOrNoDialogResult.ViewValue.Value}"
                                 IconSize="40"
                             />
                         </StackPanel>
@@ -148,8 +150,8 @@
                             VerticalAlignment="Center"
                             HorizontalAlignment="Center"
                         >
-                            <example:BoolIndicator
-                                Value="{Binding SaveCancelDialogResult.ViewValue.Value, Converter={x:Static example:ConfirmationStatusToBoolConverter.Instance}}"
+                            <example:ConfirmationStatusIndicator
+                                Value="{Binding SaveCancelDialogResult.ViewValue.Value}"
                                 IconSize="40"
                             />
                         </StackPanel>
@@ -325,54 +327,146 @@
                     </example:PreviewExampleBlock.PreviewContent>
                 </example:PreviewExampleBlock>
 
+                <!-- Markdown details dialog -->
                 <example:AboutExampleBlock
                     Grid.Row="9"
                     Grid.Column="0"
-                    Title="MarkdownDetailsDialog"
+                    Title="{x:Static example:RS.DialogControlsPageView_MarkdownDetailsPrefab_Title}"
+                    Description="{x:Static example:RS.DialogControlsPageView_MarkdownDetailsPrefab_Description}"
                 />
                 <example:ActionExampleBlock
                     Grid.Row="9"
                     Grid.Column="1"
                     ButtonCommand="{Binding ShowMarkdownDetailsCommand}"
-                    ButtonText="MarkdownDetailsDialog"
+                    ButtonText="{x:Static example:RS.DialogControlsPageView_ContentDialog_Open}"
                 />
-                <example:PreviewExampleBlock Grid.Row="9" Grid.Column="2">
+                <example:PreviewExampleBlock
+                    Grid.Row="9"
+                    Grid.Column="2"
+                    VerticalAlignment="Stretch"
+                    RestoreCommand="{Binding ResetMarkdownDetailsResultCommand}"
+                >
                     <example:PreviewExampleBlock.PreviewContent>
-                        <TextBlock
-                            Text="{Binding MarkdownDetailsResult.Value}"
-                            TextWrapping="Wrap"
-                        />
+                        <StackPanel
+                            Orientation="Horizontal"
+                            Spacing="4"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                        >
+                            <example:ConfirmationStatusIndicator
+                                Value="{Binding MarkdownDetailsDialogResult.ViewValue.Value}"
+                                IconSize="40"
+                            />
+                        </StackPanel>
                     </example:PreviewExampleBlock.PreviewContent>
                 </example:PreviewExampleBlock>
+
+                <!-- Unsaved changes dialog -->
                 <example:AboutExampleBlock
                     Grid.Row="10"
                     Grid.Column="0"
-                    Title="UnsavedChangesDialog"
+                    Title="{x:Static example:RS.DialogControlsPageView_UnsavedChangesPrefab_Title}"
+                    Description="{x:Static example:RS.DialogControlsPageView_UnsavedChangesPrefab_Description}"
                 />
                 <example:ActionExampleBlock
                     Grid.Row="10"
                     Grid.Column="1"
                     ButtonCommand="{Binding ShowUnsavedChangesCommand}"
-                    ButtonText="UnsavedChangesDialog"
+                    ButtonText="{x:Static example:RS.DialogControlsPageView_ContentDialog_Open}"
                 />
-                <example:PreviewExampleBlock Grid.Row="10" Grid.Column="2">
+                <example:PreviewExampleBlock
+                    Grid.Row="10"
+                    Grid.Column="2"
+                    VerticalAlignment="Stretch"
+                    RestoreCommand="{Binding ResetUnsavedChangesResultCommand}"
+                >
                     <example:PreviewExampleBlock.PreviewContent>
-                        <TextBlock
-                            Text="{Binding UnsavedChangesResult.Value}"
-                            TextWrapping="Wrap"
-                        />
+                        <StackPanel
+                            Orientation="Horizontal"
+                            Spacing="4"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                        >
+                            <example:ConfirmationStatusIndicator
+                                Value="{Binding UnsavedChangesDialogResult.ViewValue.Value}"
+                                IconSize="40"
+                            />
+                        </StackPanel>
                     </example:PreviewExampleBlock.PreviewContent>
                 </example:PreviewExampleBlock>
-                <example:AboutExampleBlock Grid.Row="11" Grid.Column="0" Title="EditApiKeyDialog" />
+
+                <!-- Edit API key dialog -->
+                <example:AboutExampleBlock
+                    Grid.Row="11"
+                    Grid.Column="0"
+                    Title="{x:Static example:RS.DialogControlsPageView_EditApiKeyPrefab_Title}"
+                    Description="{x:Static example:RS.DialogControlsPageView_EditApiKeyPrefab_Description}"
+                />
                 <example:ActionExampleBlock
                     Grid.Row="11"
                     Grid.Column="1"
                     ButtonCommand="{Binding ShowEditApiKeyCommand}"
-                    ButtonText="EditApiKeyDialog"
+                    ButtonText="{x:Static example:RS.DialogControlsPageView_ContentDialog_Open}"
                 />
-                <example:PreviewExampleBlock Grid.Row="11" Grid.Column="2">
+                <example:PreviewExampleBlock
+                    Grid.Row="11"
+                    Grid.Column="2"
+                    VerticalAlignment="Stretch"
+                    RestoreCommand="{Binding ResetEditApiKeyResultCommand}"
+                >
                     <example:PreviewExampleBlock.PreviewContent>
-                        <TextBlock Text="{Binding EditApiKeyResult.Value}" TextWrapping="Wrap" />
+                        <Border
+                            Classes="BlockInnerStyle"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                        >
+                            <Grid
+                                ColumnDefinitions="*,Auto"
+                                ColumnSpacing="4"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                            >
+                                <Grid
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    HorizontalAlignment="Center"
+                                >
+                                    <TextBlock
+                                        Text="{Binding EditApiKeyDisplayValue.Value}"
+                                        IsVisible="{Binding HasEditApiKey.Value}"
+                                        MaxWidth="220"
+                                        TextWrapping="Wrap"
+                                        VerticalAlignment="Center"
+                                    />
+                                    <TextBlock
+                                        Text="{x:Static example:RS.DialogControlsPageView_EditApiKeyPrefab_Placeholder}"
+                                        IsVisible="{Binding !HasEditApiKey.Value}"
+                                        TextWrapping="Wrap"
+                                        Classes="unknown"
+                                        VerticalAlignment="Center"
+                                    />
+                                </Grid>
+                                <ToggleButton
+                                    Grid.Column="1"
+                                    Theme="{DynamicResource TransparentButton}"
+                                    IsChecked="{Binding IsEditApiKeyVisible.Value, Mode=TwoWay}"
+                                    IsVisible="{Binding HasEditApiKey.Value}"
+                                    VerticalAlignment="Center"
+                                    ToolTip.Tip="{x:Static example:RS.DialogControlsPageView_EditApiKeyPrefab_ToggleVisibility_ToolTip}"
+                                >
+                                    <Panel>
+                                        <avalonia:MaterialIcon
+                                            Kind="Eye"
+                                            IsVisible="{Binding !IsEditApiKeyVisible.Value}"
+                                        />
+                                        <avalonia:MaterialIcon
+                                            Kind="EyeOff"
+                                            IsVisible="{Binding IsEditApiKeyVisible.Value}"
+                                        />
+                                    </Panel>
+                                </ToggleButton>
+                            </Grid>
+                        </Border>
                     </example:PreviewExampleBlock.PreviewContent>
                 </example:PreviewExampleBlock>
 

@@ -288,7 +288,7 @@ Shows the contents of the selected folder.
 Allows the user to agree or decline.
 
 • Input: dialog title and message.  
-• Output: true or false.
+• Output: true, false, or null if dismissed.
     </value>
 </data>
     <data name="DialogControlsPageView_HotKeyCapturePrefab_Description" xml:space="preserve">
@@ -320,7 +320,7 @@ Allows the user to enter text.
 Used to confirm saving information.
 
 • Input: dialog title and message.  
-• Output: true or false.
+• Output: true, false, or null if dismissed.
     </value>
 </data>
     <data name="DialogControlsPageViewModel_ContentDialog_Result" xml:space="preserve">
@@ -1043,5 +1043,80 @@ Used to confirm saving information.
     </data>
     <data name="CalendarPage_SelectionWarning" xml:space="preserve">
         <value>Some selected dates are unavailable.</value>
+    </data>
+    <data name="DialogControlsPageView_MarkdownDetailsPrefab_Title" xml:space="preserve">
+        <value>Open markdown details dialog</value>
+    </data>
+    <data name="DialogControlsPageView_MarkdownDetailsPrefab_Description" xml:space="preserve">
+    <value>
+Displays formatted Markdown details and allows copying the original text.
+
+• Input: dialog title, Markdown text, and original text.  
+• Output: true if Copy details is chosen, otherwise false.
+    </value>
+    </data>
+    <data name="DialogControlsPageView_UnsavedChangesPrefab_Title" xml:space="preserve">
+        <value>Open unsaved changes dialog</value>
+    </data>
+    <data name="DialogControlsPageView_UnsavedChangesPrefab_Description" xml:space="preserve">
+    <value>
+Warns about unsaved changes before closing.
+
+• Input: dialog title and list of restrictions.  
+• Output: true, false, or null if dismissed.
+    </value>
+    </data>
+    <data name="DialogControlsPageView_EditApiKeyPrefab_Title" xml:space="preserve">
+        <value>Open API key dialog</value>
+    </data>
+    <data name="DialogControlsPageView_EditApiKeyPrefab_Description" xml:space="preserve">
+    <value>
+Allows entering or updating an API key.
+
+• Input: current API key and optional provider name.  
+• Output: updated API key, previous key on cancel, or null when cleared.
+    </value>
+    </data>
+    <data name="DialogControlsPageView_EditApiKeyPrefab_Placeholder" xml:space="preserve">
+        <value>API key...</value>
+    </data>
+    <data name="DialogControlsPageView_EditApiKeyPrefab_ToggleVisibility_ToolTip" xml:space="preserve">
+        <value>Show or hide API key</value>
+    </data>
+    <data name="DialogControlsPageViewModel_MarkdownDetailsPrefab_Title" xml:space="preserve">
+        <value>Markdown details</value>
+    </data>
+    <data name="DialogControlsPageViewModel_MarkdownDetailsPrefab_Result" xml:space="preserve">
+        <value>Markdown details copy action chosen: {0}</value>
+    </data>
+    <data name="DialogControlsPageViewModel_UnsavedChangesPrefab_Title" xml:space="preserve">
+        <value>Unsaved changes</value>
+    </data>
+    <data name="DialogControlsPageViewModel_UnsavedChangesPrefab_Result" xml:space="preserve">
+        <value>Unsaved changes confirmed: {0}</value>
+    </data>
+    <data name="DialogControlsPageViewModel_DismissedResult" xml:space="preserve">
+        <value>dismissed</value>
+    </data>
+    <data name="DialogControlsPageViewModel_EditApiKeyPrefab_Cleared" xml:space="preserve">
+        <value>API key cleared</value>
+    </data>
+    <data name="DialogControlsPageViewModel_EditApiKeyPrefab_Unchanged" xml:space="preserve">
+        <value>API key unchanged</value>
+    </data>
+    <data name="DialogControlsPageViewModel_EditApiKeyPrefab_Updated" xml:space="preserve">
+        <value>API key updated</value>
+    </data>
+    <data name="ConfirmationStatusIndicator_Yes_ToolTip" xml:space="preserve">
+        <value>Confirmed (Yes)</value>
+    </data>
+    <data name="ConfirmationStatusIndicator_No_ToolTip" xml:space="preserve">
+        <value>Declined (No)</value>
+    </data>
+    <data name="ConfirmationStatusIndicator_Dismissed_ToolTip" xml:space="preserve">
+        <value>Dismissed (closed without a choice)</value>
+    </data>
+    <data name="ConfirmationStatusIndicator_Undefined_ToolTip" xml:space="preserve">
+        <value>Not set</value>
     </data>
 </root>

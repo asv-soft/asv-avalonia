@@ -49,6 +49,16 @@ public sealed class SaveCancelDialogPrefab(ILoggerFactory loggerFactory)
 {
     public async Task<bool> ShowDialogAsync(SaveCancelDialogPayload dialogPayload)
     {
+        return await ShowDialogResultAsync(dialogPayload) == true;
+    }
+
+    /// <summary>
+    /// Shows the dialog and distinguishes between Save, Don't Save, and dismissal.
+    /// </summary>
+    /// <param name="dialogPayload">Dialog configuration and content.</param>
+    /// <returns><see langword="true"/> for Save, <see langword="false"/> for Don't Save, or <see langword="null"/> when dismissed without a choice.</returns>
+    public async Task<bool?> ShowDialogResultAsync(SaveCancelDialogPayload dialogPayload)
+    {
         using var vm = new DialogItemTextViewModel(loggerFactory)
         {
             Message = dialogPayload.Message,
@@ -69,6 +79,11 @@ public sealed class SaveCancelDialogPrefab(ILoggerFactory loggerFactory)
 
         var result = await dialogContent.ShowAsync();
 
-        return result == ContentDialogResult.Primary;
+        return result switch
+        {
+            ContentDialogResult.Primary => true,
+            ContentDialogResult.Secondary => false,
+            _ => null,
+        };
     }
 }
