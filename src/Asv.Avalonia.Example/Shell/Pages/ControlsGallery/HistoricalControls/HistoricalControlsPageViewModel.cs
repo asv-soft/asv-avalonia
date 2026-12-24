@@ -15,6 +15,7 @@ public sealed class HistoricalControlsPageViewModelConfig
     public double Speed { get; set; } = -1;
     public double Time { get; set; } = -1;
     public bool IsTurnedOn { get; set; } = false;
+    public DateTime? Date { get; set; }
     public string StringPropWithoutValidation { get; set; } = string.Empty;
     public string StringPropWithOneValidation { get; set; } = string.Empty;
     public string StringPropWithManyValidations { get; set; } = string.Empty;
@@ -75,6 +76,11 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
         );
 
         IsTurnedOn = new HistoricalBoolProperty("is-turned-on", _isTurnedOn)
+            .SetRoutableParent(this)
+            .DisposeItWith(Disposable);
+
+        var date = new ReactiveProperty<DateTime?>().DisposeItWith(Disposable);
+        Date = new HistoricalDateProperty("date", date)
             .SetRoutableParent(this)
             .DisposeItWith(Disposable);
 
@@ -180,6 +186,7 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
         TrackLayout(_speed);
         TrackLayout(_time);
         TrackLayout(_isTurnedOn);
+        TrackLayout(Date.ModelValue);
         TrackLayout(_stringWithoutValidation);
         TrackLayout(_stringWithOneValidation);
         TrackLayout(_stringWithManyValidations);
@@ -201,6 +208,7 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
     public HistoricalUnitProperty<TimeSpanUnit> Time { get; }
     public HistoricalUnitProperty<TimeSpanUnit> ReadOnlyTime { get; }
     public HistoricalBoolProperty IsTurnedOn { get; }
+    public HistoricalDateProperty Date { get; }
     public HistoricalStringProperty StringPropWithoutValidation { get; }
     public HistoricalStringProperty StringPropWithOneValidation { get; }
     public HistoricalStringProperty StringPropWithManyValidations { get; }
@@ -211,6 +219,7 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
     public override IEnumerable<IViewModel> GetChildren()
     {
         yield return IsTurnedOn;
+        yield return Date;
         yield return Speed;
         yield return Time;
         yield return StringPropWithoutValidation;
@@ -241,6 +250,7 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
         return new HistoricalControlsPageViewModelConfig
         {
             IsTurnedOn = IsTurnedOn.ViewValue.Value,
+            Date = Date.ModelValue.Value,
             Speed = double.IsFinite(speed) ? speed : -1,
             Time = double.IsFinite(time) ? time : -1,
             StringPropWithoutValidation =
@@ -258,6 +268,7 @@ public class HistoricalControlsPageViewModel : ControlsGallerySubPage
     private void LoadLayout(HistoricalControlsPageViewModelConfig config)
     {
         IsTurnedOn.ModelValue.Value = config.IsTurnedOn;
+        Date.ModelValue.Value = config.Date;
         if (config.Speed >= 0)
         {
             Speed.ModelValue.Value = config.Speed;

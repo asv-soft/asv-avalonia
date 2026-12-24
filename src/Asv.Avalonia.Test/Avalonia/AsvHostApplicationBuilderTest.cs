@@ -148,6 +148,7 @@ public class AsvHostApplicationBuilderTest
         Assert.NotNull(host.Services.GetRequiredService<ViewLocator>());
         Assert.True(HasViewFor<PropertyEditorViewModel>(registeredServices));
         Assert.True(HasViewFor<PropertyUnitViewModel>(registeredServices));
+        Assert.True(HasViewFor<PropertyDatePickerReactive>(registeredServices));
         Assert.False(HasViewFor<DashboardViewModel>(registeredServices));
         Assert.False(HasViewFor<StackPanelWidgetViewModel>(registeredServices));
     }
