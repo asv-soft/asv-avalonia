@@ -771,6 +771,42 @@ namespace Asv.Avalonia.Example {
         }
         
         /// <summary>
+        ///     Looks up a localized string similar to Date.
+        /// </summary>
+        public static string ControlsGallery_Date {
+            get {
+                return ResourceManager.GetString("ControlsGallery_Date", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Short date.
+        /// </summary>
+        public static string PropertyEditorPageViewModel_Date_Short {
+            get {
+                return ResourceManager.GetString("PropertyEditorPageViewModel_Date_Short", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to Long date.
+        /// </summary>
+        public static string PropertyEditorPageViewModel_Date_Long {
+            get {
+                return ResourceManager.GetString("PropertyEditorPageViewModel_Date_Long", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///     Looks up a localized string similar to ISO date.
+        /// </summary>
+        public static string PropertyEditorPageViewModel_Date_Custom {
+            get {
+                return ResourceManager.GetString("PropertyEditorPageViewModel_Date_Custom", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///     Looks up a localized string similar to Basic.
         /// </summary>
         public static string HistoricalControlsPageView_Basic {

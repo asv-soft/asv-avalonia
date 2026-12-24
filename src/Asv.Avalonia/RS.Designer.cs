@@ -1611,6 +1611,18 @@ namespace Asv.Avalonia {
             }
         }
         
+        public static string DatePicker_Placeholder {
+            get {
+                return ResourceManager.GetString("DatePicker_Placeholder", resourceCulture);
+            }
+        }
+
+        public static string DatePicker_Apply {
+            get {
+                return ResourceManager.GetString("DatePicker_Apply", resourceCulture);
+            }
+        }
+
         public static string SearchBoxView_MainTextBox_Watermark {
             get {
                 return ResourceManager.GetString("SearchBoxView_MainTextBox_Watermark", resourceCulture);

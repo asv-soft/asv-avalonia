@@ -1,5 +1,7 @@
+using System;
 using Asv.Avalonia.GeoMap;
 using Asv.Common;
+using Avalonia.Controls;
 using Material.Icons;
 using R3;
 
@@ -10,6 +12,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
     public const string PageId = "property-editor-example";
     public const MaterialIconKind PageIcon = MaterialIconKind.PropertyTag;
     private const string AdvancedScope = "advanced";
+    private readonly ReactiveProperty<DateTime?> _date;
 
     public PropertyEditorPageViewModel()
         : this(
@@ -30,6 +33,7 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         : base(PageId, context)
     {
         DisplayNameProperty = CreateDisplayNameProperty();
+        _date = new ReactiveProperty<DateTime?>(DateTime.Today).DisposeItWith(Disposable);
         OperationProfileProperty = CreateOperationProfileProperty();
         OptimizationModeProperty = CreateOptimizationModeProperty();
         TelemetryEnabledProperty = CreateToggleSwitchProperty(
@@ -223,6 +227,27 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         where TEditor : PropertyEditorViewModel
     {
         editor.ItemsSource.Add(displayNameProperty);
+        editor.ItemsSource.Add(
+            CreateDateProperty(
+                "date",
+                RS.PropertyEditorPageViewModel_Date_Short,
+                CalendarDatePickerFormat.Short
+            )
+        );
+        editor.ItemsSource.Add(
+            CreateDateProperty(
+                "date-long",
+                RS.PropertyEditorPageViewModel_Date_Long,
+                CalendarDatePickerFormat.Long
+            )
+        );
+        editor.ItemsSource.Add(
+            CreateDateProperty(
+                "date-custom",
+                RS.PropertyEditorPageViewModel_Date_Custom,
+                CalendarDatePickerFormat.Custom
+            )
+        );
         editor.ItemsSource.Add(operationProfileProperty);
         editor.ItemsSource.Add(optimizationModeProperty);
         editor.ItemsSource.Add(actionButtonProperty);
@@ -317,6 +342,21 @@ public class PropertyEditorPageViewModel : ControlsGallerySubPage
         );
 
         return editor;
+    }
+
+    private PropertyDatePickerReactive CreateDateProperty(
+        string id,
+        string header,
+        CalendarDatePickerFormat format
+    )
+    {
+        return new PropertyDatePickerReactive(id, _date)
+        {
+            Header = header,
+            ShortHeader = header,
+            Icon = MaterialIconKind.Calendar,
+            SelectedDateFormat = format,
+        };
     }
 
     private PropertyTextBoxViewModel CreateDisplayNameProperty()

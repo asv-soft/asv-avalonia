@@ -1,0 +1,124 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:asv="clr-namespace:Asv.Avalonia"
+    xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    x:Class="Asv.Avalonia.PropertyDatePickerView"
+    x:DataType="asv:PropertyDatePickerReactive"
+>
+    <UserControl.Styles>
+        <Style Selector="Button#PART_ClearButton:disabled icons|MaterialIcon">
+            <Setter Property="Foreground" Value="{DynamicResource ButtonForegroundDisabled}" />
+        </Style>
+        <Style Selector="CalendarDatePicker /template/ TextBox#PART_TextBox">
+            <Setter Property="InnerRightContent">
+                <Template>
+                    <Button
+                        x:Name="PART_ClearButton"
+                        Focusable="False"
+                        Padding="0"
+                        Theme="{StaticResource TransparentButton}"
+                        ToolTip.Tip="{x:Static asv:RS.ClearCommand_CommandInfo_Name}"
+                        AutomationProperties.Name="{x:Static asv:RS.ClearCommand_CommandInfo_Name}"
+                        Click="ClearButton_OnClick"
+                    >
+                        <Button.IsEnabled>
+                            <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                <Binding
+                                    Path="$parent[TextBox].Text"
+                                    Converter="{x:Static StringConverters.IsNotNullOrEmpty}"
+                                />
+                                <Binding
+                                    Path="$parent[CalendarDatePicker].SelectedDate"
+                                    Converter="{x:Static ObjectConverters.IsNotNull}"
+                                />
+                            </MultiBinding>
+                        </Button.IsEnabled>
+                        <icons:MaterialIcon Kind="Close" Classes="smallest" Margin="4,0" />
+                    </Button>
+                </Template>
+            </Setter>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid Margin="4,2">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition SharedSizeGroup="PrefixIcon" Width="Auto" />
+            <ColumnDefinition SharedSizeGroup="PrefixName" Width="Auto" />
+            <ColumnDefinition />
+            <ColumnDefinition SharedSizeGroup="PostfixStatus" Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <icons:MaterialIcon
+            Grid.Column="0"
+            Kind="{Binding Icon}"
+            asv:AsvPalette.Color="{Binding IconColor}"
+            asv:AsvPalette.Animation="{Binding IconAnimation}"
+            asv:AsvPalette.Size="{Binding IconSizeKind}"
+        >
+            <icons:MaterialIcon.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="Icon" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                    <Binding
+                        Path="(asv:PropertyEditorDisplayOptions.ShowPrefixIcon)"
+                        RelativeSource="{RelativeSource Self}"
+                    />
+                </MultiBinding>
+            </icons:MaterialIcon.IsVisible>
+        </icons:MaterialIcon>
+        <TextBlock
+            Grid.Column="1"
+            Margin="4,0"
+            VerticalAlignment="Center"
+            Classes="description"
+            Text="{Binding ShortHeader}"
+            ToolTip.Tip="{Binding Description}"
+        >
+            <TextBlock.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding
+                        Path="ShortHeader"
+                        Converter="{x:Static StringConverters.IsNotNullOrEmpty}"
+                    />
+                    <Binding
+                        Path="(asv:PropertyEditorDisplayOptions.ShowShortHeader)"
+                        RelativeSource="{RelativeSource Self}"
+                    />
+                </MultiBinding>
+            </TextBlock.IsVisible>
+        </TextBlock>
+        <CalendarDatePicker
+            x:Name="PART_Picker"
+            Grid.Column="2"
+            HorizontalAlignment="Stretch"
+            asv:NavigationHelper.IsFocused="{Binding IsFocused, Mode=OneWay}"
+            PlaceholderText="{x:Static asv:RS.DatePicker_Placeholder}"
+            CustomDateFormatString="{Binding CustomDateFormatString}"
+            SelectedDateFormat="{Binding SelectedDateFormat}"
+            SelectedDate="{Binding Value.Value, Mode=TwoWay}"
+            KeyDown="Picker_OnKeyDown"
+        />
+        <Panel Grid.Column="3" VerticalAlignment="Center">
+            <asv:PropertyStatusView
+                x:Name="PART_Status"
+                IsVisible="{Binding !IsVisible, ElementName=PART_ApplyButton}"
+            />
+            <Button
+                x:Name="PART_ApplyButton"
+                IsVisible="False"
+                Focusable="False"
+                Padding="0,2"
+                Theme="{DynamicResource TransparentButton}"
+                ToolTip.Tip="{x:Static asv:RS.DatePicker_Apply}"
+                AutomationProperties.Name="{x:Static asv:RS.DatePicker_Apply}"
+                Click="ApplyButton_OnClick"
+            >
+                <icons:MaterialIcon
+                    Width="20"
+                    Height="20"
+                    Kind="Pencil"
+                    Foreground="{DynamicResource AsvForegroundSuccessBrush}"
+                />
+            </Button>
+        </Panel>
+    </Grid>
+</UserControl>

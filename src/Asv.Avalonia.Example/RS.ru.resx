@@ -144,6 +144,9 @@
     <data name="HistoricalControlsPageView_Unit" xml:space="preserve">
         <value>Скорость:</value>
     </data>
+    <data name="ControlsGallery_Date" xml:space="preserve">
+        <value>Дата</value>
+    </data>
     <data name="HistoricalControlsPageView_Time" xml:space="preserve">
         <value>Время:</value>
     </data>
@@ -707,6 +710,15 @@
     </data>
     <data name="PropertyEditorPageViewModel_Throttle_Description" xml:space="preserve">
         <value>Описание газа</value>
+    </data>
+    <data name="PropertyEditorPageViewModel_Date_Short" xml:space="preserve">
+        <value>Краткая дата</value>
+    </data>
+    <data name="PropertyEditorPageViewModel_Date_Long" xml:space="preserve">
+        <value>Полная дата</value>
+    </data>
+    <data name="PropertyEditorPageViewModel_Date_Custom" xml:space="preserve">
+        <value>Дата ISO</value>
     </data>
     <data name="PropertyEditorPageViewModel_DisplayName_Header" xml:space="preserve">
         <value>Отображаемое имя</value>

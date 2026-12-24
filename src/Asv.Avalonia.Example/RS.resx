@@ -146,6 +146,9 @@
     <data name="HistoricalControlsPageView_Unit" xml:space="preserve">
         <value>Speed:</value>
     </data>
+    <data name="ControlsGallery_Date" xml:space="preserve">
+        <value>Date</value>
+    </data>
     <data name="HistoricalControlsPageView_Time" xml:space="preserve">
         <value>Time:</value>
     </data>
@@ -715,6 +718,15 @@ Used to confirm saving information.
     </data>
     <data name="PropertyEditorPageViewModel_Throttle_Description" xml:space="preserve">
         <value>Throttle description</value>
+    </data>
+    <data name="PropertyEditorPageViewModel_Date_Short" xml:space="preserve">
+        <value>Short date</value>
+    </data>
+    <data name="PropertyEditorPageViewModel_Date_Long" xml:space="preserve">
+        <value>Long date</value>
+    </data>
+    <data name="PropertyEditorPageViewModel_Date_Custom" xml:space="preserve">
+        <value>ISO date</value>
     </data>
     <data name="PropertyEditorPageViewModel_DisplayName_Header" xml:space="preserve">
         <value>Display name</value>

@@ -840,6 +840,12 @@
     <data name="TextSearchCommand_CommandInfo_Description" xml:space="preserve">
         <value>Команда для поиска текста в текущем контексте</value>
     </data>
+    <data name="DatePicker_Placeholder" xml:space="preserve">
+        <value>Выберите дату</value>
+    </data>
+    <data name="DatePicker_Apply" xml:space="preserve">
+        <value>Применить дату</value>
+    </data>
     <data name="SearchBoxView_MainTextBox_Watermark" xml:space="preserve">
         <value>Искать</value>
     </data>

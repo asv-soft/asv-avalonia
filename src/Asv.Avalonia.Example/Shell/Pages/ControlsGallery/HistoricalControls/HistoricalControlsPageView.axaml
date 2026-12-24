@@ -4,6 +4,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:example="clr-namespace:Asv.Avalonia.Example"
+    xmlns:asv="clr-namespace:Asv.Avalonia;assembly=Asv.Avalonia"
     mc:Ignorable="d"
     d:DesignWidth="800"
     d:DesignHeight="450"
@@ -50,7 +51,7 @@
                     />
                     <Grid
                         ColumnDefinitions="Auto,8,*"
-                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto"
                         RowSpacing="8"
                     >
                         <TextBlock
@@ -177,6 +178,19 @@
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
                         </Grid>
+
+                        <TextBlock
+                            Grid.Row="6"
+                            Text="{x:Static example:RS.ControlsGallery_Date}"
+                            VerticalAlignment="Center"
+                        />
+                        <CalendarDatePicker
+                            Grid.Row="6"
+                            Grid.Column="2"
+                            HorizontalAlignment="Stretch"
+                            PlaceholderText="{x:Static asv:RS.DatePicker_Placeholder}"
+                            SelectedDate="{Binding Date.ViewValue.Value, Mode=TwoWay}"
+                        />
                     </Grid>
                 </StackPanel>
             </Border>
