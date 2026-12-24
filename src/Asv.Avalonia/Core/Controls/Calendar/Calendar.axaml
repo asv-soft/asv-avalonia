@@ -1,0 +1,334 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="clr-namespace:Asv.Avalonia"
+>
+    <Design.PreviewWith>
+        <StackPanel Orientation="Horizontal" Spacing="16">
+            <ThemeVariantScope RequestedThemeVariant="Light">
+                <c:Calendar />
+            </ThemeVariantScope>
+            <ThemeVariantScope RequestedThemeVariant="Dark">
+                <c:Calendar />
+            </ThemeVariantScope>
+        </StackPanel>
+    </Design.PreviewWith>
+    <Styles.Resources>
+        <ControlTheme x:Key="{x:Type c:Calendar}" TargetType="c:Calendar">
+            <Setter Property="Background" Value="{DynamicResource SystemRegionBrush}" />
+            <Setter
+                Property="Foreground"
+                Value="{DynamicResource SystemControlForegroundBaseHighBrush}"
+            />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="Width" Value="332" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border
+                        Background="{TemplateBinding Background}"
+                        Padding="{TemplateBinding Padding}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                    >
+                        <Grid Name="PART_Root">
+                            <c:CalendarItem
+                                Name="PART_CalendarItem"
+                                Background="{TemplateBinding HeaderBackground}"
+                            />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <ControlTheme x:Key="AsvCalendarHeaderButton" TargetType="Button">
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="5,0" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border
+                        Background="Transparent"
+                        CornerRadius="8"
+                        Padding="{TemplateBinding Padding}"
+                    >
+                        <StackPanel
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="6"
+                        >
+                            <ContentPresenter
+                                Content="{TemplateBinding Content}"
+                                VerticalAlignment="Center"
+                            />
+                            <PathIcon
+                                Name="Chevron"
+                                Data="M0 0 L5 5 L10 0 L8.5 0 L5 3.5 L1.5 0 Z"
+                                Width="10"
+                                Height="6"
+                                Foreground="{DynamicResource SystemControlHighlightAccentBrush}"
+                            />
+                        </StackPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^.plain /template/ PathIcon#Chevron">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="^:pointerover">
+                <Setter
+                    Property="Foreground"
+                    Value="{DynamicResource SystemControlHighlightAccentBrush}"
+                />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type c:CalendarItem}" TargetType="c:CalendarItem">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <StackPanel>
+                        <Grid
+                            ColumnDefinitions="Auto,Auto,*,36,36"
+                            Margin="2,0,2,5"
+                            Background="{TemplateBinding Background}"
+                        >
+                            <Button
+                                Name="PART_MonthButton"
+                                Theme="{StaticResource AsvCalendarHeaderButton}"
+                            />
+                            <Button
+                                Name="PART_YearButton"
+                                Grid.Column="1"
+                                Theme="{StaticResource AsvCalendarHeaderButton}"
+                            />
+                            <Button
+                                Name="PART_PreviousButton"
+                                Grid.Column="3"
+                                Classes="plain"
+                                Theme="{StaticResource AsvCalendarHeaderButton}"
+                                AutomationProperties.Name="Previous"
+                            >
+                                <PathIcon
+                                    Width="11"
+                                    Height="18"
+                                    Data="M10 0 L0 10 L10 20 L12 18 L4 10 L12 2 Z"
+                                    Foreground="{DynamicResource SystemControlHighlightAccentBrush}"
+                                />
+                            </Button>
+                            <Button
+                                Name="PART_NextButton"
+                                Grid.Column="4"
+                                Classes="plain"
+                                Theme="{StaticResource AsvCalendarHeaderButton}"
+                                AutomationProperties.Name="Next"
+                            >
+                                <PathIcon
+                                    Width="11"
+                                    Height="18"
+                                    Data="M2 0 L12 10 L2 20 L0 18 L8 10 L0 2 Z"
+                                    Foreground="{DynamicResource SystemControlHighlightAccentBrush}"
+                                />
+                            </Button>
+                        </Grid>
+                        <Grid Name="PART_Weekdays" ColumnDefinitions="*,*,*,*,*,*,*" Height="24" />
+                        <Grid
+                            Name="PART_YearView"
+                            RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                            ColumnDefinitions="*,*,*"
+                            IsVisible="False"
+                        />
+                        <Grid
+                            Name="PART_MonthView"
+                            RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+                            ColumnDefinitions="*,*,*,*,*,*,*"
+                        />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type c:CalendarButton}" TargetType="c:CalendarButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Height" Value="46" />
+            <Setter Property="Margin" Value="3,4" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid Background="Transparent">
+                        <Border
+                            Name="Fill"
+                            CornerRadius="16"
+                            Opacity="0"
+                            Background="{DynamicResource SystemControlHighlightAccentBrush}"
+                        />
+                        <Rectangle
+                            Name="Conflict"
+                            Margin="1"
+                            RadiusX="15"
+                            RadiusY="15"
+                            IsHitTestVisible="False"
+                            IsVisible="False"
+                            Stroke="{DynamicResource SystemControlForegroundBaseHighBrush}"
+                            StrokeThickness="1.5"
+                            StrokeDashArray="3,2"
+                        />
+                        <Viewbox StretchDirection="DownOnly" Margin="5">
+                            <ContentPresenter Content="{TemplateBinding Content}" />
+                        </Viewbox>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:inactive">
+                <Setter Property="Opacity" Value="0.45" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.3" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#Fill">
+                <Setter Property="Opacity" Value="0.09" />
+            </Style>
+            <Style Selector="^:selected /template/ Border#Fill">
+                <Setter Property="Opacity" Value="0.16" />
+            </Style>
+            <Style Selector="^:selected">
+                <Setter
+                    Property="Foreground"
+                    Value="{DynamicResource SystemControlHighlightAccentBrush}"
+                />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style Selector="^:selected:unavailable">
+                <Setter Property="Opacity" Value="1" />
+            </Style>
+            <Style Selector="^:selected:unavailable /template/ Rectangle#Conflict">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type c:CalendarDayButton}" TargetType="c:CalendarDayButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid Background="Transparent">
+                        <Grid ColumnDefinitions="*,*" Height="36">
+                            <Border
+                                Name="Left"
+                                Background="{DynamicResource SystemControlHighlightAccentBrush}"
+                                Opacity="0"
+                            />
+                            <Border
+                                Name="Right"
+                                Grid.Column="1"
+                                Background="{DynamicResource SystemControlHighlightAccentBrush}"
+                                Opacity="0"
+                            />
+                        </Grid>
+                        <Border
+                            Name="Circle"
+                            Width="36"
+                            Height="36"
+                            CornerRadius="18"
+                            Background="{DynamicResource SystemControlHighlightAccentBrush}"
+                            Opacity="0"
+                        />
+                        <Ellipse
+                            Name="Conflict"
+                            Width="32"
+                            Height="32"
+                            IsHitTestVisible="False"
+                            IsVisible="False"
+                            Stroke="{DynamicResource SystemControlForegroundBaseHighBrush}"
+                            StrokeThickness="1.5"
+                            StrokeDashArray="3,2"
+                        />
+                        <ContentPresenter
+                            Content="{TemplateBinding Content}"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Center"
+                        />
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:inactive">
+                <Setter Property="Opacity" Value="0.45" />
+            </Style>
+            <Style Selector="^:today">
+                <Setter
+                    Property="Foreground"
+                    Value="{DynamicResource SystemControlHighlightAccentBrush}"
+                />
+                <Setter Property="FontWeight" Value="Bold" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#Circle">
+                <Setter Property="Opacity" Value="0.09" />
+            </Style>
+            <Style Selector="^:selected">
+                <Setter
+                    Property="Foreground"
+                    Value="{DynamicResource SystemControlHighlightAccentBrush}"
+                />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style Selector="^:selected /template/ Border#Circle">
+                <Setter Property="Opacity" Value="0.16" />
+            </Style>
+            <Style Selector="^:range">
+                <Setter
+                    Property="Foreground"
+                    Value="{DynamicResource SystemControlForegroundBaseHighBrush}"
+                />
+                <Setter Property="FontWeight" Value="Normal" />
+            </Style>
+            <Style Selector="^:range /template/ Border#Circle">
+                <Setter Property="Opacity" Value="0" />
+            </Style>
+            <Style Selector="^:left /template/ Border#Left">
+                <Setter Property="Opacity" Value="0.16" />
+            </Style>
+            <Style Selector="^:right /template/ Border#Right">
+                <Setter Property="Opacity" Value="0.16" />
+            </Style>
+            <Style Selector="^:start, ^:end">
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style Selector="^:start /template/ Border#Circle, ^:end /template/ Border#Circle">
+                <Setter Property="Opacity" Value="1" />
+            </Style>
+            <Style Selector="^:disabled">
+                <Setter Property="Opacity" Value="0.3" />
+            </Style>
+            <Style Selector="^:selected:unavailable">
+                <Setter Property="Opacity" Value="1" />
+            </Style>
+            <Style Selector="^:selected:unavailable /template/ Ellipse#Conflict">
+                <Setter Property="IsVisible" Value="True" />
+            </Style>
+            <Style Selector="^:start:unavailable /template/ Ellipse#Conflict, ^:end:unavailable /template/ Ellipse#Conflict">
+                <Setter Property="Stroke" Value="White" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+    <Style Selector="c|Calendar:focus-visible /template/ c|CalendarItem /template/ c|CalendarDayButton:current /template/ Border#Circle">
+        <Setter
+            Property="BorderBrush"
+            Value="{DynamicResource SystemControlForegroundBaseHighBrush}"
+        />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+    <Style Selector="c|Calendar:focus-visible /template/ c|CalendarItem /template/ c|CalendarButton:current /template/ Border#Fill">
+        <Setter Property="Opacity" Value="0.28" />
+    </Style>
+</Styles>

@@ -42,6 +42,7 @@ public static class ControlsGalleryRegistrations
             RegisterDialogSubPage()
                 .RegisterHistoricalSubPage()
                 .RegisterInfoBoxSubPage()
+                .RegisterCalendarSubPage()
                 .RegisterMapControlsSubPage()
                 .RegisterMarkdownSubPage()
                 .RegisterPropertyEditorSubPage()
@@ -78,6 +79,13 @@ public static class ControlsGalleryRegistrations
                 InfoBoxControlsPageView,
                 InfoBoxControlsTreeMenu
             >(InfoBoxControlsPageViewModel.PageId);
+        }
+
+        public Builder RegisterCalendarSubPage()
+        {
+            return RegisterSubPage<CalendarPageViewModel, CalendarPageView, CalendarTreeMenu>(
+                CalendarPageViewModel.PageId
+            );
         }
 
         public Builder RegisterMapControlsSubPage()

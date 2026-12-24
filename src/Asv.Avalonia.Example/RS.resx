@@ -978,4 +978,70 @@ Used to confirm saving information.
     <data name="CustomDialog_ImageLoadError_Message" xml:space="preserve">
         <value>Select an available image file and try again. The file may have been moved, deleted, or damaged.</value>
     </data>
+    <data name="CalendarPage_Title" xml:space="preserve">
+        <value>Calendar</value>
+    </data>
+    <data name="CalendarPage_Reset" xml:space="preserve">
+        <value>Reset</value>
+    </data>
+    <data name="CalendarPage_Clear" xml:space="preserve">
+        <value>Clear selection</value>
+    </data>
+    <data name="CalendarPage_Today" xml:space="preserve">
+        <value>Today</value>
+    </data>
+    <data name="CalendarPage_Settings" xml:space="preserve">
+        <value>Settings</value>
+    </data>
+    <data name="CalendarPage_Selection" xml:space="preserve">
+        <value>Selection mode</value>
+    </data>
+    <data name="CalendarPage_System" xml:space="preserve">
+        <value>Culture and calendar</value>
+    </data>
+    <data name="CalendarPage_FirstDay" xml:space="preserve">
+        <value>First day of the week</value>
+    </data>
+    <data name="CalendarPage_Default" xml:space="preserve">
+        <value>Culture default</value>
+    </data>
+    <data name="CalendarPage_Visible" xml:space="preserve">
+        <value>Visible date parts</value>
+    </data>
+    <data name="CalendarPage_Day" xml:space="preserve">
+        <value>Day</value>
+    </data>
+    <data name="CalendarPage_Month" xml:space="preserve">
+        <value>Month</value>
+    </data>
+    <data name="CalendarPage_Year" xml:space="preserve">
+        <value>Year</value>
+    </data>
+    <data name="CalendarPage_TodayHighlight" xml:space="preserve">
+        <value>Highlight today</value>
+    </data>
+    <data name="CalendarPage_Adjacent" xml:space="preserve">
+        <value>Show adjacent days</value>
+    </data>
+    <data name="CalendarPage_Tap" xml:space="preserve">
+        <value>Select a range in two clicks</value>
+    </data>
+    <data name="CalendarPage_Example" xml:space="preserve">
+        <value>Try a range with a blocked day</value>
+    </data>
+    <data name="CalendarPage_Hint" xml:space="preserve">
+        <value>Hold Ctrl to add another range.</value>
+    </data>
+    <data name="CalendarPage_Blocked" xml:space="preserve">
+        <value>March 11, 2027 is blocked. Reset to remove the restriction.</value>
+    </data>
+    <data name="CalendarPage_Value" xml:space="preserve">
+        <value>Selection</value>
+    </data>
+    <data name="CalendarPage_BlockMarch9" xml:space="preserve">
+        <value>Block March 9, 2027</value>
+    </data>
+    <data name="CalendarPage_SelectionWarning" xml:space="preserve">
+        <value>Some selected dates are unavailable.</value>
+    </data>
 </root>

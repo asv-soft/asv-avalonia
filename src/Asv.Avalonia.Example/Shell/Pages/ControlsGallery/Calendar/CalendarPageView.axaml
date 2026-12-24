@@ -1,0 +1,298 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:example="clr-namespace:Asv.Avalonia.Example"
+    xmlns:asv="clr-namespace:Asv.Avalonia;assembly=Asv.Avalonia"
+    mc:Ignorable="d"
+    d:DesignWidth="860"
+    d:DesignHeight="670"
+    x:Class="Asv.Avalonia.Example.CalendarPageView"
+    x:DataType="example:CalendarPageViewModel"
+>
+    <UserControl.Styles>
+        <Style Selector="Border.panel">
+            <Setter Property="Background" Value="{DynamicResource SystemRegionBrush}" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="18" />
+        </Style>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.caption">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Opacity" Value="0.75" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer
+        SizeChanged="LayoutChanged"
+        HorizontalScrollBarVisibility="Disabled"
+        VerticalScrollBarVisibility="Auto"
+    >
+        <Grid
+            x:Name="Panels"
+            ColumnDefinitions="*,Auto"
+            RowDefinitions="Auto,Auto"
+            Margin="16"
+            ColumnSpacing="16"
+            RowSpacing="16"
+            MaxWidth="1040"
+            MinWidth="340"
+        >
+            <StackPanel Spacing="12">
+                <Border Classes="panel">
+                    <Grid RowDefinitions="Auto,Auto,Auto">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock
+                                Classes="heading"
+                                Text="{x:Static example:RS.CalendarPage_Title}"
+                                VerticalAlignment="Center"
+                            />
+                            <Button
+                                Grid.Column="1"
+                                x:Name="Today"
+                                Content="{x:Static example:RS.CalendarPage_Today}"
+                                Command="{Binding TodayCommand}"
+                            />
+                        </Grid>
+                        <Grid Grid.Row="1" Margin="-18,0" MinHeight="336">
+                            <asv:Calendar
+                                x:Name="Preview"
+                                Background="{DynamicResource SystemControlBackgroundListLowBrush}"
+                                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                                BorderThickness="1"
+                                Padding="11"
+                                Culture="{Binding Sample.Value.Culture}"
+                                FirstDayOfWeek="{Binding FirstDayOfWeek.Value}"
+                                SelectionMode="{Binding SelectionMode.Value}"
+                                DayVisible="{Binding DayVisible.Value, Mode=TwoWay}"
+                                MonthVisible="{Binding MonthVisible.Value, Mode=TwoWay}"
+                                YearVisible="{Binding YearVisible.Value, Mode=TwoWay}"
+                                IsTodayHighlighted="{Binding IsTodayHighlighted.Value}"
+                                ShowAdjacentMonthDays="{Binding ShowAdjacentMonthDays.Value}"
+                                AllowTapRangeSelection="{Binding AllowTapRangeSelection.Value}"
+                                DisplayDate="{Binding DisplayDate.Value, Mode=TwoWay}"
+                                DisplayMode="{Binding DisplayMode.Value, Mode=TwoWay}"
+                                SelectedDates="{Binding SelectedDates}"
+                                BlackoutDatesSource="{Binding BlackoutDates}"
+                            />
+                        </Grid>
+                        <StackPanel Grid.Row="2" Spacing="6">
+                            <Button
+                                x:Name="RangeExample"
+                                Content="{x:Static example:RS.CalendarPage_Example}"
+                                Command="{Binding ShowExampleCommand}"
+                                HorizontalAlignment="Center"
+                            />
+                            <CheckBox
+                                x:Name="BlockMarch9"
+                                Content="{x:Static example:RS.CalendarPage_BlockMarch9}"
+                                HorizontalAlignment="Center"
+                                IsVisible="{Binding !!BlackoutDates.Count}"
+                                IsChecked="{Binding BlockMarch9.Value, Mode=TwoWay}"
+                            />
+                            <TextBlock
+                                x:Name="SelectionWarning"
+                                HorizontalAlignment="Center"
+                                TextAlignment="Center"
+                                TextWrapping="Wrap"
+                                FontWeight="SemiBold"
+                                IsVisible="{Binding #Preview.HasInvalidSelection}"
+                                Text="{x:Static example:RS.CalendarPage_SelectionWarning}"
+                            />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Classes="panel">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock
+                                Text="{x:Static example:RS.CalendarPage_Value}"
+                                VerticalAlignment="Center"
+                                FontWeight="SemiBold"
+                            />
+                            <Button
+                                x:Name="Clear"
+                                Grid.Column="1"
+                                Content="{x:Static example:RS.CalendarPage_Clear}"
+                                Command="{Binding ClearCommand}"
+                            />
+                        </Grid>
+                        <TextBlock
+                            x:Name="LocalizedValue"
+                            Text="{Binding LocalizedDate.Value}"
+                            IsVisible="{Binding LocalizedDate.Value, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            TextWrapping="Wrap"
+                            FontSize="16"
+                        />
+                        <Grid
+                            ColumnDefinitions="*,Auto"
+                            RowDefinitions="Auto,Auto,Auto"
+                            RowSpacing="6"
+                        >
+                            <TextBlock Classes="caption" Text="SelectedDate" />
+                            <TextBlock
+                                Grid.Column="1"
+                                x:Name="SelectedValue"
+                                Text="{Binding SelectedValue.Value}"
+                                HorizontalAlignment="Right"
+                            />
+                            <TextBlock Grid.Row="1" Classes="caption" Text="SelectedDates.Count" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                x:Name="SelectionCount"
+                                Text="{Binding SelectedDates.Count}"
+                                HorizontalAlignment="Right"
+                            />
+                            <TextBlock Grid.Row="2" Classes="caption" Text="DisplayDate" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                x:Name="DisplayValue"
+                                Text="{Binding DisplayValue.Value}"
+                                HorizontalAlignment="Right"
+                            />
+                        </Grid>
+                        <TextBlock
+                            x:Name="BlockedHint"
+                            IsVisible="{Binding !!BlackoutDates.Count}"
+                            Classes="caption"
+                            Text="{x:Static example:RS.CalendarPage_Blocked}"
+                        />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            <Border
+                Grid.Column="1"
+                x:Name="Settings"
+                Classes="panel"
+                Width="334"
+                VerticalAlignment="Top"
+            >
+                <StackPanel Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock
+                            Classes="heading"
+                            Text="{x:Static example:RS.CalendarPage_Settings}"
+                            VerticalAlignment="Center"
+                        />
+                        <Button
+                            Grid.Column="1"
+                            x:Name="Reset"
+                            Command="{Binding ResetCommand}"
+                            Content="{x:Static example:RS.CalendarPage_Reset}"
+                        />
+                    </Grid>
+                    <StackPanel Spacing="5">
+                        <TextBlock
+                            Classes="caption"
+                            Text="{x:Static example:RS.CalendarPage_System}"
+                        />
+                        <ComboBox
+                            x:Name="CalendarSystem"
+                            ItemsSource="{Binding Samples}"
+                            SelectedItem="{Binding Sample.Value, Mode=TwoWay, Converter={x:Static example:CalendarPageView.SampleConverter}}"
+                        />
+                    </StackPanel>
+                    <StackPanel Spacing="5">
+                        <TextBlock
+                            Classes="caption"
+                            Text="{x:Static example:RS.CalendarPage_Selection}"
+                        />
+                        <ComboBox
+                            x:Name="Selection"
+                            ItemsSource="{x:Static example:CalendarPageViewModel.Modes}"
+                            SelectedItem="{Binding SelectionMode.Value, Mode=TwoWay}"
+                        />
+                        <TextBlock
+                            x:Name="RangeHint"
+                            IsVisible="{Binding ShowRangeHint.Value}"
+                            Classes="caption"
+                            Text="{x:Static example:RS.CalendarPage_Hint}"
+                        />
+                    </StackPanel>
+                    <StackPanel Spacing="5">
+                        <TextBlock
+                            Classes="caption"
+                            Text="{x:Static example:RS.CalendarPage_FirstDay}"
+                        />
+                        <ComboBox
+                            x:Name="WeekStart"
+                            SelectedIndex="{Binding WeekStartIndex.Value, Mode=TwoWay}"
+                            ItemsSource="{x:Static example:CalendarPageViewModel.WeekStarts}"
+                        />
+                    </StackPanel>
+                    <StackPanel Spacing="2">
+                        <TextBlock
+                            Classes="caption"
+                            Text="{x:Static example:RS.CalendarPage_Visible}"
+                        />
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <CheckBox
+                                x:Name="ShowDay"
+                                Content="{x:Static example:RS.CalendarPage_Day}"
+                                IsChecked="{Binding DayVisible.Value, Mode=TwoWay}"
+                            >
+                                <CheckBox.IsEnabled>
+                                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                        <Binding Path="MonthVisible.Value" />
+                                        <Binding Path="YearVisible.Value" />
+                                    </MultiBinding>
+                                </CheckBox.IsEnabled>
+                            </CheckBox>
+                            <CheckBox
+                                x:Name="ShowMonth"
+                                Content="{x:Static example:RS.CalendarPage_Month}"
+                                IsChecked="{Binding MonthVisible.Value, Mode=TwoWay}"
+                            >
+                                <CheckBox.IsEnabled>
+                                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                        <Binding Path="DayVisible.Value" />
+                                        <Binding Path="YearVisible.Value" />
+                                    </MultiBinding>
+                                </CheckBox.IsEnabled>
+                            </CheckBox>
+                            <CheckBox
+                                x:Name="ShowYear"
+                                Content="{x:Static example:RS.CalendarPage_Year}"
+                                IsChecked="{Binding YearVisible.Value, Mode=TwoWay}"
+                            >
+                                <CheckBox.IsEnabled>
+                                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                        <Binding Path="MonthVisible.Value" />
+                                        <Binding Path="DayVisible.Value" />
+                                    </MultiBinding>
+                                </CheckBox.IsEnabled>
+                            </CheckBox>
+                        </StackPanel>
+                    </StackPanel>
+                    <Separator />
+                    <StackPanel Spacing="4">
+                        <CheckBox
+                            Content="{x:Static example:RS.CalendarPage_TodayHighlight}"
+                            IsChecked="{Binding IsTodayHighlighted.Value, Mode=TwoWay}"
+                        />
+                        <CheckBox
+                            Content="{x:Static example:RS.CalendarPage_Adjacent}"
+                            IsChecked="{Binding ShowAdjacentMonthDays.Value, Mode=TwoWay}"
+                            IsEnabled="{Binding DayVisible.Value}"
+                        />
+                        <CheckBox
+                            x:Name="TapRange"
+                            IsEnabled="{Binding IsRange.Value}"
+                            Content="{x:Static example:RS.CalendarPage_Tap}"
+                            IsChecked="{Binding AllowTapRangeSelection.Value, Mode=TwoWay}"
+                        />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

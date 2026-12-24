@@ -2288,5 +2288,17 @@ namespace Asv.Avalonia {
                 return ResourceManager.GetString("DockDrag_KeepInWindow", resourceCulture);
             }
         }
+
+        public static string Calendar_Unavailable {
+            get {
+                return ResourceManager.GetString("Calendar_Unavailable", resourceCulture);
+            }
+        }
+
+        public static string Calendar_PeriodConflict {
+            get {
+                return ResourceManager.GetString("Calendar_PeriodConflict", resourceCulture);
+            }
+        }
     }
 }

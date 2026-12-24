@@ -970,4 +970,70 @@
     <data name="CustomDialog_ImageLoadError_Message" xml:space="preserve">
         <value>Выберите доступный файл изображения и попробуйте снова. Возможно, файл был перемещён, удалён или повреждён.</value>
     </data>
+    <data name="CalendarPage_Title" xml:space="preserve">
+        <value>Календарь</value>
+    </data>
+    <data name="CalendarPage_Reset" xml:space="preserve">
+        <value>Сбросить</value>
+    </data>
+    <data name="CalendarPage_Clear" xml:space="preserve">
+        <value>Снять выделение</value>
+    </data>
+    <data name="CalendarPage_Today" xml:space="preserve">
+        <value>Сегодня</value>
+    </data>
+    <data name="CalendarPage_Settings" xml:space="preserve">
+        <value>Настройки</value>
+    </data>
+    <data name="CalendarPage_Selection" xml:space="preserve">
+        <value>Режим выбора</value>
+    </data>
+    <data name="CalendarPage_System" xml:space="preserve">
+        <value>Культура и календарь</value>
+    </data>
+    <data name="CalendarPage_FirstDay" xml:space="preserve">
+        <value>Начало недели</value>
+    </data>
+    <data name="CalendarPage_Default" xml:space="preserve">
+        <value>По умолчанию</value>
+    </data>
+    <data name="CalendarPage_Visible" xml:space="preserve">
+        <value>Видимые части даты</value>
+    </data>
+    <data name="CalendarPage_Day" xml:space="preserve">
+        <value>День</value>
+    </data>
+    <data name="CalendarPage_Month" xml:space="preserve">
+        <value>Месяц</value>
+    </data>
+    <data name="CalendarPage_Year" xml:space="preserve">
+        <value>Год</value>
+    </data>
+    <data name="CalendarPage_TodayHighlight" xml:space="preserve">
+        <value>Выделять сегодня</value>
+    </data>
+    <data name="CalendarPage_Adjacent" xml:space="preserve">
+        <value>Показывать дни соседних месяцев</value>
+    </data>
+    <data name="CalendarPage_Tap" xml:space="preserve">
+        <value>Выбирать диапазон двумя кликами</value>
+    </data>
+    <data name="CalendarPage_Example" xml:space="preserve">
+        <value>Диапазон с запрещённой датой</value>
+    </data>
+    <data name="CalendarPage_Hint" xml:space="preserve">
+        <value>Удерживайте Ctrl, чтобы добавить ещё один диапазон.</value>
+    </data>
+    <data name="CalendarPage_Blocked" xml:space="preserve">
+        <value>11 марта 2027 недоступно. Сбросьте настройки, чтобы снять запрет.</value>
+    </data>
+    <data name="CalendarPage_Value" xml:space="preserve">
+        <value>Выбранные даты</value>
+    </data>
+    <data name="CalendarPage_BlockMarch9" xml:space="preserve">
+        <value>Запретить 9 марта 2027 года</value>
+    </data>
+    <data name="CalendarPage_SelectionWarning" xml:space="preserve">
+        <value>Некоторые выбранные даты недоступны.</value>
+    </data>
 </root>
