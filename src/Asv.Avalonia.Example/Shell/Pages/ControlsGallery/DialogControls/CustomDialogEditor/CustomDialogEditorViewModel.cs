@@ -74,6 +74,8 @@ public sealed class CustomDialogEditorViewModel : ViewModel
         }).DisposeItWith(Disposable);
     }
 
+    public static DialogSizeMode[] SizeModes { get; } = Enum.GetValues<DialogSizeMode>();
+
     public HistoricalStringProperty Title { get; }
     public HistoricalEnumProperty<DialogSizeMode> SizeMode { get; }
     public HistoricalBoolProperty IsImageContent { get; }
@@ -121,17 +123,17 @@ public sealed class CustomDialogEditorViewModel : ViewModel
     public CustomDialogEditorConfig Capture() =>
         new()
         {
-            Title = Title.ViewValue.Value ?? string.Empty,
+            Title = Title.ModelValue.Value ?? string.Empty,
             SizeMode = SizeMode.ModelValue.Value,
-            IsImageContent = IsImageContent.ViewValue.Value,
-            Message = Message.ViewValue.Value ?? string.Empty,
-            ImagePath = ImagePath.ViewValue.Value,
-            PrimaryButtonText = PrimaryButtonText.ViewValue.Value ?? string.Empty,
-            IsPrimaryButtonEnabled = IsPrimaryButtonEnabled.ViewValue.Value,
-            SecondaryButtonText = SecondaryButtonText.ViewValue.Value ?? string.Empty,
-            IsSecondaryButtonEnabled = IsSecondaryButtonEnabled.ViewValue.Value,
+            IsImageContent = IsImageContent.ModelValue.Value,
+            Message = Message.ModelValue.Value ?? string.Empty,
+            ImagePath = ImagePath.ModelValue.Value,
+            PrimaryButtonText = PrimaryButtonText.ModelValue.Value ?? string.Empty,
+            IsPrimaryButtonEnabled = IsPrimaryButtonEnabled.ModelValue.Value,
+            SecondaryButtonText = SecondaryButtonText.ModelValue.Value ?? string.Empty,
+            IsSecondaryButtonEnabled = IsSecondaryButtonEnabled.ModelValue.Value,
             Text = TextEditor.Capture(),
-            Result = Result.ViewValue.Value,
+            Result = Result.ModelValue.Value,
         };
 
     public void Restore(CustomDialogEditorConfig config)
