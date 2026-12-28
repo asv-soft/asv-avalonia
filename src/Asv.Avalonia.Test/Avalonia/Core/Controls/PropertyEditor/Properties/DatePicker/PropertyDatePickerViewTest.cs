@@ -9,6 +9,7 @@ using Avalonia.VisualTree;
 using Material.Icons.Avalonia;
 using R3;
 using Xunit;
+using AvaloniaCalendar = Avalonia.Controls.Calendar;
 
 namespace Asv.Avalonia.Test;
 
@@ -421,7 +422,7 @@ public class PropertyDatePickerViewTest
         public ReactiveProperty<DateTime?> Model { get; } = new();
         public List<UndoEvent<IViewModel>> Changes { get; } = [];
         public CalendarDatePicker Picker { get; }
-        public Calendar Calendar { get; }
+        public AvaloniaCalendar Calendar { get; }
         public TextBox Editor { get; }
         public Button ApplyButton { get; }
         public PropertyStatusView Status { get; }
@@ -446,12 +447,12 @@ public class PropertyDatePickerViewTest
             Picker = Assert.IsType<CalendarDatePicker>(
                 view.FindControl<CalendarDatePicker>("PART_Picker")
             );
-            Calendar? calendar = null;
+            AvaloniaCalendar? calendar = null;
             Picker.TemplateApplied += (_, e) =>
-                calendar = e.NameScope.Find<Calendar>("PART_Calendar");
+                calendar = e.NameScope.Find<AvaloniaCalendar>("PART_Calendar");
             Window.Content = new StackPanel { Children = { view, After } };
             Show();
-            Calendar = Assert.IsType<Calendar>(calendar);
+            Calendar = Assert.IsType<AvaloniaCalendar>(calendar);
             Editor = Picker.GetVisualDescendants().OfType<TextBox>().Single();
         }
 
