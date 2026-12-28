@@ -16,4 +16,5 @@ public interface IViewModel
         ISupportUndo<IViewModel>,
         ISupportParentChange<IViewModel>,
         ISupportRootTracking<IViewModel, IShell>,
-        ISupportLayout { }
+        ISupportLayout,
+        ISupportValidation { }

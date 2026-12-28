@@ -138,16 +138,14 @@ public class GeoPointDialogViewModel : DialogViewModelBase
         _longitude.Skip(1).Subscribe(_ => ApplyFieldsToCenter()).DisposeItWith(Disposable);
         _altitude.Skip(1).Subscribe(_ => ApplyFieldsToCenter()).DisposeItWith(Disposable);
 
-        Observable
-            .CombineLatest(
-                LatitudeProperty.ObservePropertyChanged(property => property.HasValidationErrors),
-                LongitudeProperty.ObservePropertyChanged(property => property.HasValidationErrors),
-                AltitudeProperty.ObservePropertyChanged(property => property.HasValidationErrors),
-                (latitudeHasErrors, longitudeHasErrors, altitudeHasErrors) =>
-                    !latitudeHasErrors && !longitudeHasErrors && !altitudeHasErrors
-            )
-            .Subscribe(isValid => IsValid.Value = isValid)
-            .DisposeItWith(Disposable);
+        var coordinatesValid = Observable.CombineLatest(
+            LatitudeProperty.ObservePropertyChanged(property => property.HasValidationErrors),
+            LongitudeProperty.ObservePropertyChanged(property => property.HasValidationErrors),
+            AltitudeProperty.ObservePropertyChanged(property => property.HasValidationErrors),
+            (latitudeHasErrors, longitudeHasErrors, altitudeHasErrors) =>
+                !latitudeHasErrors && !longitudeHasErrors && !altitudeHasErrors
+        );
+        Validation.AddRule(coordinatesValid).DisposeItWith(Disposable);
 
         MoveCommand = Observable
             .CombineLatest(
