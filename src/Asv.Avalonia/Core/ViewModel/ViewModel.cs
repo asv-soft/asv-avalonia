@@ -26,6 +26,7 @@ public abstract class ViewModel : IViewModel
 
     // ReSharper disable once ReplaceWithFieldKeyword
     private ILayoutController? _layout;
+    private IValidationController? _validation;
     private int _isDisposed;
     private CancellationTokenSource? _cancel;
     private CompositeDisposable? _dispose;
@@ -48,6 +49,10 @@ public abstract class ViewModel : IViewModel
 
     public ILayoutController Layout =>
         _layout ??= new LayoutController<IViewModel>(this).AddTo(ref DisposableBag);
+
+    /// <inheritdoc />
+    public IValidationController Validation =>
+        _validation ??= new ValidationController<IViewModel>(this).AddTo(ref DisposableBag);
 
     public NavId Id { get; }
 
