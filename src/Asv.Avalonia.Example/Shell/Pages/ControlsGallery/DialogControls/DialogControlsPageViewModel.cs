@@ -18,6 +18,10 @@ public class DialogControlsPageViewModelConfig
     public string? ShowInputDialogResult { get; set; }
     public string? ShowHotKeyCaptureDialogResult { get; set; }
     public GeoPoint GeoPointDialogResult { get; set; } = GeoPoint.Zero;
+    public ConfirmationStatus MarkdownDetailsDialogResult { get; set; } =
+        ConfirmationStatus.Undefined;
+    public ConfirmationStatus UnsavedChangesDialogResult { get; set; } =
+        ConfirmationStatus.Undefined;
     public string? OpenFileDialogResult { get; set; }
     public string? SaveFileDialogResult { get; set; }
     public string? SelectFolderDialogResult { get; set; }
@@ -28,6 +32,7 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
 {
     public const string PageId = "dialog-controls";
     public const MaterialIconKind PageIcon = MaterialIconKind.Dialogue;
+    private const string ApiKeyMask = "••••••••••••";
 
     private readonly IDialogService _dialogService;
     private readonly ReactiveProperty<ConfirmationStatus> _yesOrNoDialogResult;
@@ -35,6 +40,9 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
     private readonly ReactiveProperty<string?> _showInputDialogResult;
     private readonly ReactiveProperty<string?> _showHotKeyCaptureDialogResult;
     private readonly ReactiveProperty<GeoPoint> _geoPointDialogResult;
+    private readonly ReactiveProperty<ConfirmationStatus> _markdownDetailsDialogResult;
+    private readonly ReactiveProperty<ConfirmationStatus> _unsavedChangesDialogResult;
+    private readonly ReactiveProperty<string?> _editApiKey;
     private readonly ReactiveProperty<string?> _openFileDialogResult;
     private readonly ReactiveProperty<string?> _saveFileDialogResult;
     private readonly ReactiveProperty<string?> _selectFolderDialogResult;
@@ -116,6 +124,13 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
         _geoPointDialogResult = new ReactiveProperty<GeoPoint>(GeoPoint.Zero).DisposeItWith(
             Disposable
         );
+        _markdownDetailsDialogResult = new ReactiveProperty<ConfirmationStatus>(
+            ConfirmationStatus.Undefined
+        ).DisposeItWith(Disposable);
+        _unsavedChangesDialogResult = new ReactiveProperty<ConfirmationStatus>(
+            ConfirmationStatus.Undefined
+        ).DisposeItWith(Disposable);
+        _editApiKey = new ReactiveProperty<string?>().DisposeItWith(Disposable);
         _openFileDialogResult = new ReactiveProperty<string?>().DisposeItWith(Disposable);
         _saveFileDialogResult = new ReactiveProperty<string?>().DisposeItWith(Disposable);
         _selectFolderDialogResult = new ReactiveProperty<string?>().DisposeItWith(Disposable);
@@ -154,6 +169,33 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
             loggerFactory
         )
             .SetRoutableParent(this)
+            .DisposeItWith(Disposable);
+        MarkdownDetailsDialogResult = new HistoricalEnumProperty<ConfirmationStatus>(
+            "markdown-details-dialog-result",
+            _markdownDetailsDialogResult
+        )
+            .SetRoutableParent(this)
+            .DisposeItWith(Disposable);
+        UnsavedChangesDialogResult = new HistoricalEnumProperty<ConfirmationStatus>(
+            "unsaved-changes-dialog-result",
+            _unsavedChangesDialogResult
+        )
+            .SetRoutableParent(this)
+            .DisposeItWith(Disposable);
+        IsEditApiKeyVisible = new BindableReactiveProperty<bool>(false).DisposeItWith(Disposable);
+        HasEditApiKey = _editApiKey
+            .Select(value => !string.IsNullOrEmpty(value))
+            .ToBindableReactiveProperty()
+            .DisposeItWith(Disposable);
+        EditApiKeyDisplayValue = _editApiKey
+            .CombineLatest(
+                IsEditApiKeyVisible,
+                (apiKey, isVisible) =>
+                    string.IsNullOrEmpty(apiKey) ? null
+                    : isVisible ? apiKey
+                    : ApiKeyMask
+            )
+            .ToBindableReactiveProperty()
             .DisposeItWith(Disposable);
         OpenFileDialogResult = new HistoricalStringProperty(
             "open-file-dialog-result",
@@ -201,50 +243,24 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
         OpenGeoPointDialogCommand = new ReactiveCommand(ShowGeoPointDialog).DisposeItWith(
             Disposable
         );
+        ShowMarkdownDetailsCommand = new ReactiveCommand(
+            ShowMarkdownDetailsAsync,
+            AwaitOperation.Drop
+        ).DisposeItWith(Disposable);
+        ShowUnsavedChangesCommand = new ReactiveCommand(
+            ShowUnsavedChangesAsync,
+            AwaitOperation.Drop
+        ).DisposeItWith(Disposable);
+        ShowEditApiKeyCommand = new ReactiveCommand(
+            ShowEditApiKeyAsync,
+            AwaitOperation.Drop
+        ).DisposeItWith(Disposable);
 
         #endregion
 
         CustomDialogEditor
             .Changed.Subscribe(_ => _layoutChanged.OnNext(Unit.Default))
             .DisposeItWith(Disposable);
-        MarkdownDetailsResult.DisposeItWith(Disposable);
-        UnsavedChangesResult.DisposeItWith(Disposable);
-        EditApiKeyResult.DisposeItWith(Disposable);
-        ShowMarkdownDetailsCommand = new ReactiveCommand(
-            async (_, cancel) =>
-            {
-                var text = LoadMarkdownExample();
-                var result = await _dialogService.ShowMarkdownDetailsDialogAsync(
-                    RS.DialogControlsPageView_ContentDialog_Title,
-                    text,
-                    text
-                );
-                cancel.ThrowIfCancellationRequested();
-                MarkdownDetailsResult.Value = result.ToString();
-            },
-            AwaitOperation.Drop
-        ).DisposeItWith(Disposable);
-        ShowUnsavedChangesCommand = new ReactiveCommand(
-            async (_, cancel) =>
-            {
-                var result = await _dialogService.ShowUnsavedChangesDialogAsync(
-                    RS.DialogControlsPageViewModel_SavePrefab_Title,
-                    [new Restriction(this, RS.DialogControlsPageViewModel_SavePrefab_Message)]
-                );
-                cancel.ThrowIfCancellationRequested();
-                UnsavedChangesResult.Value = result.ToString();
-            },
-            AwaitOperation.Drop
-        ).DisposeItWith(Disposable);
-        ShowEditApiKeyCommand = new ReactiveCommand(
-            async (_, cancel) =>
-            {
-                var result = await _dialogService.ShowEditApiKeyDialogAsync(EditApiKeyResult.Value);
-                cancel.ThrowIfCancellationRequested();
-                EditApiKeyResult.Value = result;
-            },
-            AwaitOperation.Drop
-        ).DisposeItWith(Disposable);
 
         #region Reset commands
 
@@ -284,6 +300,19 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
         {
             ApplyGeoPointDialogResult(GeoPoint.Zero);
         }).DisposeItWith(Disposable);
+        ResetMarkdownDetailsResultCommand = new ReactiveCommand(_ =>
+        {
+            MarkdownDetailsDialogResult.ViewValue.Value = ConfirmationStatus.Undefined;
+        }).DisposeItWith(Disposable);
+        ResetUnsavedChangesResultCommand = new ReactiveCommand(_ =>
+        {
+            UnsavedChangesDialogResult.ViewValue.Value = ConfirmationStatus.Undefined;
+        }).DisposeItWith(Disposable);
+        ResetEditApiKeyResultCommand = new ReactiveCommand(_ =>
+        {
+            _editApiKey.Value = null;
+            IsEditApiKeyVisible.Value = false;
+        }).DisposeItWith(Disposable);
 
         #endregion
 
@@ -305,6 +334,8 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
         TrackLayout(_showInputDialogResult);
         TrackLayout(_showHotKeyCaptureDialogResult);
         TrackLayout(_geoPointDialogResult);
+        TrackLayout(_markdownDetailsDialogResult);
+        TrackLayout(_unsavedChangesDialogResult);
         TrackLayout(_openFileDialogResult);
         TrackLayout(_saveFileDialogResult);
         TrackLayout(_selectFolderDialogResult);
@@ -334,15 +365,15 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
     public ReactiveCommand ShowMarkdownDetailsCommand { get; }
     public ReactiveCommand ShowUnsavedChangesCommand { get; }
     public ReactiveCommand ShowEditApiKeyCommand { get; }
-    public BindableReactiveProperty<string?> MarkdownDetailsResult { get; } = new();
-    public BindableReactiveProperty<string?> UnsavedChangesResult { get; } = new();
-    public BindableReactiveProperty<string?> EditApiKeyResult { get; } = new();
 
     public ReactiveCommand ResetYesOrNoCommand { get; }
     public ReactiveCommand ResetSaveCancelResultCommand { get; }
     public ReactiveCommand ResetShowInputResultCommand { get; }
     public ReactiveCommand ResetShowHotKeyResultCommand { get; }
     public ReactiveCommand ResetOpenGeoPointResultCommand { get; }
+    public ReactiveCommand ResetMarkdownDetailsResultCommand { get; }
+    public ReactiveCommand ResetUnsavedChangesResultCommand { get; }
+    public ReactiveCommand ResetEditApiKeyResultCommand { get; }
     public ReactiveCommand ResetOpenFileCommand { get; }
     public ReactiveCommand ResetSaveFileCommand { get; }
     public ReactiveCommand ResetSelectFolderCommand { get; }
@@ -353,6 +384,11 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
     public HistoricalStringProperty ShowInputDialogResult { get; }
     public HistoricalStringProperty ShowHotKeyCaptureDialogResult { get; }
     public HistoricalGeoPointProperty GeoPointDialogResult { get; }
+    public HistoricalEnumProperty<ConfirmationStatus> MarkdownDetailsDialogResult { get; }
+    public HistoricalEnumProperty<ConfirmationStatus> UnsavedChangesDialogResult { get; }
+    public BindableReactiveProperty<bool> IsEditApiKeyVisible { get; }
+    public IReadOnlyBindableReactiveProperty<bool> HasEditApiKey { get; }
+    public IReadOnlyBindableReactiveProperty<string?> EditApiKeyDisplayValue { get; }
     public HistoricalStringProperty OpenFileDialogResult { get; }
     public HistoricalStringProperty SaveFileDialogResult { get; }
     public HistoricalStringProperty SelectFolderDialogResult { get; }
@@ -444,14 +480,12 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
             message: RS.DialogControlsPageViewModel_YesOrNoPrefab_Message
         );
 
-        YesOrNoDialogResult.ViewValue.Value = result switch
-        {
-            true => ConfirmationStatus.Yes,
-            false => ConfirmationStatus.No,
-            null => ConfirmationStatus.Undefined,
-        };
+        YesOrNoDialogResult.ViewValue.Value = MapConfirmationStatus(result);
 
-        var msg = string.Format(RS.DialogControlsPageViewModel_YesOrNoPrefab_Result, result);
+        var msg = string.Format(
+            RS.DialogControlsPageViewModel_YesOrNoPrefab_Result,
+            FormatConfirmationLogResult(result)
+        );
         const string dialogName = nameof(YesOrNoDialogPrefab);
         _logger.LogInformation("({dialogName}) {msg}", dialogName, msg);
     }
@@ -463,11 +497,12 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
             message: RS.DialogControlsPageViewModel_SavePrefab_Message
         );
 
-        SaveCancelDialogResult.ViewValue.Value = result
-            ? ConfirmationStatus.Yes
-            : ConfirmationStatus.No;
+        SaveCancelDialogResult.ViewValue.Value = MapConfirmationStatus(result);
 
-        var msg = string.Format(RS.DialogControlsPageViewModel_SavePrefab_Result, result);
+        var msg = string.Format(
+            RS.DialogControlsPageViewModel_SavePrefab_Result,
+            FormatConfirmationLogResult(result)
+        );
         const string dialogName = nameof(SaveCancelDialogPrefab);
         _logger.LogInformation("({dialogName}) {msg}", dialogName, msg);
     }
@@ -521,6 +556,62 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
         _logger.LogInformation("({dialogName}) {msg}", dialogName, msg);
     }
 
+    private async ValueTask ShowMarkdownDetailsAsync(Unit unit, CancellationToken cancellationToken)
+    {
+        var text = LoadMarkdownExample();
+        var result = await _dialogService.ShowMarkdownDetailsDialogAsync(
+            title: RS.DialogControlsPageViewModel_MarkdownDetailsPrefab_Title,
+            markdownText: text,
+            originalText: text
+        );
+        cancellationToken.ThrowIfCancellationRequested();
+
+        MarkdownDetailsDialogResult.ViewValue.Value = MapConfirmationStatus(result);
+
+        var msg = string.Format(
+            RS.DialogControlsPageViewModel_MarkdownDetailsPrefab_Result,
+            FormatConfirmationLogResult(result)
+        );
+        const string dialogName = nameof(MarkdownDetailsDialogPrefab);
+        _logger.LogInformation("({dialogName}) {msg}", dialogName, msg);
+    }
+
+    private async ValueTask ShowUnsavedChangesAsync(Unit unit, CancellationToken cancellationToken)
+    {
+        var result = await _dialogService.ShowUnsavedChangesDialogAsync(
+            title: RS.DialogControlsPageViewModel_UnsavedChangesPrefab_Title,
+            restrictions: [new Restriction(this, RS.DialogControlsPageViewModel_SavePrefab_Message)]
+        );
+        cancellationToken.ThrowIfCancellationRequested();
+
+        UnsavedChangesDialogResult.ViewValue.Value = MapConfirmationStatus(result);
+
+        var msg = string.Format(
+            RS.DialogControlsPageViewModel_UnsavedChangesPrefab_Result,
+            FormatConfirmationLogResult(result)
+        );
+        const string dialogName = nameof(UnsavedChangesDialogPrefab);
+        _logger.LogInformation("({dialogName}) {msg}", dialogName, msg);
+    }
+
+    private async ValueTask ShowEditApiKeyAsync(Unit unit, CancellationToken cancellationToken)
+    {
+        var previousKey = _editApiKey.Value;
+        var result = await _dialogService.ShowEditApiKeyDialogAsync(previousKey);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        IsEditApiKeyVisible.Value = false;
+        _editApiKey.Value = result;
+
+        var msg =
+            string.Equals(previousKey, result, StringComparison.Ordinal)
+                ? RS.DialogControlsPageViewModel_EditApiKeyPrefab_Unchanged
+            : string.IsNullOrEmpty(result) ? RS.DialogControlsPageViewModel_EditApiKeyPrefab_Cleared
+            : RS.DialogControlsPageViewModel_EditApiKeyPrefab_Updated;
+        const string dialogName = nameof(EditApiKeyDialogPrefab);
+        _logger.LogInformation("({dialogName}) {msg}", dialogName, msg);
+    }
+
     private void ApplyGeoPointDialogResult(GeoPoint value)
     {
         var oldValue = GeoPointDialogResult.ModelValue.CurrentValue;
@@ -547,21 +638,6 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
         );
     }
 
-    private static string LoadMarkdownExample()
-    {
-        const string asset = "avares://Asv.Avalonia.Example/Assets/Markdown/Documentation";
-        var language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        var uri = new Uri($"{asset}.{language}.md");
-        if (!AssetLoader.Exists(uri))
-        {
-            uri = new Uri($"{asset}.md");
-        }
-
-        using var stream = AssetLoader.Open(uri);
-        using var reader = new System.IO.StreamReader(stream);
-        return reader.ReadToEnd();
-    }
-
     private void TrackLayout<T>(Observable<T> observable)
     {
         observable
@@ -575,15 +651,17 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
         return new DialogControlsPageViewModelConfig
         {
             CustomDialogEditor = CustomDialogEditor.Capture(),
-            YesOrNoDialogResult = YesOrNoDialogResult.ViewValue.Value,
-            SaveCancelDialogResult = SaveCancelDialogResult.ViewValue.Value,
-            ShowInputDialogResult = ShowInputDialogResult.ViewValue.Value,
-            ShowHotKeyCaptureDialogResult = ShowHotKeyCaptureDialogResult.ViewValue.Value,
+            YesOrNoDialogResult = YesOrNoDialogResult.ModelValue.Value,
+            SaveCancelDialogResult = SaveCancelDialogResult.ModelValue.Value,
+            ShowInputDialogResult = ShowInputDialogResult.ModelValue.Value,
+            ShowHotKeyCaptureDialogResult = ShowHotKeyCaptureDialogResult.ModelValue.Value,
             GeoPointDialogResult = GeoPointDialogResult.ModelValue.Value,
-            OpenFileDialogResult = OpenFileDialogResult.ViewValue.Value,
-            SaveFileDialogResult = SaveFileDialogResult.ViewValue.Value,
-            SelectFolderDialogResult = SelectFolderDialogResult.ViewValue.Value,
-            ObserveFolderDialogResult = ObserveFolderDialogResult.ViewValue.Value,
+            MarkdownDetailsDialogResult = MarkdownDetailsDialogResult.ModelValue.Value,
+            UnsavedChangesDialogResult = UnsavedChangesDialogResult.ModelValue.Value,
+            OpenFileDialogResult = OpenFileDialogResult.ModelValue.Value,
+            SaveFileDialogResult = SaveFileDialogResult.ModelValue.Value,
+            SelectFolderDialogResult = SelectFolderDialogResult.ModelValue.Value,
+            ObserveFolderDialogResult = ObserveFolderDialogResult.ModelValue.Value,
         };
     }
 
@@ -598,6 +676,8 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
             ShowInputDialogResult.ModelValue.Value = config.ShowInputDialogResult;
             ShowHotKeyCaptureDialogResult.ModelValue.Value = config.ShowHotKeyCaptureDialogResult;
             GeoPointDialogResult.ModelValue.Value = config.GeoPointDialogResult;
+            MarkdownDetailsDialogResult.ModelValue.Value = config.MarkdownDetailsDialogResult;
+            UnsavedChangesDialogResult.ModelValue.Value = config.UnsavedChangesDialogResult;
             OpenFileDialogResult.ModelValue.Value = config.OpenFileDialogResult;
             SaveFileDialogResult.ModelValue.Value = config.SaveFileDialogResult;
             SelectFolderDialogResult.ModelValue.Value = config.SelectFolderDialogResult;
@@ -607,6 +687,36 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
         {
             _isRestoringLayout = false;
         }
+    }
+
+    private static ConfirmationStatus MapConfirmationStatus(bool? result)
+    {
+        return result switch
+        {
+            true => ConfirmationStatus.Yes,
+            false => ConfirmationStatus.No,
+            null => ConfirmationStatus.Dismissed,
+        };
+    }
+
+    private static string FormatConfirmationLogResult(bool? result)
+    {
+        return result?.ToString() ?? $"({RS.DialogControlsPageViewModel_DismissedResult})";
+    }
+
+    private static string LoadMarkdownExample()
+    {
+        const string asset = "avares://Asv.Avalonia.Example/Assets/Markdown/Documentation";
+        var language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        var uri = new Uri($"{asset}.{language}.md");
+        if (!AssetLoader.Exists(uri))
+        {
+            uri = new Uri($"{asset}.md");
+        }
+
+        using var stream = AssetLoader.Open(uri);
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
     }
 
     public override IEnumerable<IViewModel> GetChildren()
@@ -622,6 +732,8 @@ public class DialogControlsPageViewModel : ControlsGallerySubPage
         yield return ShowInputDialogResult;
         yield return ShowHotKeyCaptureDialogResult;
         yield return GeoPointDialogResult;
+        yield return MarkdownDetailsDialogResult;
+        yield return UnsavedChangesDialogResult;
         yield return OpenFileDialogResult;
         yield return SaveFileDialogResult;
         yield return SelectFolderDialogResult;

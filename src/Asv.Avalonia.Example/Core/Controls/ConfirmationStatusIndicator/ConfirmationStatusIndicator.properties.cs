@@ -2,23 +2,24 @@ using Avalonia;
 
 namespace Asv.Avalonia.Example;
 
-public partial class BoolIndicator
+public partial class ConfirmationStatusIndicator
 {
     private const double DefaultIconSize = 16.0;
 
-    public static readonly StyledProperty<bool?> ValueProperty = AvaloniaProperty.Register<
-        BoolIndicator,
-        bool?
-    >(nameof(Value));
+    public static readonly StyledProperty<ConfirmationStatus> ValueProperty =
+        AvaloniaProperty.Register<ConfirmationStatusIndicator, ConfirmationStatus>(
+            nameof(Value),
+            defaultValue: ConfirmationStatus.Undefined
+        );
 
-    public bool? Value
+    public ConfirmationStatus Value
     {
         get => GetValue(ValueProperty);
         set => SetValue(ValueProperty, value);
     }
 
     public static readonly StyledProperty<double> IconSizeProperty = AvaloniaProperty.Register<
-        BoolIndicator,
+        ConfirmationStatusIndicator,
         double
     >(nameof(IconSize), defaultValue: DefaultIconSize);
 
